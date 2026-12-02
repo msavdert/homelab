@@ -83,6 +83,42 @@ spec:
         # Key alertmanager.yaml (ExternalSecret alertmanager); the chart's
         # own config is then ignored.
         configSecret: alertmanager
+    # Declared and ready instances of every CloudNativePG Cluster, for the
+    # rules of cnpg-monitoring (D50): cnpg_cluster_spec_instances and
+    # cnpg_cluster_status_ready_instances.
+    kube-state-metrics:
+      rbac:
+        extraRules:
+          - apiGroups: ["postgresql.cnpg.io"]
+            resources: ["clusters"]
+            verbs: ["list", "watch"]
+      customResourceState:
+        enabled: true
+        config:
+          kind: CustomResourceStateMetrics
+          spec:
+            resources:
+              - groupVersionKind:
+                  group: postgresql.cnpg.io
+                  version: v1
+                  kind: Cluster
+                metricNamePrefix: cnpg_cluster
+                labelsFromPath:
+                  namespace: [metadata, namespace]
+                  cnpg_cluster: [metadata, name]
+                metrics:
+                  - name: spec_instances
+                    help: Instances the Cluster declares.
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [spec, instances]
+                  - name: status_ready_instances
+                    help: Instances the Cluster reports ready.
+                    each:
+                      type: Gauge
+                      gauge:
+                        path: [status, readyInstances]
     # Talos: not scraped in this phase (D42). kube-proxy is off by default.
     kubeEtcd:
       enabled: false

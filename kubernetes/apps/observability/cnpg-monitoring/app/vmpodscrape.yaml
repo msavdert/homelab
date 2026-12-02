@@ -15,6 +15,11 @@ spec:
   podMetricsEndpoints:
     - port: metrics
       scheme: http
+      # The Cluster name on every series, for the rules in vmrule.yaml. Not
+      # "cluster": cnpg_collector_up carries that label itself.
+      relabelConfigs:
+        - sourceLabels: [__meta_kubernetes_pod_label_cnpg_io_cluster]
+          targetLabel: cnpg_cluster
 ---
 # The CloudNativePG operator (port metrics, 8080): the dashboard's operator
 # panels use its controller_runtime_* metrics.

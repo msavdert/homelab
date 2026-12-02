@@ -40,7 +40,7 @@ Each phase lists:
 | 10 Monitoring | done 2026-11-17, see [Monitoring](guide/10-monitoring.md) |
 | 11 Rebuild and restore drill | done 2026-11-17, see [Rebuild](guide/11-rebuild.md) |
 | 12 Alert delivery and dead man's switch | done 2026-12-02, see [Alerting](guide/12-alerting.md) |
-| 13 Backup and database alerts | planned (D46), not open |
+| 13 Backup and database alerts | open 2026-12-02 |
 | 14 Proxmox host and ZFS | planned (D46), not open |
 | 15 Logs | planned (D46), not open |
 | 16 Control plane metrics | planned (D46), not open |

@@ -1,0 +1,229 @@
+# Unit tests of vmrule.yaml for vmalert-tool (mise run lint:alerts, which
+# extracts the groups into rules.yaml first). Not applied to the cluster.
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  # A daily backup at 01:00: quiet for 26 hours, then missing. Series at
+  # 10m intervals go stale between samples, hence 1m throughout. vmalert-tool
+  # starts at 2000-01-01T00:00:00Z (time() = 946684800 at eval_time 0), so
+  # timestamps compared with time() are written from that base.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_collector_up{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "1x1700"
+      - series: 'barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "946688400x1700"
+      - series: 'barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "0x1700"
+    alert_rule_test:
+      - eval_time: 26h
+        groupname: cnpg.rules
+        alertname: CNPGBackupMissing
+        exp_alerts: []
+      - eval_time: 27h30m
+        groupname: cnpg.rules
+        alertname: CNPGBackupMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: pg
+            exp_annotations:
+              summary: "db/pg: no completed backup in the last 26 hours"
+      - eval_time: 27h30m
+        groupname: cnpg.rules
+        alertname: CNPGBackupFailed
+        exp_alerts: []
+
+  # A cluster that never completed a backup reports 0.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_collector_up{namespace="db",cnpg_cluster="new",pod="new-1"}'
+        values: "1x30"
+      - series: 'barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="db",cnpg_cluster="new",pod="new-1"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 5m
+        groupname: cnpg.rules
+        alertname: CNPGBackupMissing
+        exp_alerts: []
+      - eval_time: 20m
+        groupname: cnpg.rules
+        alertname: CNPGBackupMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: new
+            exp_annotations:
+              summary: "db/new: no completed backup in the last 26 hours"
+
+  # A cluster without any backup series.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_collector_up{namespace="db",cnpg_cluster="bare",pod="bare-1"}'
+        values: "1x30"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: cnpg.rules
+        alertname: CNPGBackupMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: bare
+            exp_annotations:
+              summary: "db/bare: no completed backup in the last 26 hours"
+
+  # A backup fails at minute 20; the next succeeds at minute 60 and clears it.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_collector_up{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "1x90"
+      - series: 'barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "946685400x59 946688400x30"
+      - series: 'barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "0x19 946686000x70"
+    alert_rule_test:
+      - eval_time: 10m
+        groupname: cnpg.rules
+        alertname: CNPGBackupFailed
+        exp_alerts: []
+      - eval_time: 40m
+        groupname: cnpg.rules
+        alertname: CNPGBackupFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: pg
+            exp_annotations:
+              summary: "db/pg: the newest backup failed"
+      - eval_time: 80m
+        groupname: cnpg.rules
+        alertname: CNPGBackupFailed
+        exp_alerts: []
+
+  # Archiving: one cluster never archived and fails, one never archived
+  # and never failed (both times -1), one fails after archiving.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_pg_stat_archiver_last_archived_time{namespace="db",cnpg_cluster="a",pod="a-1"}'
+        values: "-1x20"
+      - series: 'cnpg_pg_stat_archiver_last_failed_time{namespace="db",cnpg_cluster="a",pod="a-1"}'
+        values: "60x20"
+      - series: 'cnpg_pg_stat_archiver_last_archived_time{namespace="db",cnpg_cluster="b",pod="b-1"}'
+        values: "-1x20"
+      - series: 'cnpg_pg_stat_archiver_last_failed_time{namespace="db",cnpg_cluster="b",pod="b-1"}'
+        values: "-1x20"
+      - series: 'cnpg_pg_stat_archiver_last_archived_time{namespace="db",cnpg_cluster="c",pod="c-1"}'
+        values: "100x20"
+      - series: 'cnpg_pg_stat_archiver_last_failed_time{namespace="db",cnpg_cluster="c",pod="c-1"}'
+        values: "50x5 400x15"
+    alert_rule_test:
+      - eval_time: 3m
+        groupname: cnpg.rules
+        alertname: CNPGWALArchivingFailing
+        exp_alerts: []
+      - eval_time: 15m
+        groupname: cnpg.rules
+        alertname: CNPGWALArchivingFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: a
+            exp_annotations:
+              summary: "db/a: WAL archiving fails"
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: c
+            exp_annotations:
+              summary: "db/c: WAL archiving fails"
+
+  # Files waiting to be archived: 1 is normal, 12 for 15 minutes is not.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_collector_pg_wal_archive_status{namespace="db",cnpg_cluster="pg",pod="pg-1",value="ready"}'
+        values: "1x10 12x30"
+    alert_rule_test:
+      - eval_time: 10m
+        groupname: cnpg.rules
+        alertname: CNPGWALArchiveBacklog
+        exp_alerts: []
+      - eval_time: 35m
+        groupname: cnpg.rules
+        alertname: CNPGWALArchiveBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: pg
+            exp_annotations:
+              summary: "db/pg: 12 WAL files wait to be archived"
+
+  # Three instances declared; one goes away at minute 10.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_cluster_spec_instances{namespace="db",cnpg_cluster="pg"}'
+        values: "3x30"
+      - series: 'cnpg_cluster_status_ready_instances{namespace="db",cnpg_cluster="pg"}'
+        values: "3x10 2x20"
+      - series: 'cnpg_pg_replication_streaming_replicas{namespace="db",cnpg_cluster="pg",pod="pg-1"}'
+        values: "2x10 1x20"
+      - series: 'cnpg_pg_replication_streaming_replicas{namespace="db",cnpg_cluster="pg",pod="pg-2"}'
+        values: "0x30"
+      - series: 'cnpg_cluster_spec_instances{namespace="db",cnpg_cluster="solo"}'
+        values: "1x30"
+      - series: 'cnpg_cluster_status_ready_instances{namespace="db",cnpg_cluster="solo"}'
+        values: "1x30"
+      - series: 'cnpg_pg_replication_streaming_replicas{namespace="db",cnpg_cluster="solo",pod="solo-1"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 9m
+        groupname: cnpg.rules
+        alertname: CNPGInstancesNotReady
+        exp_alerts: []
+      - eval_time: 9m
+        groupname: cnpg.rules
+        alertname: CNPGReplicasNotStreaming
+        exp_alerts: []
+      - eval_time: 20m
+        groupname: cnpg.rules
+        alertname: CNPGInstancesNotReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: pg
+            exp_annotations:
+              summary: "db/pg: fewer ready instances than declared"
+      - eval_time: 20m
+        groupname: cnpg.rules
+        alertname: CNPGReplicasNotStreaming
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: pg
+            exp_annotations:
+              summary: "db/pg: fewer streaming replicas than declared"
+
+  # No instance ready: the ready series is gone, the Cluster still declares 2.
+  - interval: 1m
+    input_series:
+      - series: 'cnpg_cluster_spec_instances{namespace="db",cnpg_cluster="down"}'
+        values: "2x30"
+    alert_rule_test:
+      - eval_time: 10m
+        groupname: cnpg.rules
+        alertname: CNPGInstancesNotReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: db
+              cnpg_cluster: down
+            exp_annotations:
+              summary: "db/down: fewer ready instances than declared"

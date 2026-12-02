@@ -3,9 +3,8 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-02, phase 12 (alert delivery and dead man's
-switch) closed. Phases 0 to 12 are done; 13 to 16 are planned (D46) and
-none is open, so maintenance follows AGENTS.md.
+Last updated: 2026-12-02, phase 13 (backup and database alerts) open.
+Phases 0 to 12 are done; 14 to 16 are planned (D46).
 
 ## How to start a session
 
@@ -268,7 +267,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 12 are done; 13 to 16 are planned, none open (D46). Between phases,
+- Phases 0 to 12 are done; 13 is open; 14 to 16 are planned (D46). Between phases,
   maintenance follows the "Between phases" rule in AGENTS.md; work with a
   live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -329,12 +328,13 @@ accepted:
   Known gaps: External Secrets, cert-manager and Flux are not scraped
   (D47); a Telegram message over 4096 characters is replaced by a
   placeholder.
-- Next phases, planned and none open: 13 backup and database alerts, 14 Proxmox host and ZFS, 15
+- Phase 13, backup and database alerts, is open (2026-12-02): rules and
+  unit tests in `cnpg-monitoring` (D50); the live proofs on a throwaway
+  cluster and the one-day check (gate 5) follow.
+- Next phases, planned: 14 Proxmox host and ZFS, 15
   logs, 16 control plane metrics ([Roadmap](roadmap.md)). The lab's
   monitoring does not depend on the owner's `obenhub`; obenhub may read
-  this cluster later, as its own work (D46). Phase 13 starts when the
-  owner opens it; it should also catch a completed backup whose last
-  WAL segment is not archived (D48).
+  this cluster later, as its own work (D46).
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and
   `docs/architecture.md` up to date, rewrite this page.
