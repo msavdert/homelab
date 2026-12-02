@@ -117,7 +117,7 @@ none is open, so maintenance follows AGENTS.md.
   rebuild moves both to generation 3 in one pull request merged after the
   destroy ([Rebuild](guide/11-rebuild.md)).
 - **ExternalSecrets refresh once a day (D49), 2026-11-25.** A fix asked
-  by the owner while phase 12 is open, made from the perp-live session:
+  by the owner while phase 12 was open, made from the perp-live session:
   the 1Password account (individual plan) has 1,000 service-account
   requests a day shared by every service account, and the 8
   ExternalSecrets at `refreshInterval: 1h` used about 1,056 of them

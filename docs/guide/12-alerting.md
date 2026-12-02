@@ -123,7 +123,8 @@ Enabling Alertmanager also makes the chart's sync job add the upstream
 ## Check
 
 The gate of phase 12, run on 2026-11-19 after the merges of pull
-requests 64 and 66, step 5 on 2026-12-02. Alertmanager's counters are read through
+requests 64 and 66, step 5 on 2026-12-02 (all times UTC).
+Alertmanager's counters are read through
 `kubectl -n observability port-forward svc/vmalertmanager-vm 9093`;
 the healthchecks.io API with the key from `dotfiles`, in a header from
 memory.
@@ -209,7 +210,7 @@ memory.
    `vmagent`, a third of all CPU periods throttled at the operator's
    default limit of 200m) and with it `InfoInhibitor`. Pull request 71
    raised vmagent's CPU limit to 1; the alert resolved at 03:53, and the
-   run one hour later:
+   run at 04:51:
 
    ```
    $ curl -s localhost:8080/api/v1/alerts | jq -r '.data.alerts[] |
@@ -251,7 +252,8 @@ memory.
    1214.50390625
    ```
 
-   Alertmanager alone: 25 MiB.
+   Alertmanager alone: 25 MiB. Not measured again after pull request 71,
+   which changed a CPU limit and no memory value.
 
 ## Day-two tasks
 
