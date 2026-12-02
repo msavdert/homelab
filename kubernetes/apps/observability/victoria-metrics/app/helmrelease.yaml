@@ -52,6 +52,19 @@ spec:
           resources:
             requests:
               storage: 20Gi
+    # The operator's default CPU limit of 200m throttled vmagent in a third
+    # of all CFS periods (CPUThrottlingHigh, phase 12 gate 5) at 0.05 CPU
+    # on average, probably in short bursts. The other values are the
+    # operator's defaults.
+    vmagent:
+      spec:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 200Mi
+          limits:
+            cpu: "1"
+            memory: 500Mi
     # vmalert gets the Alertmanager as its notifier from the chart; the
     # blackhole flag of D42 is gone, vmalert refuses both at once (D47).
     vmalert:
