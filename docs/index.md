@@ -22,7 +22,8 @@ the lab is disposable; the procedures are what matter.
 
 ## State
 
-Phases 0 to 12 are finished and none is open: the
+Phases 0 to 12 are finished and phase 13, backup and database alerts,
+is open: the
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
 Homepage start page, monitoring and alert delivery to Telegram with a
 dead man's switch outside the host run, and a rebuild from Git with both

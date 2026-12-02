@@ -4,5 +4,6 @@ kind: Kustomization
 namespace: observability
 resources:
   - ./vmpodscrape.yaml
+  - ./vmrule.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml

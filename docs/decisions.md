@@ -1098,3 +1098,94 @@ samples, `kubectl get externalsecrets -A` refresh times, the owner's
 above); 1Password rate limits (1password.dev/service-accounts/rate-limits/,
 2026-11-25: individual and families 1,000 a day per account, 1,000 reads
 an hour per token).
+
+## D50 Backup and database alerts: series, labels and thresholds
+
+Decided 2026-12-02 in phase 13, by the architect; the owner opened the
+phase that day by asking to close as many phases as possible (written in
+Turkish, translated).
+
+One `VMRule`, `cnpg-rules` in `kubernetes/apps/observability/cnpg-monitoring/app/`,
+with six alerts, all severity `warning` so that they reach Telegram (D47):
+
+| Alert | Fires when | For |
+|---|---|---|
+| `CNPGBackupMissing` | newest completed backup older than 26 h, or 0 (never), or no backup series for a cluster that is up | 10m |
+| `CNPGBackupFailed` | the plugin's last failed backup is newer than its last completed one | 1m |
+| `CNPGWALArchivingFailing` | `last_failed_time` newer than `last_archived_time` in `pg_stat_archiver` | 5m |
+| `CNPGWALArchiveBacklog` | more than 10 files in `archive_status` waiting (`ready`) | 15m |
+| `CNPGInstancesNotReady` | the Cluster's `status.readyInstances` below `spec.instances`; a missing `readyInstances` counts as 0 | 5m |
+| `CNPGReplicasNotStreaming` | the primary streams to fewer than `spec.instances - 1` replicas | 5m |
+
+Series. Backups: the Barman Cloud plugin's three gauges
+(`barman_cloud_cloudnative_pg_io_last_available_backup_timestamp`,
+`..._last_failed_backup_timestamp`, `..._first_recoverability_point`),
+unlabelled, read by the instance manager and exported on port `metrics`
+of every instance, replicas included (seen on all five pods 2026-12-02;
+the existing `VMPodScrape` collects them). A server without a backup
+reports 0, not an absent series (plugin v0.16.0
+`internal/cnpgi/instance/metrics.go`, commit `cd3b9fa`). The
+`cnpg_collector_*backup*` gauges read 0 with plugin backups and are not
+used. Archiving: `cnpg_pg_stat_archiver_*` of the default monitoring
+queries, on the primary only (the query's predicate; seen: no such series
+on `postgres-2`); its times are -1 before the first event, so a
+cluster that never archived fires once an attempt has failed
+(CloudNativePG `config/manager/default-monitoring.yaml`, branch
+`release-1.30`). The rules are the lab's own; the archiving expression
+follows the shape of CloudNativePG's sample `LastFailedArchiveTime`
+(`docs/src/samples/monitoring/prometheusrule.yaml`, branch `release-1.30`,
+Apache-2.0 per the repository, file not copied).
+
+Labels. Most instance series carry no cluster name, so `VMPodScrape`
+`cnpg-instances` copies the pod label `cnpg.io/cluster` into
+`cnpg_cluster`; not `cluster`, which `cnpg_collector_up` already carries
+and which a relabel would turn into `exported_cluster` on that series.
+What a Cluster declares is not in any exporter: kube-state-metrics (the
+chart's own) gets a custom resource state configuration for
+`postgresql.cnpg.io/v1` `Cluster` that exports
+`cnpg_cluster_spec_instances` and `cnpg_cluster_status_ready_instances`
+with the same two labels, and list and watch on `clusters`.
+
+Thresholds. Backups run daily at 03:00 and 03:30 UTC and take minutes;
+26 hours leave two of slack. In the 14 days before the phase at most 1
+file waited in `archive_status` on any pod; 10 for 15 minutes is far from
+that. `seconds_since_last_archival` is not alerted on: an idle `postgres`
+went 86,000 s without archiving, which is normal.
+
+Left out, as gaps:
+- Volume fill. `kubelet_volume_stats_*` has no series for the
+  local-path volumes (query on 2026-12-02 returned none; local-path
+  volumes are host paths, community sources only).
+- A completed backup whose last WAL segment is not archived (D48). No
+  metric gives a backup's end segment; D48 removed the cause with
+  `target: primary`, whose backups switch the WAL. Checked by hand in the
+  rebuild drill.
+
+Tests. `vmrule.test.yaml` beside the rule, run by `mise run lint:alerts`
+(part of `check`) with `vmalert-tool` 1.156.0, the vmalert version the
+chart runs, from the `vmutils` archive through mise's GitHub backend, and
+`yq` to take the groups out of the `VMRule`. vmalert-tool evaluates from
+2000-01-01T00:00:00Z, so timestamps compared with `time()` are written
+from 946684800 (seen: `time()` returned 946685100 at `eval_time: 5m`).
+Each threshold was changed once to confirm that the tests fail.
+
+A new cluster fires `CNPGBackupMissing` until its first backup, a
+rebuild's `-g3` clusters included; the rebuild guide takes an on-demand
+backup right after the restore, which clears it.
+
+The vmalert-tool pin and the chart's vmalert move separately under
+Renovate; the comment in `mise.toml` asks to keep them together, nothing
+enforces it.
+
+Over: CloudNativePG's chart rules (`charts/cluster/prometheus_rules`,
+Helm templates per namespace, no backup or archive rule); counting
+instance pods instead of reading `spec.instances` (a deleted pod and a
+smaller cluster look the same); a fixed instance count per cluster in the
+rule (a second place to change).
+
+Evidence: command output on 2026-12-02 (instance pod `/metrics`, VMSingle
+label values, `kubectl get backup -A`, the 14-day maxima above);
+docs (plugin-barman-cloud "Observability"; vmalert-tool page); source
+(plugin v0.16.0 `metrics.go`; CloudNativePG `default-monitoring.yaml`;
+kube-state-metrics chart 8.6.0 `values.yaml` and `templates/role.yaml`
+in victoria-metrics-k8s-stack 0.98.1); reasoned (thresholds).

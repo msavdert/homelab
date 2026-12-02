@@ -14,6 +14,11 @@ jq = "1.8.2"
 shellcheck = "0.11.0"
 "pipx:zensical" = "0.1.1"
 "aqua:cloudnative-pg/cloudnative-pg/kubectl-cnpg" = "1.30.1"
+yq = "4.54.3"
+# vmalert-tool for the alert unit tests (lint:alerts), from the vmutils
+# archive; the pattern skips the -enterprise one. Keep it at the vmalert
+# version the chart runs.
+"github:VictoriaMetrics/VictoriaMetrics" = { version = "1.156.0", asset_pattern = "vmutils-linux-amd64-v*[0-9].tar.gz", bin = "vmalert-tool-prod" }
 
 [env]
 # Cluster credentials, regenerated on demand and kept out of git (D30).
@@ -72,9 +77,29 @@ echo "kustomize: built $n directories, $fail failed"
 [ "$fail" -eq 0 ]
 '''
 
+[tasks."lint:alerts"]
+shell = "bash -c"
+description = "unit-test every VMRule that has a vmrule.test.yaml beside it, with vmalert-tool"
+run = '''
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp:?}"' EXIT
+n=0
+while IFS= read -r t; do
+  d="$(dirname "$t")"
+  n=$((n + 1))
+  rm -f "${tmp:?}"/*
+  yq '{"groups": .spec.groups}' "$d/vmrule.yaml" > "$tmp/rules.yaml"
+  cp "$t" "$tmp/vmrule.test.yaml"
+  echo "== $t"
+  vmalert-tool-prod unittest --files="$tmp/vmrule.test.yaml" 2>&1 | grep -v '^[0-9]\{4\}/'
+done < <(git ls-files 'kubernetes/**vmrule.test.yaml')
+[ "$n" -gt 0 ] || { echo "no vmrule.test.yaml found" >&2; exit 1; }
+'''
+
 [tasks.check]
 description = "everything that can be validated without a cluster, as CI runs it"
-depends = ["docs:build", "lint:kubernetes", "lint:python", "lint:shell", "lint:tofu"]
+depends = ["docs:build", "lint:alerts", "lint:kubernetes", "lint:python", "lint:shell", "lint:tofu"]
 
 # OpenTofu in infra/. Credentials are references in infra/op.env, resolved
 # per command with the service account of vault homelab.

@@ -1,0 +1,85 @@
+---
+# Backup and database alerts of the lab's own (phase 13, D50). Every rule
+# aggregates by namespace and cnpg_cluster (the pod label cnpg.io/cluster,
+# added by VMPodScrape cnpg-instances; kube-state-metrics sets it on the
+# Cluster series). Unit tests: vmrule.test.yaml (mise run lint:alerts).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cnpg-rules
+spec:
+  groups:
+    - name: cnpg.rules
+      rules:
+        # Daily backups at 03:00 and 03:30 UTC take minutes: 26 hours leave
+        # two of slack. A cluster that never completed one reports 0, which
+        # is older still; one whose backup series are missing entirely is
+        # caught by the second half.
+        - alert: CNPGBackupMissing
+          expr: |
+            (time() - max by (namespace, cnpg_cluster) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 93600)
+            or
+            (count by (namespace, cnpg_cluster) (cnpg_collector_up)
+              unless on (namespace, cnpg_cluster)
+              count by (namespace, cnpg_cluster) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp))
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: no completed backup in the last 26 hours"
+        # The timestamp of a failure stays after it; a later success clears
+        # the alert.
+        - alert: CNPGBackupFailed
+          expr: |
+            max by (namespace, cnpg_cluster) (barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp)
+            >
+            max by (namespace, cnpg_cluster) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp)
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: the newest backup failed"
+        # Primary only (the archiver query runs where pg_is_in_recovery() is
+        # false). Both times are -1 before the first event, so a cluster that
+        # never archived anything fires once its first attempt fails.
+        - alert: CNPGWALArchivingFailing
+          expr: |
+            max by (namespace, cnpg_cluster) (cnpg_pg_stat_archiver_last_failed_time - cnpg_pg_stat_archiver_last_archived_time) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: WAL archiving fails"
+        # At most 1 file waited in the 14 days before phase 13.
+        - alert: CNPGWALArchiveBacklog
+          expr: |
+            max by (namespace, cnpg_cluster) (cnpg_collector_pg_wal_archive_status{value="ready"}) > 10
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: {{ $value }} WAL files wait to be archived"
+        # With no instance ready the Cluster may omit status.readyInstances
+        # and the series ends (assumption); it then counts as 0.
+        - alert: CNPGInstancesNotReady
+          expr: |
+            max by (namespace, cnpg_cluster) (cnpg_cluster_spec_instances)
+            >
+            (max by (namespace, cnpg_cluster) (cnpg_cluster_status_ready_instances)
+              or max by (namespace, cnpg_cluster) (cnpg_cluster_spec_instances) * 0)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: fewer ready instances than declared"
+        # streaming_replicas is non-zero only on the primary.
+        - alert: CNPGReplicasNotStreaming
+          expr: |
+            max by (namespace, cnpg_cluster) (cnpg_pg_replication_streaming_replicas)
+            <
+            max by (namespace, cnpg_cluster) (cnpg_cluster_spec_instances) - 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: fewer streaming replicas than declared"
