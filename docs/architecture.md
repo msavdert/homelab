@@ -88,6 +88,7 @@ Talos nodes answer in maintenance mode".
 | Identity | Keycloak, by the Keycloak Operator | first application; SSO and the identity-integration lab (D38) |
 | Start page | Homepage | namespace `homepage`; signs in through Keycloak realm `lab` |
 | Monitoring | victoria-metrics-k8s-stack | namespace `observability`; Grafana signs in through Keycloak realm `lab` (D42, D43) |
+| Alerting | the chart's Alertmanager; healthchecks.io | alerts to Telegram through the lab's own bot; `Watchdog` pings a dead man's check outside the host (D46, D47) |
 | Updates | Renovate | hosted GitHub app; opens pull requests |
 
 Left out on purpose: replicated storage (Rook-Ceph, Longhorn), a service

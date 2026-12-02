@@ -50,6 +50,7 @@ Exact versions are pinned where they are used and kept current by Renovate.
 | 9 Start page: Homepage | done | [Homepage](https://msavdert.github.io/homelab/guide/09-homepage/) |
 | 10 Monitoring | done | [Monitoring](https://msavdert.github.io/homelab/guide/10-monitoring/) |
 | 11 Rebuild and restore drill | done | [Rebuild](https://msavdert.github.io/homelab/guide/11-rebuild/) |
+| 12 Alert delivery and dead man's switch | done | [Alerting](https://msavdert.github.io/homelab/guide/12-alerting/) |
 
 The [roadmap](docs/roadmap.md) has the gate of every phase.
 

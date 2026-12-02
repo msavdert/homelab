@@ -22,9 +22,10 @@ the lab is disposable; the procedures are what matter.
 
 ## State
 
-Phases 0 to 11 are finished and phase 12 (alert delivery) is open: the
+Phases 0 to 12 are finished and none is open: the
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
-Homepage start page and monitoring run, and a rebuild from Git with both
+Homepage start page, monitoring and alert delivery to Telegram with a
+dead man's switch outside the host run, and a rebuild from Git with both
 databases restored has been done once. The
 [Roadmap](roadmap.md) has the detail.
 
@@ -45,3 +46,4 @@ under "Guide" in the navigation:
 - [09 Homepage](guide/09-homepage.md)
 - [10 Monitoring](guide/10-monitoring.md)
 - [11 Rebuild and restore](guide/11-rebuild.md)
+- [12 Alerting](guide/12-alerting.md)

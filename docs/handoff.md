@@ -3,9 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-11-19, phase 12 (alert delivery and dead man's
-switch) open, gates 1, 4 and 7 passed, Telegram receiver added.
-Phases 0 to 11 are done; 13 to 16 are planned (D46).
+Last updated: 2026-12-02, phase 12 (alert delivery and dead man's
+switch) closed. Phases 0 to 12 are done; 13 to 16 are planned (D46) and
+none is open, so maintenance follows AGENTS.md.
 
 ## How to start a session
 
@@ -117,21 +117,23 @@ Phases 0 to 11 are done; 13 to 16 are planned (D46).
   rebuild moves both to generation 3 in one pull request merged after the
   destroy ([Rebuild](guide/11-rebuild.md)).
 - **ExternalSecrets refresh once a day (D49), 2026-11-25.** A fix asked
-  by the owner while phase 12 is open, made from the perp-live session:
+  by the owner while phase 12 was open, made from the perp-live session:
   the 1Password account (individual plan) has 1,000 service-account
   requests a day shared by every service account, and the 8
   ExternalSecrets at `refreshInterval: 1h` used about 1,056 of them
-  (44 measured in one hourly refresh, x 24). This change sets all to `24h` (live once Flux applies the
-  merge); a new ExternalSecret stays at 24h
+  (44 measured in one hourly refresh, x 24). This change sets all to `24h`; a new ExternalSecret stays at 24h
   and counts its fields x 2 against the budget. A changed value: annotate
   `external-secrets.io/force-sync` ([Secrets](guide/04-secrets.md)).
-- **Unfinished local work, found 2026-11-25.** The main checkout
-  (`~/work/homelab` on the workstation) holds branch `docs/close-phase-12`
-  with uncommitted edits of 2026-11-18 (README, handoff, index, roadmap,
-  architecture, mkdocs.yml, a new `docs/guide/12-alerting.md`); the
-  branch has no commit of its own and was never pushed. The owner opened
-  no homelab session since; finish or drop it with the owner before
-  closing phase 12; commit it, then rebase on main (this page changed).
+- **Phase 12 (alert delivery and dead man's switch): done 2026-12-02.**
+  The chart's Alertmanager (v0.34.2, one replica) takes its whole
+  configuration from item `alertmanager` through an ExternalSecret;
+  every alert above severity `info` goes to the owner's Telegram chat
+  through the lab's bot `@homelab_846_bot`; `Watchdog` pings check
+  `homelab-watchdog` on the owner's healthchecks.io account, which alarms
+  by email and Bark after ten minutes of silence; `NoFreshSamples` covers
+  vmagent (D47). Found on the way: backups on an idle replica were not
+  restorable, fixed with `spec.backup.target: primary` (D48). How, and
+  the gate output: [Alerting](guide/12-alerting.md).
 
 ## What was tested during planning
 
@@ -237,6 +239,7 @@ raw API calls, not with OpenTofu.
 | Next phase | Which comes first: the start page or monitoring | done 2026-11-17: the start page (D41) |
 | Phase 9 | Login method, realm user name, 1Password items | done 2026-11-17: Homepage OIDC, user `owner`, items approved |
 | Phase 10 | Nothing; the owner left the tool and the login to the architect (D42, D43) | done 2026-11-17 |
+| Phase 12 | A Telegram bot of the lab's own, and one message to it | done 2026-11-19: `@homelab_846_bot`, item `telegram-bot-homelab` in vault `homelab` |
 
 Everything else the earlier phases need is in place.
 
@@ -265,7 +268,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 11 are done; phase 12 is open (roadmap); 13 to 16 are planned (D46). Between phases,
+- Phases 0 to 12 are done; 13 to 16 are planned, none open (D46). Between phases,
   maintenance follows the "Between phases" rule in AGENTS.md; work with a
   live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -318,30 +321,20 @@ accepted:
 - A subagent that runs `kind` from inside the clone writes into the
   clone's `kubeconfig`; give it its own `KUBECONFIG` (Monitoring guide,
   "When it goes wrong").
-- Phase 12, alert delivery and dead man's switch, is open (2026-11-19).
-  Done: D47 (#63); check `homelab-watchdog` on healthchecks.io (300 s
-  period, 300 s grace, the two channels of `perp-live-loop`) and item
-  `alertmanager` with field `watchdog-url`, created by a one-off script
-  whose plan is in #63; Alertmanager with the Watchdog route (#64).
-  Passed on 2026-11-19: gate 1 (pods ready, no `blackhole`, notifier is
-  `vmalertmanager-vm-0`); gate 4 (vmalert stopped 03:06:42 UTC by
-  `flux suspend hr`, `paused: true` on VMAlert, scale to 0, and the
-  operator left it at 0; flips down 03:17:57, up 03:18:17 after the
-  undo; whether the owner received the email or Bark is to be asked);
-  gate 7 (1215 MiB, Alertmanager 25 MiB). Healthchecks.io takes
-  Alertmanager's POST (first ping 03:05:57, `webhook` counter 1).
-  The owner received the gate 4 alarm. The lab's bot
-  (`@homelab_846_bot`, item `telegram-bot-homelab` in vault `homelab`)
-  sends every alert of severity above `info` to the owner's chat; the
-  token and chat id are in item `alertmanager` (#66). Next: gates 2, 3,
-  5 and 6. Known gap: Alertmanager replaces a Telegram message over 4096
-  characters with a placeholder (HTML mode); a group of many alerts can
-  hit it (audit of #66).
-  Planned after it: 13 backup and database alerts, 14 Proxmox host and ZFS, 15
+- Phase 12 is done. Alerts reach the owner on Telegram; to test one,
+  apply a `VMRule` with `expr: vector(1)` and `severity: warning`, and
+  delete it (Alerting guide, check step 2). The healthchecks.io API key
+  (`dotfiles`) can change every check of the owner's account, including
+  `perp-live`'s dead man: read only, or touch `homelab-watchdog` only.
+  Known gaps: External Secrets, cert-manager and Flux are not scraped
+  (D47); a Telegram message over 4096 characters is replaced by a
+  placeholder.
+- Next phases, planned and none open: 13 backup and database alerts, 14 Proxmox host and ZFS, 15
   logs, 16 control plane metrics ([Roadmap](roadmap.md)). The lab's
   monitoring does not depend on the owner's `obenhub`; obenhub may read
-  this cluster later, as its own work (D46). The Telegram bot of phase 12
-  exists (`@homelab_846_bot`).
+  this cluster later, as its own work (D46). Phase 13 starts when the
+  owner opens it; it should also catch a completed backup whose last
+  WAL segment is not archived (D48).
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and
   `docs/architecture.md` up to date, rewrite this page.
