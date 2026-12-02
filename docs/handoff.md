@@ -3,8 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-02, phase 13 (backup and database alerts) open.
-Phases 0 to 12 are done; 14 to 16 are planned (D46).
+Last updated: 2026-12-03, phase 13 (backup and database alerts)
+closed. Phases 0 to 13 are done; 14 to 16 are planned (D46) and none is
+open, so maintenance follows AGENTS.md.
 
 ## How to start a session
 
@@ -133,6 +134,14 @@ Phases 0 to 12 are done; 14 to 16 are planned (D46).
   vmagent (D47). Found on the way: backups on an idle replica were not
   restorable, fixed with `spec.backup.target: primary` (D48). How, and
   the gate output: [Alerting](guide/12-alerting.md).
+- **Phase 13 (backup and database alerts): done 2026-12-03.** VMRule
+  `cnpg-rules` alerts on a missing or failed backup, failing or piling
+  WAL archiving, and fewer ready instances or streaming replicas than a
+  Cluster declares; kube-state-metrics reads `spec.instances` from the
+  Cluster objects; `mise run lint:alerts` unit-tests the rules with
+  vmalert-tool (D50). Each live alert was provoked on a throwaway cluster
+  with a made-up key and reached Telegram. How, and the gate output:
+  [Backup alerts](guide/13-backup-alerts.md).
 
 ## What was tested during planning
 
@@ -267,7 +276,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 12 are done; 13 is open; 14 to 16 are planned (D46). Between phases,
+- Phases 0 to 13 are done; 14 to 16 are planned, none open (D46). Between phases,
   maintenance follows the "Between phases" rule in AGENTS.md; work with a
   live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -328,19 +337,18 @@ accepted:
   Known gaps: External Secrets, cert-manager and Flux are not scraped
   (D47); a Telegram message over 4096 characters is replaced by a
   placeholder.
-- Phase 13, backup and database alerts, is open (2026-12-02): rules and
-  unit tests in `cnpg-monitoring` (D50, #73). Passed on 2026-12-02:
-  gates 1, 2 (throwaway cluster `alert-drill`, all four live alerts
-  reached Telegram, cluster deleted), 3 (bucket prefixes unchanged), 4
-  and 6 (1634 MiB). Left: gate 5, after the scheduled backups of
-  2026-12-03 (03:00 and 03:30 UTC), read-only: `cnpg.rules` has no
-  firing or pending alert. The guide and close-out edits are on branch
-  `docs/close-phase-13` (pushed, not merged), with `GATE5` as the
-  placeholder for that output.
-- Next phases, planned: 14 Proxmox host and ZFS, 15
+- Phase 13 is done. A new CloudNativePG cluster fires
+  `CNPGBackupMissing` until its first backup: take one on demand after
+  creating it. Gaps (D50): volume fill (no kubelet volume stats for
+  local-path), and a backup whose last WAL segment is not archived (D48
+  removed the cause).
+- Next phases, planned and none open: 14 Proxmox host and ZFS, 15
   logs, 16 control plane metrics ([Roadmap](roadmap.md)). The lab's
   monitoring does not depend on the owner's `obenhub`; obenhub may read
-  this cluster later, as its own work (D46).
+  this cluster later, as its own work (D46). Phase 14 needs the owner
+  on the Proxmox host (the exporter, AGENTS.md "Proxmox safety"); 15
+  needs nothing from the owner; 16 needs approval of a rolling
+  machine-configuration change.
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and
   `docs/architecture.md` up to date, rewrite this page.

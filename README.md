@@ -51,6 +51,7 @@ Exact versions are pinned where they are used and kept current by Renovate.
 | 10 Monitoring | done | [Monitoring](https://msavdert.github.io/homelab/guide/10-monitoring/) |
 | 11 Rebuild and restore drill | done | [Rebuild](https://msavdert.github.io/homelab/guide/11-rebuild/) |
 | 12 Alert delivery and dead man's switch | done | [Alerting](https://msavdert.github.io/homelab/guide/12-alerting/) |
+| 13 Backup and database alerts | done | [Backup alerts](https://msavdert.github.io/homelab/guide/13-backup-alerts/) |
 
 The [roadmap](docs/roadmap.md) has the gate of every phase.
 
