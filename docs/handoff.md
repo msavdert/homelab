@@ -329,8 +329,14 @@ accepted:
   (D47); a Telegram message over 4096 characters is replaced by a
   placeholder.
 - Phase 13, backup and database alerts, is open (2026-12-02): rules and
-  unit tests in `cnpg-monitoring` (D50); the live proofs on a throwaway
-  cluster and the one-day check (gate 5) follow.
+  unit tests in `cnpg-monitoring` (D50, #73). Passed on 2026-12-02:
+  gates 1, 2 (throwaway cluster `alert-drill`, all four live alerts
+  reached Telegram, cluster deleted), 3 (bucket prefixes unchanged), 4
+  and 6 (1634 MiB). Left: gate 5, after the scheduled backups of
+  2026-12-03 (03:00 and 03:30 UTC), read-only: `cnpg.rules` has no
+  firing or pending alert. The guide and close-out edits are on branch
+  `docs/close-phase-13` (pushed, not merged), with `GATE5` as the
+  placeholder for that output.
 - Next phases, planned: 14 Proxmox host and ZFS, 15
   logs, 16 control plane metrics ([Roadmap](roadmap.md)). The lab's
   monitoring does not depend on the owner's `obenhub`; obenhub may read
