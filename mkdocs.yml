@@ -26,3 +26,4 @@ nav:
       - 09 Homepage: guide/09-homepage.md
       - 10 Monitoring: guide/10-monitoring.md
       - 11 Rebuild: guide/11-rebuild.md
+      - 12 Alerting: guide/12-alerting.md
