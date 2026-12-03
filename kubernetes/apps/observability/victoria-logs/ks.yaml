@@ -1,0 +1,20 @@
+---
+# Logs (phase 15): VictoriaLogs and its collector. After victoria-metrics,
+# whose HelmRelease installs the VMServiceScrape CRD.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: victoria-logs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: victoria-metrics
+  interval: 1h
+  retryInterval: 2m
+  timeout: 10m
+  path: ./kubernetes/apps/observability/victoria-logs/app
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

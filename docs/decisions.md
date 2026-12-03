@@ -1189,3 +1189,38 @@ docs (plugin-barman-cloud "Observability"; vmalert-tool page); source
 (plugin v0.16.0 `metrics.go`; CloudNativePG `default-monitoring.yaml`;
 kube-state-metrics chart 8.6.0 `values.yaml` and `templates/role.yaml`
 in victoria-metrics-k8s-stack 0.98.1); reasoned (thresholds).
+
+## D51 Logs budget: 512 MiB for the logs pods, 2560 MiB for observability
+
+Decided 2026-12-03 in phase 15, by the architect; the owner asked that
+day to open phase 15 (written in Turkish, translated). Adds a logs budget
+next to D42's 2048 MiB for metrics; D42 stands.
+
+- **Memory.** The logs pods (VictoriaLogs and the three vlagent pods) stay
+  under 512 MiB of working set together. The whole `observability`
+  namespace, metrics and logs, stays under 2560 MiB: the command of phase
+  10, gate 5, keeps its form and its threshold becomes 2560 for every
+  later gate that runs it. Measured before the logs were built (kubelet
+  stats summary, 2026-12-03 16:15 UTC): `observability` 1554 MiB; the
+  nodes had 2882, 4174 and 3421 MiB available, 10477 MiB together, so the
+  2560 MiB total is a quarter of what is free.
+- **Limits.** VictoriaLogs 512 MiB, each vlagent 256 MiB: ceilings, not
+  the budget. CPU limits are 1 on all of them, not lower: a 200m limit
+  throttled vmagent at 0.05 CPU on average (phase 12, gate 5).
+- **CPU (D20).** The logs pods together use less than 0.2 CPU on average,
+  a tenth of one node, read from the same stats summary
+  (`usageNanoCores`). If the collector takes more, the next step is
+  `collector.excludeFilter` for chatty namespaces, not a CPU limit.
+- **Retention and volume size** follow from one day of measured
+  ingestion and get their own record. Until then: 7 days, at most 8 GiB
+  on a 10 GiB volume. A larger volume means deleting the StatefulSet and
+  its PVC (the claim template is immutable and local-path does not
+  expand); only logs are lost.
+- **Grafana plugin.** The VictoriaLogs datasource plugin is installed from
+  grafana.com at every Grafana start. A grafana.com outage may keep
+  Grafana from starting (assumption, not tested); D42 already accepts a
+  network dependency for the dashboards' sync Job.
+
+Evidence: tested (stats summary above, node allocatable 1950m CPU and
+7245 MiB each); chart values read in victoria-logs-single 0.13.14 and
+victoria-logs-collector 0.3.10 (`helm template`); reasoned (the numbers).

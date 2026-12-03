@@ -54,6 +54,15 @@
       ],
       datasourceTemplate: "docker",
     },
+    {
+      description: "Grafana plugins in a plugins: list, marked with a renovate comment (the VictoriaLogs datasource)",
+      customType: "regex",
+      managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- [a-z0-9-]+@(?<currentValue>[^@\\s\"]+)",
+      ],
+      extractVersionTemplate: "^v?(?<version>.*)$",
+    },
   ],
   packageRules: [
     {
@@ -95,6 +104,11 @@
       description: "OpenTofu providers and modules come from the OpenTofu registry",
       matchDatasources: ["terraform-provider", "terraform-module"],
       registryUrls: ["https://registry.opentofu.org"],
+    },
+    {
+      description: "Grafana installs the plugin from the grafana.com catalog, which lists a GitHub release days after it is published (0.35.0: not listed after 6 days)",
+      matchPackageNames: ["VictoriaMetrics/victorialogs-datasource"],
+      minimumReleaseAge: "14 days",
     },
   ],
 }
