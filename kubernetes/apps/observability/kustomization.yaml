@@ -5,3 +5,4 @@ resources:
   - ./namespace.yaml
   - ./victoria-metrics/ks.yaml
   - ./cnpg-monitoring/ks.yaml
+  - ./victoria-logs/ks.yaml

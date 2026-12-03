@@ -42,7 +42,7 @@ Each phase lists:
 | 12 Alert delivery and dead man's switch | done 2026-12-02, see [Alerting](guide/12-alerting.md) |
 | 13 Backup and database alerts | done 2026-12-03, see [Backup alerts](guide/13-backup-alerts.md) |
 | 14 Proxmox host and ZFS | planned (D46), not open |
-| 15 Logs | planned (D46), not open |
+| 15 Logs | open 2026-12-03 |
 | 16 Control plane metrics | planned (D46), not open |
 
 ## Phase 0: repository foundation
@@ -1152,7 +1152,7 @@ the disks' own error and wear counters.
    resolves after the restart.
 5. The host dashboard shows CPU, memory and disk I/O, and pool capacity
    if its series exists.
-6. The memory command of phase 10, gate 5, prints less than 2048.
+6. The memory command of phase 10, gate 5, prints less than 2560 (D51).
 
 **Guide**: `docs/guide/14-host.md`.
 
@@ -1195,7 +1195,9 @@ be searched from Grafana after the pod is gone.
    lines.
 3. A pod logs a marker line; once a query returns it, delete the pod;
    the line is still returned afterwards.
-4. Memory of the logs pods is under the budget decided here.
+4. Memory of the logs pods is under the budget decided here (D51: 512
+   MiB), and the memory command of phase 10, gate 5, prints less than
+   2560.
 5. Delete the VictoriaLogs pod; the marker line of step 3, whose pod no
    longer exists and cannot be read again, is still returned.
 
@@ -1246,6 +1248,6 @@ later change with its own record".
 3. The etcd dashboard shows three members and a leader.
 4. The default alerts of the components kept are loaded and none fires
    at rest.
-5. The memory command of phase 10, gate 5, prints less than 2048.
+5. The memory command of phase 10, gate 5, prints less than 2560 (D51).
 
 **Guide**: `docs/guide/16-control-plane.md`.
