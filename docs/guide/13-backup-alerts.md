@@ -192,7 +192,25 @@ through `svc/vmalertmanager-vm 9093`, VMSingle through
    ```
 
 5. One day later, after the scheduled backups, nothing from this group
-   fires: GATE5
+   fires. At 16:12 on 2026-12-03, after the backups of 03:00 and 03:30
+   (`postgres-daily-20261203030000` and
+   `keycloak-db-daily-20261203033000`, both `completed`), read from
+   vmalert's `/api/v1/rules` and `/api/v1/alerts`:
+
+   ```
+   group cnpg.rules rules=6
+   CNPGBackupMissing state=inactive health=ok
+   CNPGBackupFailed state=inactive health=ok
+   CNPGWALArchivingFailing state=inactive health=ok
+   CNPGWALArchiveBacklog state=inactive health=ok
+   CNPGInstancesNotReady state=inactive health=ok
+   CNPGReplicasNotStreaming state=inactive health=ok
+   ---
+   Watchdog firing
+   ```
+
+   The only alert is the dead man's switch of [Alerting](12-alerting.md),
+   which is meant to fire.
 
 6. Memory of the tool, the command of [Monitoring](10-monitoring.md),
    gate 5, at 05:30:56:
