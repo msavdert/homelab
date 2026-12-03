@@ -55,6 +55,16 @@ spec:
   values:
     remoteWrite:
       - url: http://victoria-logs-single-server.observability.svc:9428
+    collector:
+      # CloudNativePG writes msg "record" on PostgreSQL lines and the text
+      # in the nested field record > message, flattened to record.message;
+      # it goes first so that it becomes _msg. The rest is the chart's
+      # default list.
+      msgField:
+        - record.message
+        - message
+        - msg
+        - log
     resources:
       requests:
         cpu: 20m
