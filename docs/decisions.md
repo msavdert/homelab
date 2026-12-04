@@ -235,7 +235,7 @@ problems (wrong grouping, missed files, noise) are fixed by the architect.
 Evidence: owner's instruction 2026-11-15, reference (obenhub
 `renovate.json` for schedule, release age and grouping).
 
-## D24 Object storage: one bucket `homelab`, a prefix per use
+## D24 Object storage: one bucket `homelab`, a prefix per use (its last sentence replaced by D54)
 
 Oracle Object Storage through its S3-compatible endpoint, region
 us-ashburn-1, path-style addressing. Prefixes: `tofu/` for OpenTofu state,
@@ -1305,3 +1305,40 @@ approved by the owner the same day.
 Evidence: tested (the rollout on 2026-12-04: `talosctl etcd members`,
 `talosctl service etcd`, `talosctl netstat -l`, `curl` on 2381 of each
 node); read (the pages linked above, the chart's values and templates).
+
+## D54 OpenTofu state: a key of its own for bucket `homelab`, and object versions for 30 days
+
+Decided 2026-12-04 by the owner, on the architect's proposal; carried out
+by the architect in the owner's OCI tenancy the same day. Replaces the
+last sentence of D24.
+
+- **The problem.** The state key in vault `homelab` was a customer secret
+  key of the tenancy administrator (display name `obsidian`, 2024), so
+  it read every bucket of the account (`aws s3api list-buckets` listed
+  six). And the cluster's bucket-limited key (D24, `homelab-cnpg`) can
+  delete under `tofu/`, because the limit is per bucket, while the
+  bucket had no versioning: a lost or overwritten state could not be
+  brought back.
+- **A key of its own.** OCI user `homelab-tofu` (only customer secret
+  keys allowed), group `homelab-tofu`, policy `homelab-tofu` with the
+  same two statements as `homelab-cnpg`: `read buckets` and `manage
+  objects` where `target.bucket.name='homelab'`. Its key,
+  `homelab-tofu-2026-12-04`, replaced `access-key` and `secret-key` of
+  item `object-storage` in vault `homelab`. The new key took about 70 s
+  to be accepted. Narrowing to the prefix `tofu/` was not attempted.
+- **The administrator key stays.** It is the owner's, and a copy is in
+  item `OCI S3 Bucket` of vault `dotfiles`; whether to revoke it is the
+  owner's choice.
+- **Object versions.** Versioning is on for bucket `homelab`; a lifecycle
+  rule `delete-previous-versions-30d` deletes previous versions after 30
+  days, which needs policy `homelab-lifecycle` (`Allow service
+  objectstorage-us-ashburn-1 to manage object-family` in the bucket).
+  The bucket held 175 MB in 2,449 objects, so 30 days of old backup
+  versions cost little.
+
+Evidence: tested 2026-12-04: with the new key `homelab` lists and
+`dokploy`, `general` and `obsidian` are refused; `mise run infra:plan`
+reports no changes before and after versioning was switched on (plan
+takes the lock file); `get-bucket-versioning` returns `Enabled`; both
+CloudNativePG clusters report `ContinuousArchiving` true afterwards. Not
+tested: a second `tofu` run refused by a held lock with versioning on.

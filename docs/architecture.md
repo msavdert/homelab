@@ -134,7 +134,7 @@ the one command. Everything OpenTofu needs is in `homelab`, so a single
 |---|---|---|
 | `proxmox-tofu` | `username` (token ID), `credential` | OpenTofu |
 | `tofu-state` | `password` (the state encryption passphrase; exists) | OpenTofu state encryption |
-| `object-storage` | `access-key`, `secret-key`, `endpoint`, `region`, `bucket` | OpenTofu state backend (exists; this key reaches every bucket of the account) |
+| `object-storage` | `access-key`, `secret-key`, `endpoint`, `region`, `bucket` | OpenTofu state backend (OCI user `homelab-tofu`, bucket `homelab` only, since 2026-12-04, D54) |
 | `eso-service-account` | `credential` (token of the read-only account for vault `homelab-cluster`) | applied once at bootstrap for External Secrets |
 | `talos` | `secrets` (the whole `talosctl gen secrets` file, D30) | machine config rendering |
 | `cloudflare-dns` | `credential` (token limited to DNS edit on savdert.com) | the `dns:apply` task |
@@ -163,7 +163,12 @@ the key can also write `tofu/`. It was checked on 2026-11-15 with the
 read-only account's token: list, upload, read and delete in `homelab`
 work, a multi-object delete works only with CRC32C, buckets `dokploy` and
 `general` are refused, and listing buckets returns none. The owner's copy
-is `OCI S3 Bucket homelab` in vault `dotfiles`.
+is `OCI S3 Bucket homelab` in vault `dotfiles`. The state key in vault
+`homelab` belongs to the OCI user `homelab-tofu` (policy `homelab-tofu`,
+the same two statements for bucket `homelab`); with it on 2026-12-04,
+`homelab` lists, `dokploy`, `general` and `obsidian` are refused, and
+`tofu plan` reports no changes. The bucket keeps old object versions for
+30 days (D54).
 
 ## Repository layout
 
