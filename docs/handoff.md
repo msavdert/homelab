@@ -3,9 +3,8 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-03, phase 13 (backup and database alerts)
-closed. Phases 0 to 13 are done; phase 15 (logs) is open since
-2026-12-03; 14 and 16 are planned (D46).
+Last updated: 2026-12-04, phase 15 (logs) closed. Phases 0 to 13 and
+15 are done and none is open; 14 and 16 are planned (D46).
 
 ## How to start a session
 
@@ -142,6 +141,14 @@ closed. Phases 0 to 13 are done; phase 15 (logs) is open since
   vmalert-tool (D50). Each live alert was provoked on a throwaway cluster
   with a made-up key and reached Telegram. How, and the gate output:
   [Backup alerts](guide/13-backup-alerts.md).
+- **Phase 15 (logs): done 2026-12-04.** vlagent on every node sends pod
+  logs to VictoriaLogs (one replica, 10 GiB on local-path), searchable
+  in Grafana through datasource `VictoriaLogs`. PostgreSQL lines carry
+  their text as the message and the CloudNativePG pod labels as fields
+  (#78). Budget D51 (logs pods under 512 MiB, `observability` under
+  2560 MiB, logs CPU under 0.2); retention 7 days, at most 8 GiB, from
+  one measured day of about 36,000 lines and 3.9 MB (D52). How, and the
+  gate output: [Logs](guide/15-logs.md).
 
 ## What was tested during planning
 
@@ -237,6 +244,10 @@ raw API calls, not with OpenTofu.
   seven hours were measured (Monitoring guide, "Day-two tasks").
 - etcd, scheduler and controller manager metrics on Talos (not scraped,
   D42).
+- A full seven-day cycle of the logs: retention and the disk ceiling
+  were decided from one day (D52); no day has been dropped yet.
+- Grafana starting while grafana.com is unreachable (it downloads the
+  VictoriaLogs plugin at every start, D51).
 
 ## Waiting on the owner
 
@@ -342,12 +353,17 @@ accepted:
   creating it. Gaps (D50): volume fill (no kubelet volume stats for
   local-path), and a backup whose last WAL segment is not archived (D48
   removed the cause).
-- Phase 15, logs, is open; planned after it: 14 Proxmox host and ZFS,
-  16 control plane metrics ([Roadmap](roadmap.md)). The lab's
-  monitoring does not depend on the owner's `obenhub`; obenhub may read
-  this cluster later, as its own work (D46). Phase 14 needs the owner
-  on the Proxmox host (the exporter, AGENTS.md "Proxmox safety"); 15
-  needs nothing from the owner; 16 needs approval of a rolling
+- Phase 15 is done. Logs are queried with LogsQL through the API
+  server's service proxy (Logs guide, "Check") or in Grafana. Not
+  investigated: one scrape read 469 MiB for VictoriaLogs during a pod
+  replacement on 2026-12-03 and did not repeat; CloudNativePG readiness
+  probes log "API server connectivity issue" one to five times an hour
+  (Logs guide, "When it goes wrong").
+- No phase is open. Planned: 14 Proxmox host and ZFS, 16 control plane
+  metrics ([Roadmap](roadmap.md)). The lab's monitoring does not depend
+  on the owner's `obenhub`; obenhub may read this cluster later, as its
+  own work (D46). Phase 14 needs the owner on the Proxmox host (the
+  exporter, AGENTS.md "Proxmox safety"); 16 needs approval of a rolling
   machine-configuration change.
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and

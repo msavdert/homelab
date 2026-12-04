@@ -90,6 +90,7 @@ Talos nodes answer in maintenance mode".
 | Monitoring | victoria-metrics-k8s-stack | namespace `observability`; Grafana signs in through Keycloak realm `lab` (D42, D43) |
 | Alerting | the chart's Alertmanager; healthchecks.io | alerts to Telegram through the lab's own bot; `Watchdog` pings a dead man's check outside the host (D46, D47) |
 | Backup alerts | VMRule `cnpg-rules`; kube-state-metrics custom resource state | backups, WAL archiving and instance counts of every CloudNativePG cluster (D50) |
+| Logs | VictoriaLogs, vlagent | namespace `observability`; pod logs for seven days, searched in Grafana (D51, D52) |
 | Updates | Renovate | hosted GitHub app; opens pull requests |
 
 Left out on purpose: replicated storage (Rook-Ceph, Longhorn), a service

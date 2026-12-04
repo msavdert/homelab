@@ -1224,3 +1224,35 @@ next to D42's 2048 MiB for metrics; D42 stands.
 Evidence: tested (stats summary above, node allocatable 1950m CPU and
 7245 MiB each); chart values read in victoria-logs-single 0.13.14 and
 victoria-logs-collector 0.3.10 (`helm template`); reasoned (the numbers).
+
+## D52 Logs retention: 7 days, at most 8 GiB, on the 10 GiB volume
+
+Decided 2026-12-04 in phase 15, by the architect, from one day of
+measured ingestion. Confirms the provisional values of D51; nothing in
+the cluster changes.
+
+- **Measured.** VictoriaLogs metrics and LogsQL on 2026-12-04 at 16:00
+  UTC, 23.4 hours after the pod started: about 36,000 log lines in 24
+  hours (`_time:24h | stats count()`; `vl_rows_ingested_total` 32,408),
+  5.8 MB of message text, 34 MB received from vlagent
+  (`vl_bytes_ingested_total`) and 3.9 MB on disk
+  (`vl_data_size_bytes`, storage plus indexdb). By namespace
+  (`stats by (kubernetes.pod_namespace) count()`), `kube-system`,
+  `observability` and `flux-system` write most lines.
+- **Retention.** 7 days (`retentionPeriod: 7d`). Enough to read the logs
+  of a pod that failed over a weekend; at the measured rate it is about
+  30 MB. Longer retention would cost little disk but has no use the
+  roadmap names; it is a one-line change when one appears.
+- **Disk ceiling.** `retentionDiskSpaceUsage: 8` (GiB) stays: below the
+  10 GiB claim, and only a burst of more than 250 times the measured rate
+  reaches it, after which the oldest days are dropped first. The volume
+  lives on the 100 GiB data disk (D14, D35; `/dev/sdb1` at
+  `/var/mnt/local-path-provisioner`, 107 GB in `talosctl get
+  volumestatus`), where local-path used 0.6, 1.3 and 4.1 GB on the three
+  nodes (`talosctl usage`), so 8 GiB more fits on any of them.
+- **Volume.** The claim stays at 10 GiB. A smaller one would mean
+  deleting the StatefulSet and its claim (the claim template cannot
+  change in place) for no gain on that disk.
+
+Evidence: tested (the metrics, queries and `talosctl` output above,
+2026-12-04); reasoned (the numbers).
