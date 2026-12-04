@@ -269,8 +269,9 @@ memory.
   every check of the account.
 - **Change the bot or the chat.** Edit fields `telegram-bot-token` or
   `telegram-chat-id` of item `alertmanager`; External Secrets refreshes
-  hourly, or at once with `kubectl -n observability annotate externalsecret
-  alertmanager force-sync=$(date +%s) --overwrite`; Alertmanager reloads
+  once a day (D49), or at once with `kubectl -n observability annotate
+  externalsecret alertmanager external-secrets.io/force-sync=$(date +%s)
+  --overwrite`; Alertmanager reloads
   the Secret by itself.
 
 ## When it goes wrong

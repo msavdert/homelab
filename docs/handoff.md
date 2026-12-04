@@ -68,7 +68,7 @@ the owner.
   0.0.37 keeps volumes there and provides the default StorageClass
   `local-path` (D35). Volumes are bound to their node. How, and the gate
   output: [Storage](guide/06-storage.md).
-- **Phase 7 (first database): done 2026-11-16, one follow-up open.** The
+- **Phase 7 (first database): done 2026-11-16; follow-up 6b closed 2026-11-19.** The
   operator, the plugin and cluster `postgres` are defined under
   `kubernetes/apps/cnpg-system/` and `kubernetes/apps/database/` (D36).
   The bucket refuses bulk deletes (`MissingContentMD5`); Barman 3.20.1

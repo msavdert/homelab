@@ -839,7 +839,9 @@ the alerts that guard data (backups, the pool); then logs and the control
 plane. Backups come before the host because they need nothing from the
 owner and are what is left when a disk of the striped pool dies; logs
 come after the host because they add writes to a pool whose health
-nothing watches yet. The owner may swap 15 and 16. Every phase that adds
+nothing watches yet. The owner may swap 15 and 16. Built order in the
+end: 12, 13, 15, 16; the owner deferred 14 on 2026-12-04, so logs run on
+a pool whose health is not watched. Every phase that adds
 pods to `observability` repeats the memory gate of phase 10. External facts below were read on
 2026-11-17 and carry their source; anything marked unverified is checked
 in the phase's "Read first" before it is built on.
