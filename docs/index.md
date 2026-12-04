@@ -22,12 +22,13 @@ the lab is disposable; the procedures are what matter.
 
 ## State
 
-Phases 0 to 13 and 15 are finished and phase 16 (control plane
-metrics) is open: the
+Phases 0 to 13, 15 and 16 are finished and none is open; phase 14 is
+deferred by the owner. The
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
 Homepage start page, monitoring and alert delivery to Telegram with a
 dead man's switch outside the host, alerts on backups and WAL
-archiving, and pod logs kept for seven days run, and a rebuild from Git with both
+archiving, pod logs kept for seven days, and metrics and alerts for
+etcd, the scheduler and the controller manager run, and a rebuild from Git with both
 databases restored has been done once. The
 [Roadmap](roadmap.md) has the detail.
 
@@ -51,3 +52,4 @@ under "Guide" in the navigation:
 - [12 Alerting](guide/12-alerting.md)
 - [13 Backup alerts](guide/13-backup-alerts.md)
 - [15 Logs](guide/15-logs.md)
+- [16 Control plane metrics](guide/16-control-plane.md)
