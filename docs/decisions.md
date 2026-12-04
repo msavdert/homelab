@@ -666,7 +666,7 @@ Next.js cache are `emptyDir` volumes. Evidence: tested (the crash on the
 cluster with eight files, reproduced and fixed with the same image under
 Docker, then the phase gate).
 
-## D42 Monitoring: victoria-metrics-k8s-stack, Prometheus-format scraping, OTLP later (one sentence of its reason replaced by D46)
+## D42 Monitoring: victoria-metrics-k8s-stack, Prometheus-format scraping, OTLP later (one sentence of its reason replaced by D46; the etcd, scheduler and controller manager part by D53)
 
 One HelmRelease of `victoria-metrics-k8s-stack` in namespace
 `observability`: the VictoriaMetrics operator, a single-node VMSingle, a
@@ -1256,3 +1256,52 @@ the cluster changes.
 
 Evidence: tested (the metrics, queries and `talosctl` output above,
 2026-12-04); reasoned (the numbers).
+
+## D53 Control plane metrics: etcd on an open plain-HTTP port, scheduler and controller manager on all addresses
+
+Decided 2026-12-04 in phase 16, by the architect. The rolling change was
+approved by the owner the same day.
+
+- **etcd on 2381, plain HTTP.** `cluster.etcd.extraArgs.listen-metrics-urls:
+  http://0.0.0.0:2381` in `talos/patches/controlplane.yaml`, from the
+  [Sidero guide](https://docs.siderolabs.com/kubernetes-guides/monitoring-and-observability/etcd-metrics).
+  Talos 1.14 has no etcd document of its own; `cluster.etcd` is still the
+  place ([document map](https://docs.siderolabs.com/talos/v1.14/reference/configuration/document-map)).
+  Talos does not restart etcd on a config change
+  ([editing the configuration](https://docs.siderolabs.com/talos/v1.14/configure-your-talos-cluster/system-configuration/editing-machine-configuration)),
+  so each node was rebooted, one at a time.
+- **Not port 2383.** Talos 1.14 already serves etcd metrics on 2383, but
+  the port asks for a client certificate (seen with `curl -v`: the server
+  sends a certificate request). A certificate of the etcd CA opens all
+  of etcd, not only its metrics; keeping one in the scraper is a larger
+  exposure than an open metrics port.
+- **The port stays open, no policy.** The roadmap's default was a Cilium
+  policy that admits only vmagent. A policy on a host port needs Cilium's
+  host firewall, which is off here; the Talos ingress firewall can only
+  admit per port when its default action is `block`, which then has to
+  list every other port of the node
+  ([ingress firewall](https://docs.siderolabs.com/talos/v1.14/networking/ingress-firewall)).
+  Either is a cluster-wide change larger than this phase. 2381 serves
+  `/metrics` and `/health` only, no keys or values. Outside the cluster
+  the node subnet is reachable only through the Proxmox host (the agent
+  box and the tailnet); inside it, any pod can reach the port, as it can
+  the other node ports, since no policy covers host ports. Revisit if
+  the subnet is opened wider or the lab runs workloads it does not trust.
+- **Scheduler and controller manager kept.** Talos 1.14 generates
+  `KubeSchedulerConfig` and `KubeControllerManagerConfig` documents and
+  starts both with `--bind-address=127.0.0.1` (seen in the pods'
+  command). `extraArgs.bind-address: 0.0.0.0` in those documents was
+  accepted: after `apply-config`, without a reboot, ports 10257 and 10259
+  listened on all addresses (`talosctl netstat -l`). Both ports are HTTPS
+  and check the scraper's token; vmagent's ClusterRole already allows
+  `get` on `/metrics`. Their serving certificates are self-signed by the
+  components, so the scrape skips verification.
+- **Scraping.** victoria-metrics-k8s-stack 0.98.1 writes Endpoints with
+  the three node addresses (`endpoints:` of `kubeEtcd`, `kubeScheduler`,
+  `kubeControllerManager`); its default selectors look for pods Talos
+  does not run. Switching the components on also switches on their rule
+  groups and dashboards (etcd, scheduler, controller manager).
+
+Evidence: tested (the rollout on 2026-12-04: `talosctl etcd members`,
+`talosctl service etcd`, `talosctl netstat -l`, `curl` on 2381 of each
+node); read (the pages linked above, the chart's values and templates).

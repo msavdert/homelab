@@ -119,17 +119,45 @@ spec:
                       type: Gauge
                       gauge:
                         path: [status, readyInstances]
-    # Talos: not scraped in this phase (D42). kube-proxy is off by default.
+    # Control plane (phase 16, D53). Talos runs etcd as a host service and
+    # the scheduler and controller manager as static pods without the
+    # chart's `component` labels, so the chart writes Endpoints with the
+    # node addresses. The Talos patch in talos/patches/controlplane.yaml
+    # opens these ports. kube-proxy is off by default.
     kubeEtcd:
-      enabled: false
+      endpoints: [10.0.6.11, 10.0.6.12, 10.0.6.13]
+      service:
+        port: 2381
+        targetPort: 2381
+      vmScrape:
+        spec:
+          endpoints:
+            # Plain HTTP and no token: listen-metrics-urls serves metrics
+            # and health only.
+            - port: http-metrics
+              scheme: http
     kubeScheduler:
-      enabled: false
+      endpoints: [10.0.6.11, 10.0.6.12, 10.0.6.13]
+      vmScrape:
+        spec:
+          endpoints:
+            # The serving certificate is self-signed by the component (no
+            # --tls-cert-file); the token is still checked by the API.
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
     kubeControllerManager:
-      enabled: false
-    defaultDashboards:
-      dashboards:
-        etcd:
-          enabled: false
+      endpoints: [10.0.6.11, 10.0.6.12, 10.0.6.13]
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
     # VictoriaLogs (phase 15) as a datasource. Under extra, not through
     # external.vl.read.url: that would also put a vmauth in front of
     # vmalert's datasource.

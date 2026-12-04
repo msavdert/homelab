@@ -22,7 +22,8 @@ the lab is disposable; the procedures are what matter.
 
 ## State
 
-Phases 0 to 13 and 15 are finished and none is open: the
+Phases 0 to 13 and 15 are finished and phase 16 (control plane
+metrics) is open: the
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
 Homepage start page, monitoring and alert delivery to Telegram with a
 dead man's switch outside the host, alerts on backups and WAL

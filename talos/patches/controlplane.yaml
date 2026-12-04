@@ -20,3 +20,24 @@ labels:
 taints:
   node-role.kubernetes.io/control-plane:
     $patch: delete
+---
+# etcd metrics on a plain-HTTP port of its own (phase 16, D53). Talos 1.14
+# also serves them on 2383, but only to a client certificate of the etcd CA,
+# which would give the scraper full access to etcd. Talos does not restart
+# etcd on a config change: each node is rebooted to pick this up.
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+---
+# The scheduler and the controller manager listen on 127.0.0.1 by default;
+# their HTTPS port checks the scraper's token (phase 16, D53).
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+extraArgs:
+  bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+extraArgs:
+  bind-address: 0.0.0.0
