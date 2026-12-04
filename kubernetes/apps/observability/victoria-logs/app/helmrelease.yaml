@@ -1,7 +1,6 @@
 ---
-# VictoriaLogs, one replica on local-path. Retention and volume size are
-# provisional until one day of ingestion is measured (phase 15, "Decide
-# here"); the disk-usage limit keeps the volume from filling meanwhile.
+# VictoriaLogs, one replica on local-path. Retention 7 days, at most 8 GiB
+# on the 10 GiB volume, from one day of measured ingestion (D52).
 # Service victoria-logs-single-server:9428, scraped by vmagent. Budget:
 # D51.
 apiVersion: helm.toolkit.fluxcd.io/v2

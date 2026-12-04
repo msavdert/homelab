@@ -42,7 +42,7 @@ Each phase lists:
 | 12 Alert delivery and dead man's switch | done 2026-12-02, see [Alerting](guide/12-alerting.md) |
 | 13 Backup and database alerts | done 2026-12-03, see [Backup alerts](guide/13-backup-alerts.md) |
 | 14 Proxmox host and ZFS | planned (D46), not open |
-| 15 Logs | open 2026-12-03 |
+| 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
 | 16 Control plane metrics | planned (D46), not open |
 
 ## Phase 0: repository foundation
