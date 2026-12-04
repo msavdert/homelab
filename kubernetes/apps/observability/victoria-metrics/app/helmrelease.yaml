@@ -158,6 +158,14 @@ spec:
               scheme: https
               tlsConfig:
                 insecureSkipVerify: true
+    # The scheduler's latency recordings come from histograms that only
+    # move when a pod is scheduled; at rest the lab schedules none for
+    # hours, the recordings return nothing and RecordingRulesNoData fires.
+    # No dashboard or alert reads them (D53).
+    defaultRules:
+      groups:
+        kube-scheduler.rules:
+          enabled: false
     # VictoriaLogs (phase 15) as a datasource. Under extra, not through
     # external.vl.read.url: that would also put a vmauth in front of
     # vmalert's datasource.

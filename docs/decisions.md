@@ -1301,10 +1301,22 @@ approved by the owner the same day.
   `kubeControllerManager`); its default selectors look for pods Talos
   does not run. Switching the components on also switches on their rule
   groups and dashboards (etcd, scheduler, controller manager).
+- **The scheduler's recording rules are off.** Group
+  `kube-scheduler.rules` records latency quantiles from histograms that
+  move only when a pod is scheduled, over a 5-minute rate window, so
+  five idle minutes empty them; on 2026-12-04 the lab scheduled none in
+  an hour (`increase(scheduler_schedule_attempts_total[1h])` was
+  0), the nine recordings returned nothing and `RecordingRulesNoData`
+  fired. Nothing reads them: no ConfigMap in the cluster, the Grafana
+  dashboards among them, and no VMRule expression mentions
+  `cluster_quantile:scheduler` (searched 2026-12-04), so the group is
+  disabled rather than the alert.
 
 Evidence: tested (the rollout on 2026-12-04: `talosctl etcd members`,
 `talosctl service etcd`, `talosctl netstat -l`, `curl` on 2381 of each
-node); read (the pages linked above, the chart's values and templates).
+node; the vmalert rules and alerts, and the search for the scheduler's
+recordings); read (the pages linked above, the chart's values and
+templates).
 
 ## D54 OpenTofu state: a key of its own for bucket `homelab`, and object versions for 30 days
 
