@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.0](https://github.com/msavdert/homelab/compare/v0.13.0...v0.14.0) (2026-12-04)
+
+
+### Features
+
+* **observability:** VictoriaLogs and its collector (phase 15) ([#76](https://github.com/msavdert/homelab/issues/76)) ([6ea9f25](https://github.com/msavdert/homelab/commit/6ea9f251d3f637e5ec0e1eeab0951fc3a3d14da0))
+
+
+### Bug fixes
+
+* **observability:** PostgreSQL text as the log message ([#78](https://github.com/msavdert/homelab/issues/78)) ([97d973d](https://github.com/msavdert/homelab/commit/97d973d2f4dbd5c9f025f952ccb2b1c4d84b4196))
+
+
+### Documentation
+
+* close phase 15, logs ([#79](https://github.com/msavdert/homelab/issues/79)) ([1cb27c0](https://github.com/msavdert/homelab/commit/1cb27c0bd21d7ea85604e0124ba54249043745d6))
+
 ## [0.13.0](https://github.com/msavdert/homelab/compare/v0.12.0...v0.13.0) (2026-12-03)
 
 
