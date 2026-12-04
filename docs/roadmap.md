@@ -43,7 +43,7 @@ Each phase lists:
 | 13 Backup and database alerts | done 2026-12-03, see [Backup alerts](guide/13-backup-alerts.md) |
 | 14 Proxmox host and ZFS | deferred by the owner 2026-12-04, not open |
 | 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
-| 16 Control plane metrics | open since 2026-12-04 (D53) |
+| 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
 
 ## Phase 0: repository foundation
 

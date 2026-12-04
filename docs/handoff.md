@@ -3,8 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-04, phase 16 (control plane metrics) opened.
-Phases 0 to 13 and 15 are done; 16 is open; 14 is deferred by the owner.
+Last updated: 2026-12-04, phase 16 (control plane metrics) closed.
+Phases 0 to 13, 15 and 16 are done and none is open; 14 is deferred by
+the owner.
 
 ## How to start a session
 
@@ -149,6 +150,13 @@ Phases 0 to 13 and 15 are done; 16 is open; 14 is deferred by the owner.
   2560 MiB, logs CPU under 0.2); retention 7 days, at most 8 GiB, from
   one measured day of about 36,000 lines and 3.9 MB (D52). How, and the
   gate output: [Logs](guide/15-logs.md).
+- **Phase 16 (control plane metrics): done 2026-12-04.** etcd (plain
+  HTTP 2381), scheduler (10259) and controller manager (10257) listen on
+  every node through `talos/patches/controlplane.yaml`, rolled out one
+  node and one reboot at a time; vmagent scrapes them through Endpoints
+  with the node addresses; their rule groups and dashboards are on,
+  except the scheduler's latency recordings (D53). How, and the gate
+  output: [Control plane](guide/16-control-plane.md).
 
 ## What was tested during planning
 
@@ -242,8 +250,6 @@ raw API calls, not with OpenTofu.
   Monitoring guides, "Day-two tasks").
 - The memory of the monitoring tool after days of data; only the first
   seven hours were measured (Monitoring guide, "Day-two tasks").
-- etcd, scheduler and controller manager metrics on Talos (not scraped,
-  D42).
 - A full seven-day cycle of the logs: retention and the disk ceiling
   were decided from one day (D52); no day has been dropped yet.
 - Grafana starting while grafana.com is unreachable (it downloads the
@@ -287,8 +293,8 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13 and 15 are done; 16 is open; 14 is deferred by the
-  owner (2026-12-04).
+- Phases 0 to 13, 15 and 16 are done; none is open; 14 is deferred by
+  the owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -360,13 +366,13 @@ accepted:
   replacement on 2026-12-03 and did not repeat; CloudNativePG readiness
   probes log "API server connectivity issue" one to five times an hour
   (Logs guide, "When it goes wrong").
-- Phase 16 (control plane metrics) is open since 2026-12-04. The
-  Talos change of D53 is applied on all three nodes (rebooted one at a
-  time, etcd healthy after each); the scrape values go through Flux; the
-  gate and the guide are next. Phase 14 (Proxmox host and ZFS) was
-  deferred by the owner on 2026-12-04; it still needs the owner on the
-  Proxmox host (AGENTS.md "Proxmox safety"). The lab's monitoring does
-  not depend on the owner's `obenhub` (D46).
+- No phase is open. Phase 14 (Proxmox host and ZFS) was deferred by the
+  owner on 2026-12-04; it needs the owner on the Proxmox host (AGENTS.md
+  "Proxmox safety"). Open notes: `NodeSystemSaturation` goes pending or
+  fires most days from CPU steal on the host (Control plane guide, "When
+  it goes wrong"); the OpenTofu state key and bucket versioning changed
+  on 2026-12-04 (D54), and the owner's administrator key `obsidian` that
+  tofu used before is still active, the owner's to revoke or keep.
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and
   `docs/architecture.md` up to date, rewrite this page.

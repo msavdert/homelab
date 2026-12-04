@@ -54,6 +54,7 @@ Exact versions are pinned where they are used and kept current by Renovate.
 | 12 Alert delivery and dead man's switch | done | [Alerting](https://msavdert.github.io/homelab/guide/12-alerting/) |
 | 13 Backup and database alerts | done | [Backup alerts](https://msavdert.github.io/homelab/guide/13-backup-alerts/) |
 | 15 Logs | done | [Logs](https://msavdert.github.io/homelab/guide/15-logs/) |
+| 16 Control plane metrics | done | [Control plane](https://msavdert.github.io/homelab/guide/16-control-plane/) |
 
 The [roadmap](docs/roadmap.md) has the gate of every phase.
 

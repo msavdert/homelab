@@ -85,8 +85,9 @@ Flux applies the files when they are merged to `main`.
     deletes the CRDs and every VM resource on uninstall, is off.
   - `disable_prometheus_converter: true`: there are no Prometheus Operator
     CRDs in the cluster; scrapes are VM resources.
-  - etcd, scheduler and controller manager are not scraped (Talos, D42);
-    kube-proxy is off by default (Cilium replaces it).
+  - etcd, scheduler and controller manager were not scraped in this
+    phase (Talos, D42); phase 16 added them (D53). kube-proxy is off by
+    default (Cilium replaces it).
   - Grafana's `role_attribute_path` is written as `"\"'Admin'\""`.
     Grafana's ini parser strips bare single quotes; written as `'Admin'`,
     JMESPath would look up a field `Admin`, find none, and
@@ -282,7 +283,7 @@ background.
   https://github.com/cloudnative-pg/grafana-dashboards
 - Grafana generic OAuth: `role_attribute_path`, the redirect path.
   https://grafana.com/docs/grafana/latest/setup-grafana/configure-access/configure-authentication/generic-oauth/
-- Talos etcd metrics (why etcd is not scraped yet).
+- Talos etcd metrics (why etcd was not scraped in this phase; phase 16).
   https://docs.siderolabs.com/kubernetes-guides/monitoring-and-observability/etcd-metrics.md
 - Reference: buroa/home-ops and onedr0p/home-ops observability
   HelmReleases (kube-prometheus-stack 93.3.1, Prometheus limit 4 GiB).
