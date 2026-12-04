@@ -20,8 +20,8 @@ release that marks a verified phase. The documentation site is rebuilt from
 ### 1. Tools and the local check
 
 `mise.toml` pins every command-line tool the lab uses (OpenTofu, talosctl,
-kubectl, kubectl-cnpg, helm, flux, cilium-cli, uv, jq) plus what the
-check needs (ruff, shellcheck, zensical). The same file is used locally and in CI, so a check that passes
+kubectl, kubectl-cnpg, helm, flux, cilium-cli, uv, jq, yq) plus what the
+check needs (ruff, shellcheck, zensical, and from phase 13 vmalert-tool). The same file is used locally and in CI, so a check that passes
 on your machine passes there.
 
 ```sh
@@ -40,7 +40,8 @@ and names the directory that fails; a broken child also fails every
 kustomization that includes it. Because a merge to `main` is a
 deployment, this is the check that stops a manifest that does not
 render. It reads only tracked files, so `git add` a new directory before
-running it locally. The output below is from phase 0.
+running it locally. Phase 13 added `lint:alerts`, which runs the unit
+tests of the alert rules ([Backup alerts](13-backup-alerts.md)). The output below is from phase 0.
 
 ```
 [lint:python] All checks passed!

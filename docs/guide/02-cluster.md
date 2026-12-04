@@ -49,7 +49,7 @@ merges in this order (D06):
 | File | Applies to | Says |
 |---|---|---|
 | `talos/patches/cluster.yaml` | every node | the installer image; no flannel; from phase 6 a `UserVolumeConfig` for the data disk (Storage guide) |
-| `talos/patches/controlplane.yaml` | control-plane nodes (all three) | no kube-proxy; the virtual IP; no control-plane taint |
+| `talos/patches/controlplane.yaml` | control-plane nodes (all three) | no kube-proxy; the virtual IP; no control-plane taint; from phase 16 the metrics addresses of etcd, the scheduler and the controller manager (Control plane guide) |
 | `talos/nodes/k8s-N.yaml` | one node | its hostname |
 
 Since Talos v1.14 the configuration is a set of separate documents, one per
@@ -101,6 +101,12 @@ taints:
   node-role.kubernetes.io/control-plane:
     $patch: delete
 ```
+
+This is the file as phase 2 wrote it. Phase 16 appended three more
+documents: etcd metrics on plain-HTTP port 2381, and `bind-address:
+0.0.0.0` for the scheduler and the controller manager, so that the
+monitoring stack can scrape them (D53). Why, and how they were rolled
+out, is in [Control plane](16-control-plane.md).
 
 - Cilium takes over the service routing kube-proxy would do (D08).
 - `Layer2VIPConfig` makes the control-plane nodes elect one holder of
@@ -403,8 +409,10 @@ are how `talosctl` reports the end of a step, not errors.
   changes what `talos:render` produces, the cluster moves with
   `upgrade-k8s`. Renovate is held below 1.37 (`allowedVersions`) until a
   Cilium release lists it (D29).
-- **Which Talos version is installed** (assumption, to be verified by the
-  rebuild drill in phase 11, not a fact): the version pinned for the disk
+- **Which Talos version is installed** (partly verified): the phase 11
+  rebuild installed the version of the installer image, but both images
+  were v1.14.6 then, so a rebuild with two different versions is still
+  untested ([Rebuild](11-rebuild.md)). The version pinned for the disk
   image in `infra/main.tf`, `infra/host/prepare.py` and `docs/host.md` is
   only used to boot new virtual machines into maintenance mode. The
   installed version is believed to come from the installer image in

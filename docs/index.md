@@ -51,5 +51,7 @@ under "Guide" in the navigation:
 - [11 Rebuild and restore](guide/11-rebuild.md)
 - [12 Alerting](guide/12-alerting.md)
 - [13 Backup alerts](guide/13-backup-alerts.md)
+- 14 Proxmox host and ZFS: no guide, the phase is deferred by the owner
+  ([Roadmap](roadmap.md))
 - [15 Logs](guide/15-logs.md)
 - [16 Control plane metrics](guide/16-control-plane.md)
