@@ -41,9 +41,9 @@ Each phase lists:
 | 11 Rebuild and restore drill | done 2026-11-17, see [Rebuild](guide/11-rebuild.md) |
 | 12 Alert delivery and dead man's switch | done 2026-12-02, see [Alerting](guide/12-alerting.md) |
 | 13 Backup and database alerts | done 2026-12-03, see [Backup alerts](guide/13-backup-alerts.md) |
-| 14 Proxmox host and ZFS | planned (D46), not open |
+| 14 Proxmox host and ZFS | deferred by the owner 2026-12-04, not open |
 | 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
-| 16 Control plane metrics | planned (D46), not open |
+| 16 Control plane metrics | open since 2026-12-04 (D53) |
 
 ## Phase 0: repository foundation
 

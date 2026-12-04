@@ -3,8 +3,8 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-04, phase 15 (logs) closed. Phases 0 to 13 and
-15 are done and none is open; 14 and 16 are planned (D46).
+Last updated: 2026-12-04, phase 16 (control plane metrics) opened.
+Phases 0 to 13 and 15 are done; 16 is open; 14 is deferred by the owner.
 
 ## How to start a session
 
@@ -287,7 +287,8 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13 are done; 15 is open, 14 and 16 are planned (D46).
+- Phases 0 to 13 and 15 are done; 16 is open; 14 is deferred by the
+  owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -359,12 +360,13 @@ accepted:
   replacement on 2026-12-03 and did not repeat; CloudNativePG readiness
   probes log "API server connectivity issue" one to five times an hour
   (Logs guide, "When it goes wrong").
-- No phase is open. Planned: 14 Proxmox host and ZFS, 16 control plane
-  metrics ([Roadmap](roadmap.md)). The lab's monitoring does not depend
-  on the owner's `obenhub`; obenhub may read this cluster later, as its
-  own work (D46). Phase 14 needs the owner on the Proxmox host (the
-  exporter, AGENTS.md "Proxmox safety"); 16 needs approval of a rolling
-  machine-configuration change.
+- Phase 16 (control plane metrics) is open since 2026-12-04. The
+  Talos change of D53 is applied on all three nodes (rebooted one at a
+  time, etcd healthy after each); the scrape values go through Flux; the
+  gate and the guide are next. Phase 14 (Proxmox host and ZFS) was
+  deferred by the owner on 2026-12-04; it still needs the owner on the
+  Proxmox host (AGENTS.md "Proxmox safety"). The lab's monitoring does
+  not depend on the owner's `obenhub` (D46).
 - When a phase closes: update the state table in the roadmap, write the
   guide page, bring `README.md`, `docs/index.md` and
   `docs/architecture.md` up to date, rewrite this page.
