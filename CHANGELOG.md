@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/msavdert/homelab/compare/v0.15.0...v0.15.1) (2026-12-04)
+
+
+### Documentation
+
+* bring guides and entry pages up to date after phase 16 ([#85](https://github.com/msavdert/homelab/issues/85)) ([0c83a51](https://github.com/msavdert/homelab/commit/0c83a51631e71b2e9704dd0903c506cceaf1f7f8))
+
 ## [0.15.0](https://github.com/msavdert/homelab/compare/v0.14.0...v0.15.0) (2026-12-04)
 
 
