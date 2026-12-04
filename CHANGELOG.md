@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.15.0](https://github.com/msavdert/homelab/compare/v0.14.0...v0.15.0) (2026-12-04)
+
+
+### Features
+
+* **observability:** scrape etcd, scheduler and controller manager (phase 16) ([#80](https://github.com/msavdert/homelab/issues/80)) ([8c3036a](https://github.com/msavdert/homelab/commit/8c3036ab7fc388eb552b213925d14026aa138da4))
+
+
+### Bug fixes
+
+* **observability:** drop the scheduler's latency recordings (phase 16) ([#83](https://github.com/msavdert/homelab/issues/83)) ([a6d1e0e](https://github.com/msavdert/homelab/commit/a6d1e0e6aa337da3688493d8814d8b619b0519a2))
+
+
+### Documentation
+
+* close phase 16, control plane metrics ([#84](https://github.com/msavdert/homelab/issues/84)) ([1c92c04](https://github.com/msavdert/homelab/commit/1c92c04e4344c6b997fefdacd2fc3f2edd5c03e5))
+* record the OpenTofu state key of its own and bucket versioning (D54) ([#82](https://github.com/msavdert/homelab/issues/82)) ([423950b](https://github.com/msavdert/homelab/commit/423950b9fd09638f6628481038f3e2dacdb74bac))
+
 ## [0.14.0](https://github.com/msavdert/homelab/compare/v0.13.0...v0.14.0) (2026-12-04)
 
 
