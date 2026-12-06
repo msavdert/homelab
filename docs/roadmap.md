@@ -1267,20 +1267,29 @@ obenhub's own release in the namespace; its decisions are in obenhub's
 ADR 0011.
 
 **Needs from the owner**
-- Nothing new. The architect creates item `obenhub-monitor` (below) before
-  merging.
+- Nothing new. Item `obenhub-monitor` (field `password`) was created in
+  vault `homelab-cluster` with the `homelab` token on 2026-12-06.
 
 **Read first**
 - CloudNativePG 1.30 "Database role management": `spec.managed.roles`,
-  `passwordSecret`, the reload label. Read from the CRD of the running
-  operator with `kubectl explain` on 2026-12-06; the documentation page
-  itself is not read yet.
+  `passwordSecret`, the reload label. Read on 2026-12-06 from
+  https://cloudnative-pg.io/docs/1.30/declarative_role_management/, the
+  1.30 API reference and `internal/management/controller/roles/runnable.go`
+  at v1.30.1: roles are reconciled by SQL on the primary only (no restart
+  or switchover path in that file); `inherit` defaults to true, `login` to
+  false (set explicitly); the Secret is `kubernetes.io/basic-auth`; the
+  label `cnpg.io/reload: "true"` applies a password change promptly,
+  without it at the next reconciliation.
+- PostgreSQL 18, "Predefined Roles": `pg_monitor` is a member of
+  `pg_read_all_settings`, `pg_read_all_stats` and `pg_stat_scan_tables`;
+  it grants no table data, but `pg_read_all_stats` shows other roles'
+  query text in `pg_stat_activity`.
 - The `pg_hba.conf` of a running instance and the network policies in the
   cluster (done, see D55).
 
 **Build**
 - Namespace `obenhub`, restricted pod security.
-- Managed role `obenhub_monitor` (`pg_monitor`, connection limit 5) on
+- Managed role `obenhub_monitor` (`pg_monitor`, connection limit 10) on
   `database/postgres` and `keycloak/keycloak-db`.
 - One ExternalSecret `obenhub-monitor` of type `kubernetes.io/basic-auth`
   in each of `database`, `keycloak` and `obenhub`, all from item
@@ -1300,11 +1309,12 @@ ADR 0011.
   gateway listens there (port chosen by obenhub, assumption).
 
 **Architect steps before merge**
-- Create item `obenhub-monitor` in vault `homelab-cluster` with field
-  `password` (a random password; vault `homelab-cluster` is read-only for
-  the cluster's service account, so it is written with the `homelab`
-  token, see Architecture, "Secrets"). Without it the Kustomizations
-  `postgres` and `keycloak` wait for an ExternalSecret that cannot sync.
+- Done 2026-12-06: item `obenhub-monitor` in vault `homelab-cluster`,
+  field `password`, a generated password, written with the `homelab`
+  token (vault `homelab-cluster` is read-only for the cluster's service
+  account, see Architecture, "Secrets"). Without it the Kustomizations
+  `postgres` and `keycloak` would wait for an ExternalSecret that cannot
+  sync.
 
 **Gate**
 1. `kubectl get externalsecret -A` shows `obenhub-monitor` ready in
@@ -1316,7 +1326,10 @@ ADR 0011.
 3. A throwaway pod in `obenhub` (restricted) runs `psql` with the role
    against `postgres-r.database` and `keycloak-db-r.keycloak` with
    `sslmode=require` and reads `select count(*) from pg_stat_database`.
-4. `kubectl get pods -A` and the Flux Kustomizations show nothing
+4. The restart counts of the database pods and the primaries
+   (`postgres-2`, `keycloak-db-2` before the merge) are unchanged: adding
+   the role restarted nothing and switched nothing over.
+   `kubectl get pods -A` and the Flux Kustomizations show nothing
    degraded; the memory command of phase 10, gate 5, still prints less
    than 2560.
 5. The Collector's TCP path to `10.0.0.11:64318` is tested when obenhub

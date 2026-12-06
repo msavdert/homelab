@@ -1363,9 +1363,13 @@ under the owner's authorisation of 2026-11-30 (D46 names the three parts).
 - **Namespace `obenhub`**, pod security `restricted`, as `database` and
   `keycloak`: the Collector needs no privilege.
 - **A managed role on each cluster.** `obenhub_monitor`, `login`,
-  `connectionLimit: 5`, `inRoles: [pg_monitor]`, through `spec.managed.roles`
-  of CloudNativePG, not SQL by hand, so a rebuilt cluster gets it back from
-  Git. `pg_monitor` reads statistics and settings, not table data. The field
+  `connectionLimit: 10` (per instance; assumption from obenhub's design:
+  its Collector holds about one connection per receiver and database),
+  `inRoles: [pg_monitor]`, through `spec.managed.roles` of
+  CloudNativePG, not SQL by hand, so a rebuilt cluster gets it back from
+  Git. `pg_monitor` (PostgreSQL 18, "Predefined Roles") is
+  `pg_read_all_settings`, `pg_read_all_stats` and `pg_stat_scan_tables`:
+  no table data, but other roles' query text in `pg_stat_activity`. The field
   `passwordSecret` must name a `kubernetes.io/basic-auth` Secret with
   `username` and `password` in the cluster's own namespace (`kubectl explain
   cluster.spec.managed.roles.passwordSecret`, operator 1.30.1).
@@ -1374,8 +1378,15 @@ under the owner's authorisation of 2026-11-30 (D46 names the three parts).
   Secrets do not cross namespaces, so the same item is delivered to
   `database`, `keycloak` (for the operator) and `obenhub` (for the
   Collector). The username is fixed in the template; the label
-  `cnpg.io/reload` is set so a changed password is picked up (assumption:
-  the label is honoured for managed-role secrets; not tested).
+  `cnpg.io/reload` is set so a changed password is picked up promptly
+  (CloudNativePG 1.30 "Database role management"; without it at the next
+  reconciliation). Roles are reconciled by SQL on the primary
+  (`roles/runnable.go` at v1.30.1), so adding one should restart nothing
+  (read in source, not run; gate 4 of phase 17 confirms it). The inline
+  form is used rather than the `DatabaseRole` resource that the 1.30
+  documentation also offers: the role belongs to the Cluster it is
+  granted on, and the existing manifests keep all of a Cluster in one
+  object.
 - **pg_hba admits the role.** `pg_hba.conf` of `postgres-1` (read with
   `kubectl exec`, 2026-12-06) ends with `host all all all scram-sha-256`,
   and `password_encryption` is `scram-sha-256`. Only `streaming_replica` and
@@ -1401,8 +1412,8 @@ under the owner's authorisation of 2026-11-30 (D46 names the three parts).
 
 Evidence: read (the Cluster manifests, `kubectl get` of the policy
 objects and namespaces, `pg_hba.conf`, `kubectl explain` of the managed
-role fields, 2026-12-06); tested (server-side dry run of the changed
+role fields, the CloudNativePG 1.30 role documentation and source,
+2026-12-06); tested (server-side dry run of the changed
 manifests, which the cluster accepted); not tested: the role's
-creation, a connection from `obenhub`, the reload label. Those are the
+creation, a connection from `obenhub`. Those are the
 gate of phase 17.
-
