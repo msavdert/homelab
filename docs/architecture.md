@@ -145,6 +145,7 @@ the one command. Everything OpenTofu needs is in `homelab`, so a single
 | `homepage` (vault `homelab-cluster`) | `oidc-client-secret`, `auth-secret` | the Keycloak client of Homepage and its session key; the client secret is also read by realm `lab` |
 | `grafana` (vault `homelab-cluster`) | `admin-user`, `admin-password`, `oidc-client-secret` | Grafana's administrator and its Keycloak client; the client secret is also read by realm `lab` |
 | `alertmanager` (vault `homelab-cluster`) | `watchdog-url` (ping URL of check `homelab-watchdog`), `telegram-bot-token`, `telegram-chat-id` | Alertmanager's configuration (D47) |
+| `obenhub-monitor` (vault `homelab-cluster`) | `password` | role `obenhub_monitor` on both clusters and obenhub's Collector (D55) |
 | `homelab-op-service-account` (vault `dotfiles`) | `credential` | tasks that read or write vault `homelab`; never given to the cluster |
 | `Proxmox API` (vault `dotfiles`) | `username`, `credential` | the administrator token; `infra/host/prepare.py` only |
 | `telegram-bot-homelab` (vault `homelab`) | `credential` (token of the lab's bot, created by the owner) | copied into item `alertmanager` of `homelab-cluster`; never read by the cluster |

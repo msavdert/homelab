@@ -1,0 +1,25 @@
+---
+# The password of role obenhub_monitor for obenhub's Collector (D55). The
+# same item is delivered to both database namespaces from their own
+# Kustomizations.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: obenhub-monitor
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: external-secrets-stores
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
+  path: ./kubernetes/apps/obenhub/monitor/app
+  prune: true
+  wait: true
+  healthCheckExprs:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

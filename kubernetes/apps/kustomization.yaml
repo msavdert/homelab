@@ -14,4 +14,5 @@ resources:
   - ./kube-system
   - ./local-path-storage
   - ./network
+  - ./obenhub
   - ./observability

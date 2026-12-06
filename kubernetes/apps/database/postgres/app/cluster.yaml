@@ -41,6 +41,19 @@ spec:
         parameters:
           barmanObjectName: object-storage
           serverName: postgres
+  # D55: read-only login for obenhub's Collector, from another namespace.
+  # The password Secret is delivered by external-secrets (item
+  # obenhub-monitor in vault homelab-cluster).
+  managed:
+    roles:
+      - name: obenhub_monitor
+        ensure: present
+        login: true
+        connectionLimit: 10
+        inRoles:
+          - pg_monitor
+        passwordSecret:
+          name: obenhub-monitor
   # Every backup, scheduled or manual, runs on the primary, so that
   # pg_backup_stop switches the WAL and the last segment is archived at
   # once (D48).
