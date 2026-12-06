@@ -3,9 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-06, phase 17 (obenhub reader) opened.
-Phases 0 to 13, 15 and 16 are done; 17 is open; 14 is deferred by the
-owner.
+Last updated: 2026-12-06, phase 17 (obenhub reader) closed.
+Phases 0 to 13 and 15 to 17 are done; no phase is open; 14 is deferred by
+the owner.
 
 ## How to start a session
 
@@ -157,6 +157,14 @@ owner.
   with the node addresses; their rule groups and dashboards are on,
   except the scheduler's latency recordings (D53). How, and the gate
   output: [Control plane](guide/16-control-plane.md).
+- **Phase 17 (obenhub reader): done 2026-12-06.** Namespace `obenhub`
+  (restricted), managed role `obenhub_monitor` (`pg_monitor`, limit 10) on
+  `database/postgres` and `keycloak/keycloak-db`, one item
+  `obenhub-monitor` delivered by three ExternalSecrets (D55). A pod in
+  `obenhub` read `pg_stat_database` on both clusters with `ssl` on and saw
+  no tables; no database pod restarted; TCP to `10.0.0.11:64318` was open
+  and obenhub's Collector delivers metrics for both clusters. How, and the
+  gate output: [obenhub reader](guide/17-obenhub-reader.md).
 
 ## What was tested during planning
 
@@ -293,8 +301,8 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13, 15 and 16 are done; 17 (obenhub reader) is open; 14
-  is deferred by the owner (2026-12-04).
+- Phases 0 to 13 and 15 to 17 are done; none is open; 14 is deferred by
+  the owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
@@ -366,9 +374,9 @@ accepted:
   replacement on 2026-12-03 and did not repeat; CloudNativePG readiness
   probes log "API server connectivity issue" one to five times an hour
   (Logs guide, "When it goes wrong").
-- Phase 17 (obenhub reader) is open, carried by obenhub's agent under
-  the owner's authorisation of 2026-11-30: its gate runs after the merge
-  (roadmap, "Phase 17"). Phase 14 (Proxmox host and ZFS) was deferred by the
+- Phase 17 is done. The obenhub Collector is obenhub's release; the lab
+  owns the role, the three ExternalSecrets and the item (guide, "What
+  obenhub owns"). Phase 14 (Proxmox host and ZFS) was deferred by the
   owner on 2026-12-04; it needs the owner on the Proxmox host (AGENTS.md
   "Proxmox safety"). Open notes: `NodeSystemSaturation` goes pending or
   fires most days from CPU steal on the host (Control plane guide, "When
