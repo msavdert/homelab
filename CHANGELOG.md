@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.16.0](https://github.com/msavdert/homelab/compare/v0.15.0...v0.16.0) (2026-12-06)
+
+
+### Features
+
+* **database:** add obenhub reader namespace and monitoring role ([#87](https://github.com/msavdert/homelab/issues/87)) ([be6d9a6](https://github.com/msavdert/homelab/commit/be6d9a6011a63c716a29f34a5f88f1996a0b486b))
+
+
+### Documentation
+
+* bring guides and entry pages up to date after phase 16 ([#85](https://github.com/msavdert/homelab/issues/85)) ([0c83a51](https://github.com/msavdert/homelab/commit/0c83a51631e71b2e9704dd0903c506cceaf1f7f8))
+* close phase 17 obenhub reader ([#88](https://github.com/msavdert/homelab/issues/88)) ([a70663d](https://github.com/msavdert/homelab/commit/a70663d9a04deec05cc45c3a4c1f9ef0319e97a3))
+
 ## [0.15.0](https://github.com/msavdert/homelab/compare/v0.14.0...v0.15.0) (2026-12-04)
 
 
