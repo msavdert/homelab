@@ -44,7 +44,7 @@ Each phase lists:
 | 14 Proxmox host and ZFS | deferred by the owner 2026-12-04, not open |
 | 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
 | 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
-| 17 obenhub reader | open, see below |
+| 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
 
 ## Phase 0: repository foundation
 

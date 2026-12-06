@@ -56,6 +56,7 @@ Exact versions are pinned where they are used and kept current by Renovate.
 | 14 Proxmox host and ZFS | deferred by the owner, not built | - |
 | 15 Logs | done | [Logs](https://msavdert.github.io/homelab/guide/15-logs/) |
 | 16 Control plane metrics | done | [Control plane](https://msavdert.github.io/homelab/guide/16-control-plane/) |
+| 17 obenhub reader | done | [obenhub reader](https://msavdert.github.io/homelab/guide/17-obenhub-reader/) |
 
 The [roadmap](docs/roadmap.md) has the gate of every phase.
 
