@@ -1,0 +1,9 @@
+---
+# The reader of the owner's obenhub project (D46, D55). Its Collector needs
+# no privilege, so the restricted level applies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: obenhub
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

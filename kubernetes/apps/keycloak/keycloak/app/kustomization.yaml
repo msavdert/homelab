@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: keycloak
 resources:
   - ./externalsecrets.yaml
+  - ./externalsecret-obenhub-monitor.yaml
   - ./objectstore.yaml
   - ./cluster.yaml
   - ./scheduledbackup.yaml

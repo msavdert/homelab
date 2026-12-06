@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: database
 resources:
   - ./externalsecret.yaml
+  - ./externalsecret-obenhub-monitor.yaml
   - ./objectstore.yaml
   - ./cluster.yaml
   - ./scheduledbackup.yaml

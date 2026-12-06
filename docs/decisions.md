@@ -1354,3 +1354,55 @@ reports no changes before and after versioning was switched on (plan
 takes the lock file); `get-bucket-versioning` returns `Enabled`; both
 CloudNativePG clusters report `ContinuousArchiving` true afterwards. Not
 tested: a second `tofu` run refused by a held lock with versioning on.
+
+## D55 obenhub reader: a role per cluster, one password, no network policy
+
+Decided 2026-12-06 in phase 17, by the architect's delegate for obenhub,
+under the owner's authorisation of 2026-11-30 (D46 names the three parts).
+
+- **Namespace `obenhub`**, pod security `restricted`, as `database` and
+  `keycloak`: the Collector needs no privilege.
+- **A managed role on each cluster.** `obenhub_monitor`, `login`,
+  `connectionLimit: 5`, `inRoles: [pg_monitor]`, through `spec.managed.roles`
+  of CloudNativePG, not SQL by hand, so a rebuilt cluster gets it back from
+  Git. `pg_monitor` reads statistics and settings, not table data. The field
+  `passwordSecret` must name a `kubernetes.io/basic-auth` Secret with
+  `username` and `password` in the cluster's own namespace (`kubectl explain
+  cluster.spec.managed.roles.passwordSecret`, operator 1.30.1).
+- **One 1Password item, three ExternalSecrets.** Item `obenhub-monitor` in
+  vault `homelab-cluster`, field `password`, the pattern of D25 and D39:
+  Secrets do not cross namespaces, so the same item is delivered to
+  `database`, `keycloak` (for the operator) and `obenhub` (for the
+  Collector). The username is fixed in the template; the label
+  `cnpg.io/reload` is set so a changed password is picked up (assumption:
+  the label is honoured for managed-role secrets; not tested).
+- **pg_hba admits the role.** `pg_hba.conf` of `postgres-1` (read with
+  `kubectl exec`, 2026-12-06) ends with `host all all all scram-sha-256`,
+  and `password_encryption` is `scram-sha-256`. Only `streaming_replica` and
+  the pooler user need certificates. So the role connects from any pod
+  address, with or without TLS; obenhub is asked to use `sslmode=require`
+  (`ssl` is on). `keycloak-db-1` has the same last line (read the same day).
+- **No network policy.** Read on 2026-12-06: no `CiliumNetworkPolicy` or
+  `CiliumClusterwideNetworkPolicy` exists; the only `NetworkPolicy` objects
+  are Flux's in `flux-system` and the one Keycloak's operator writes in
+  `keycloak`, which selects the Keycloak pods (`app=keycloak`, ingress
+  only), not the database pods. Cilium enforces a pod only when a policy
+  selects it, so the database pods and the new namespace are open. No host
+  firewall is configured in the Cilium values. Adding a default deny for
+  this one reader would change every existing path; it is not added. The
+  ports the reader uses, for the record: 5432 and 9187 on the cluster
+  pods, and TCP 64318 on `10.0.0.11`, the obenhub gateway on the agent box
+  (port chosen by obenhub's architect, assumption until its stack lands;
+  reachability through the host is D46's untested assumption). If a policy
+  appears later, it must admit these three.
+- **Scope.** No Collector, no ServiceMonitor, nothing in `observability`,
+  no change to existing roles. The monitoring role does not get
+  `pg_read_all_data`.
+
+Evidence: read (the Cluster manifests, `kubectl get` of the policy
+objects and namespaces, `pg_hba.conf`, `kubectl explain` of the managed
+role fields, 2026-12-06); tested (server-side dry run of the changed
+manifests, which the cluster accepted); not tested: the role's
+creation, a connection from `obenhub`, the reload label. Those are the
+gate of phase 17.
+
