@@ -487,7 +487,8 @@ segment that was never archived.
 - **Switch the primary by hand.** `kubectl cnpg promote postgres <instance>
   -n database`.
 - **Restart all instances** (for example after changing the sidecar's
-  environment): `kubectl cnpg restart postgres -n database`.
+  environment or `priorityClassName`, which the operator does not roll out
+  by itself, D56): `kubectl cnpg restart postgres -n database`.
 - **Upgrade.** Renovate opens upgrade-drill pull requests for the
   operator, the plugin, `kubectl-cnpg` and the PostgreSQL image. Upgrade
   operator and plugin together; check the plugin's release notes for the

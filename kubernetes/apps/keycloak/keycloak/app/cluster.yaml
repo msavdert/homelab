@@ -22,6 +22,7 @@ spec:
       memory: 512Mi
     limits:
       memory: 512Mi
+  priorityClassName: local-volume
   affinity:
     enablePodAntiAffinity: true
     podAntiAffinityType: required

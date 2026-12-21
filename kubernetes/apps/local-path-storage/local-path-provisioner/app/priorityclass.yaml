@@ -1,0 +1,10 @@
+---
+# For pods whose data is on a local-path volume. They run only on the node
+# that holds the volume, so when that node is full the scheduler evicts
+# pods of the default priority (0) for them (D56).
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: local-volume
+value: 1000
+description: Pods bound to one node by a local-path volume.

@@ -19,6 +19,7 @@ spec:
       # Oldest days are dropped once the data passes this size (GiB),
       # below the 10Gi volume.
       retentionDiskSpaceUsage: 8
+      priorityClassName: local-volume
       persistentVolume:
         enabled: true
         storageClassName: local-path
