@@ -83,6 +83,7 @@ kubernetes/apps/local-path-storage/
       ocirepository.yaml              chart 0.0.37 from ghcr.io/rancher/...
       helmrelease.yaml                values from the generated ConfigMap
       values.yaml                     path, default class, helper image
+      priorityclass.yaml              local-volume, for pods with a volume (D56)
       kustomization.yaml, kustomizeconfig.yaml
 ```
 
@@ -193,6 +194,17 @@ deleted the PV and its directory.
 - **Pod `Pending` with "node(s) didn't match PersistentVolume's node
   affinity".** The node that holds the volume is down or cordoned. Bring
   it back; there is no other copy.
+- **The same message together with "Insufficient cpu".** The node is up but
+  full. Seen on 2026-12-21 after a reboot of the Proxmox host: most pods
+  had landed on k8s-3, its CPU requests were at 100 %, and `postgres-3` and
+  `keycloak-db-1` could not start there. Deleting pods without a volume
+  from that node (`keycloak-operator`, one `coredns`) let the scheduler
+  place them elsewhere and made room. Since D56, the
+  databases, VMSingle and VictoriaLogs have the PriorityClass
+  `local-volume`, so that the scheduler can do this itself (an eviction has
+  not been tested). `kubectl get pods -A -o
+  custom-columns=NAME:.metadata.name,PRIORITY:.spec.priority` shows which
+  pods have it (1000).
 - **A program in a volume fails with "permission denied".** The volume is
   mounted `noexec`; data only, no binaries.
 - **Volume not mounted after a rebuild.** `talosctl -n <ip> get

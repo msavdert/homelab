@@ -1417,3 +1417,42 @@ role fields, the CloudNativePG 1.30 role documentation and source,
 manifests, which the cluster accepted); not tested: the role's
 creation, a connection from `obenhub`. Those are the
 gate of phase 17.
+
+## D56 Priority for pods with a local volume
+
+Decided 2026-12-21, between phases, after a reboot of the Proxmox host.
+
+- **What happened.** Most pods were scheduled to k8s-3, whose CPU requests
+  reached 1950m (100 %). `postgres-3` and `keycloak-db-1` have their
+  volumes there (D35) and stayed `Pending` ("Insufficient cpu"): the pods
+  that could have moved had priority 0, the same as the databases, and
+  the scheduler evicts only pods of a lower priority. Seven Flux
+  Kustomizations waited behind them. Deleting two pods that can run
+  anywhere fixed it by hand.
+- **Decision.** PriorityClass `local-volume` (value 1000, not the global
+  default) for every permanent workload with a local-path volume: clusters
+  `postgres` and `keycloak-db`, VMSingle and VictoriaLogs. When their node
+  is full, the scheduler evicts pods of priority 0 there.
+- **Why not only the databases.** The victims would then include VMSingle,
+  which is bound to k8s-3 in the same way and would be the next pod stuck.
+- **Where.** Next to local-path-provisioner. The Flux Kustomizations of all
+  four workloads depend on it, directly or through `keycloak`, so the
+  class exists before a pod names it.
+- **Existing database pods need a restart.** CloudNativePG 1.30.1 sets the
+  class only when it creates a pod and does not compare it afterwards
+  (`ComparePodSpecs` in `pkg/specs/podspec_diff.go`), so changing it on a
+  running cluster does nothing by itself: `kubectl cnpg restart` for each
+  cluster, replicas first, then a switchover. VMSingle and VictoriaLogs
+  restart on their own, with a short gap in metrics and logs.
+- **Limits.** Any pod of priority 0 on the full node can be evicted. A
+  single-replica one (`envoy-gateway`, `vmagent`, `keycloak-0`) is away
+  until it runs on another node. A DaemonSet pod with requests (log
+  collector, obenhub agent) waits until its own node has room. Clusters
+  made for a restore drill have no class. The class does not spread pods
+  after a reboot. A descheduler would, but is one more component for
+  something this rare.
+
+Evidence: read (scheduler events, node requests and pod priorities on
+2026-12-21; `kubectl explain` of `priorityClassName` for Cluster and
+VMSingle; values of chart victoria-logs-single 0.13.14; the operator's
+source at v1.30.1); not tested: an eviction by this class on a full node.

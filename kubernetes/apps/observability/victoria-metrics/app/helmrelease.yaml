@@ -45,6 +45,7 @@ spec:
     vmsingle:
       spec:
         retentionPeriod: 30d
+        priorityClassName: local-volume
         storage:
           storageClassName: local-path
           accessModes:
