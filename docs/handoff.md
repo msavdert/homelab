@@ -37,7 +37,7 @@ the owner.
   with `mise run bootstrap:cilium` from
   `kubernetes/apps/kube-system/cilium/app/`. How, and the gate output:
   [Cluster](guide/02-cluster.md).
-- **Phase 3 (Flux): done 2026-11-15.** Flux 2.10.0 through the Flux
+- **Phase 3 (Flux): done 2026-11-15.** Flux 2.10.2 through the Flux
   Operator 0.65.0 reconciles `kubernetes/apps/` from `main` every minute.
   Cilium, flux-operator and the FluxInstance are managed by Flux; the
   bootstrap releases were adopted in place. On a new cluster
@@ -177,11 +177,15 @@ the owner.
   and left most pods on k8s-3 (D56); pods without a volume were spread by
   deleting them.
 
+  The Flux upgrade drill followed: flux-operator 0.65.0, then Flux 2.10.2.
+  The operator installs Flux from manifests in its own image, so to go
+  back, return Flux to 2.10.0 first, wait until the FluxInstance is Ready,
+  then return the operator to 0.62.1, which ends at 2.10.0. If the Flux
+  controllers cannot apply that revert themselves, apply the reverted
+  `fluxinstance.yaml` by hand with `kubectl apply --server-side
+  --force-conflicts`; the operator does the rest (not tested).
+
   Left open:
-  - **Flux 2.10.2** is the second half of the Flux upgrade drill. The
-    operator installs Flux from manifests in its own image; 0.65.0 carries
-    2.10.0 to 2.10.2. To go back, return Flux to 2.10.0 before the
-    operator to 0.62.1, which ends at 2.10.0.
   - Other drills and larger updates on the dashboard (issue #6):
     PostgreSQL 18.7, the CloudNativePG chart 0.30, External Secrets 3,
     victoria-metrics-k8s-stack 0.101 (VictoriaMetrics 1.158 has no clean
