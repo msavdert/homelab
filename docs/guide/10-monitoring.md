@@ -112,7 +112,7 @@ D42), and an install needs GitHub.
   Prometheus Operator `PodMonitor`, so it stays off. A new cluster is
   scraped without a change here.
 - The dashboard from chart `oci://ghcr.io/cloudnative-pg/grafana-dashboards/cluster`
-  0.0.5: a ConfigMap with label `grafana_dashboard: "1"`, which Grafana's
+  0.0.6: a ConfigMap with label `grafana_dashboard: "1"`, which Grafana's
   sidecar loads. Its datasource variable picks the default
   Prometheus-type datasource, VictoriaMetrics.
 

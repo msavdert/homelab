@@ -80,7 +80,7 @@ kubernetes/apps/local-path-storage/
   local-path-provisioner/
     ks.yaml                           Flux Kustomization, wait: true
     app/
-      ocirepository.yaml              chart 0.0.37 from ghcr.io/rancher/...
+      ocirepository.yaml              chart 0.0.39 from ghcr.io/rancher/...
       helmrelease.yaml                values from the generated ConfigMap
       values.yaml                     path, default class, helper image
       priorityclass.yaml              local-volume, for pods with a volume (D56)

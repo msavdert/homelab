@@ -9,10 +9,10 @@ instance, no longer takes its last lines with it.
 
 ```
 every node: /var/log/containers -> /var/log/pods (Talos)
-  vlagent (DaemonSet victoria-logs-collector, chart 0.3.10)
+  vlagent (DaemonSet victoria-logs-collector, chart 0.3.11)
     parses JSON lines into fields, adds kubernetes.* fields and pod labels
     _msg from record.message, message, msg or log, first one present
-  -> VictoriaLogs (StatefulSet victoria-logs-single-server, chart 0.13.14)
+  -> VictoriaLogs (StatefulSet victoria-logs-single-server, chart 0.13.15)
        port 9428, volume server-volume-... on local-path, 10 GiB
        retention 7 days, at most 8 GiB on disk (D52)
   <- Grafana datasource "VictoriaLogs" (plugin victoriametrics-logs-datasource)
