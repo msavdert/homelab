@@ -62,7 +62,7 @@ A patch names the document by `kind` and changes or deletes it.
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.6
+  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.8
 ---
 apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
@@ -154,7 +154,7 @@ on their arguments. Rendering one node's configuration is:
 
 1. read the secrets from 1Password;
 2. `talosctl gen config homelab https://10.0.6.10:6443 --with-secrets ...
-   --kubernetes-version 1.36.6 --config-patch @talos/patches/cluster.yaml
+   --kubernetes-version 1.36.8 --config-patch @talos/patches/cluster.yaml
    --config-patch-control-plane @talos/patches/controlplane.yaml`;
 3. `talosctl machineconfig patch` with the node file.
 
