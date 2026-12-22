@@ -68,7 +68,7 @@ images run as user 1000 (`USER 1000` in `operator/Dockerfile` and
 `keycloak-operator/ks.yaml` holds two Flux objects:
 
 - a `GitRepository` on `https://github.com/keycloak/keycloak-k8s-resources`
-  at tag `26.8.2`, ignoring everything except `kubernetes/` and skipping
+  at tag `26.8.4`, ignoring everything except `kubernetes/` and skipping
   `kubernetes/cluster-wide` (that variant is a preview);
 - a `Kustomization` with `path: ./kubernetes`. The upstream
   `kustomization.yml` there already sets namespace `keycloak` and points
@@ -86,7 +86,7 @@ Two strategic-merge patches in the Flux `Kustomization`:
 
 The tag pins both the operator and Keycloak: the operator starts
 Keycloak with the image in its `RELATED_IMAGE_KEYCLOAK` variable,
-`quay.io/keycloak/keycloak:26.8.2`. Result after merge:
+`quay.io/keycloak/keycloak:26.8.4`. Result after merge:
 
 ```
 $ kubectl -n flux-system get gitrepository keycloak-operator
