@@ -1513,6 +1513,6 @@ Evidence: measured (`/configz` of the three kubelets: 85, 80, 15 percent;
 node conditions and disk use on 2026-12-22); read (Kubernetes 1.36 source
 of the image garbage collector and its defaults, node-pressure eviction;
 Talos v1.14 `KubeletConfig`); tested (`talos:apply --dry-run` on every
-node: these two values are the only difference, no reboot); not tested
-when this was written: a cleanup at the new level, and whether the unused
-images are enough to reach 60 percent.
+node: these two values are the only difference, no reboot);
+tested (applied to the three nodes on 2026-12-22, no pod restarted; the
+first cleanup on k8s-3 took its disk from 75 to 48 percent).

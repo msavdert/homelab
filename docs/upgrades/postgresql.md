@@ -321,7 +321,8 @@ Restore the backup of step 3 into a new cluster; the procedure is in
   20:55:37 to 21:00:33. The volume was on that node, so no other node could
   take the pod. `kubectl describe node k8s-1` shows `DiskPressure`. The
   kubelet deletes unused images by itself and the taint goes away about five
-  minutes later; the pod then starts without help.
+  minutes later; the pod then starts without help. Since that evening the
+  kubelet starts deleting earlier, at 70 percent use (D58).
 - **`Last Failed WAL: 00000008.history` in `kubectl cnpg status`.** Seen in
   the second of the switchover. The new primary tries to archive the history
   of its new timeline while the operator still records the switchover as in
