@@ -172,8 +172,8 @@ the owner.
   (security), Homepage 2.10.0, local-path-provisioner 0.0.39,
   VictoriaLogs and its collector, the CloudNativePG dashboard and the
   GitHub Actions (#92 to #100). Then Talos 1.14.8 and Kubernetes 1.36.8,
-  the first real run of `upgrade-k8s` ([Cluster](guide/02-cluster.md),
-  "Upgrade of 2026-12-22"). The Proxmox host had rebooted on 2026-12-21
+  the first real run of `upgrade-k8s` ([Upgrade Talos and
+  Kubernetes](upgrades/kubernetes.md)). The Proxmox host had rebooted on 2026-12-21
   and left most pods on k8s-3 (D56); pods without a volume were spread by
   deleting them.
 
@@ -193,6 +193,7 @@ the owner.
   restored on 18.7 beforehand into a temporary cluster. Neither cluster
   has a GIN or GiST index or an index on `bpchar`, and `pg_dump` read
   every table (TOAST), so nothing needed `REINDEX`.
+  Procedure and times: [Upgrade PostgreSQL](upgrades/postgresql.md).
 
   Left open:
   - Other drills and larger updates on the dashboard (issue #6):

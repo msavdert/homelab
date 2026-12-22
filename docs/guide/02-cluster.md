@@ -388,77 +388,16 @@ Talos v1.14.6, the extension `qemu-guest-agent` 11.1.1 and schematic
 (D31). The lines `error: reboot sequence completed` in the progress output
 are how `talosctl` reports the end of a step, not errors.
 
-### Upgrade of 2026-12-22
-
-Talos 1.14.6 to 1.14.8, then Kubernetes 1.36.6 to 1.36.8, in the order of
-"Upgrade Talos and Kubernetes" below. k8s-3, k8s-2, then k8s-1, which held
-the virtual IP. Before k8s-3 the primary of `keycloak-db` was moved away,
-before k8s-2 the primaries of both clusters.
-
-| Step | Time |
-|---|---|
-| `talos:upgrade k8s-3` until the node was Ready and uncordoned | 4 min 50 s |
-| `talos:upgrade k8s-2` | 5 min 14 s |
-| `talos:upgrade k8s-1` | 4 min 36 s |
-| `talos:upgrade-k8s`, all nodes, no reboot | 6 min 23 s |
-
-```
-$ kubectl get nodes
-k8s-1   Ready   v1.36.8      # Talos (v1.14.8), kernel 6.18.67-talos
-k8s-2   Ready   v1.36.8
-k8s-3   Ready   v1.36.8
-$ mise run talos:apply k8s-1 --dry-run      # the same on every node
--    image: factory.talos.dev/nocloud-installer/ce4c9805...:v1.14.6
-+    image: factory.talos.dev/nocloud-installer/ce4c9805...:v1.14.8
-```
-
-After each node: three etcd members without errors, both database clusters
-healthy and archiving, every Flux Kustomization Ready. Three things to
-expect:
-
-- Alerts of the monitoring stack (`TooManyScrapeErrors`, `TooManyLogs`) fire
-  for some minutes, because targets restart.
-- The node upgraded last comes back almost empty (k8s-1 ran 9 pods, the
-  others 26 and 27): nothing moves pods back. Deleting pods without a volume
-  spreads them again.
-- The pods of the control plane and the kubelet restart one node at a time
-  during `upgrade-k8s`.
-
 ## Day-two tasks
 
 - **Change the configuration**: edit a patch, then for each node
   `mise run talos:apply k8s-N --dry-run` to read the difference, then
   without `--dry-run`. Talos decides whether the change needs a reboot.
-- **Upgrade Talos and Kubernetes** (D17). Renovate changes the installer
-  tag in `talos/patches/cluster.yaml`, `talosctl` and `KUBERNETES_VERSION`
-  in `mise.toml`; a merge alone changes nothing on the nodes. Do not start
-  with `talos:apply`: it renders the configuration with
-  `KUBERNETES_VERSION` and would move the kubelet and the control plane
-  pods of that node at once, without the checks of `upgrade-k8s`. The
-  order is:
-  1. Before: every node Ready, both CloudNativePG clusters healthy, Flux
-     Ready, `talosctl etcd status` without errors on all three nodes.
-     Take `talosctl etcd snapshot` to a file outside the repository (it
-     holds every Secret; mode 600, delete it afterwards) and a backup of
-     each database cluster.
-  2. Talos, one node at a time, the virtual IP holder last. If the node
-     runs a database primary, `kubectl cnpg promote` an instance on another
-     node first and wait until the cluster is healthy. Then
-     `mise run talos:upgrade k8s-N`: it installs, drains, reboots and
-     uncordons. Repeat the checks of step 1 before the next node. If the
-     drain fails, the node stays cordoned with the new version waiting for
-     a reboot. `talosctl -n <address> rollback` boots the previous
-     version; it does not undo configuration or Kubernetes (not tried
-     here).
-  3. Kubernetes: `mise run talos:upgrade-k8s --dry-run`, read it, then the
-     same without `--dry-run`. Add `--with-docs=false
-     --with-examples=false`, which keep comments out of the machine
-     configuration.
-  4. `mise run talos:apply k8s-N --dry-run` for each node. Only the
-     installer tag may differ; then apply.
-
-  Renovate is held below Kubernetes 1.37 (`allowedVersions`) until a
-  Cilium release lists it (D29). A minor version cannot be downgraded.
+- **Upgrade Talos and Kubernetes** (D17): the procedure, with the upgrade
+  of 2026-12-22 as its example, is in
+  [Upgrade Talos and Kubernetes](../upgrades/kubernetes.md). Do not start
+  with `talos:apply`. Renovate is held below Kubernetes 1.37
+  (`allowedVersions`) until a Cilium release lists it (D29).
 - **Which Talos version a new machine runs** (partly verified): the disk
   image in `infra/main.tf`, `infra/host/prepare.py` and `docs/host.md` is
   already an installed system, and Talos did not install again when the

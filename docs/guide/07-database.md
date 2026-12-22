@@ -490,8 +490,9 @@ segment that was never archived.
   environment or `priorityClassName`, which the operator does not roll out
   by itself, D56): `kubectl cnpg restart postgres -n database`.
 - **Upgrade.** Renovate opens upgrade-drill pull requests for the
-  operator, the plugin, `kubectl-cnpg` and the PostgreSQL image. Upgrade
-  operator and plugin together; check the plugin's release notes for the
+  operator, the plugin, `kubectl-cnpg` and the PostgreSQL image. A minor
+  version of PostgreSQL: [Upgrade PostgreSQL](../upgrades/postgresql.md).
+  Upgrade operator and plugin together; check the plugin's release notes for the
   operator version it needs.
 
 ## When it goes wrong

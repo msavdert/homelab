@@ -19,6 +19,7 @@ Pages:
 | `roadmap.md` | phases, gates, state | a phase opens or closes |
 | `host.md` | what exists on the Proxmox host | the host objects change |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
+| `upgrades/name.md` | how a running part is upgraded and why it works that way, written from a real upgrade | that part is upgraded again |
 | `standards.md`, `handoff.md` | working rules, session start | the rules change |
 
 ### Guide pages
