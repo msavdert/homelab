@@ -82,7 +82,7 @@ the upstream Kubernetes page; there is no official chart.
   `oidc-client-secret`.
 - `configmap.yaml`: the nine configuration files. `kubernetes.yaml` sets
   `mode: cluster`, `gateway: true`, `ingress: false`.
-- `deployment.yaml`: image `ghcr.io/gethomepage/homepage:v2.8.0`, updated
+- `deployment.yaml`: image `ghcr.io/gethomepage/homepage:v2.10.0`, updated
   by Renovate's `kubernetes` manager. Login settings:
   `HOMEPAGE_AUTH_ENABLED`, `HOMEPAGE_AUTH_SECRET`, `HOMEPAGE_EXTERNAL_URL`,
   `HOMEPAGE_OIDC_ISSUER` (realm `lab`), `HOMEPAGE_OIDC_CLIENT_ID`,

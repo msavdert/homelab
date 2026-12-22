@@ -57,7 +57,7 @@ the owner.
 - **Phase 5 (ingress): done 2026-11-15.** `https://<name>.lab.savdert.com`
   answers on the tailnet: Cilium announces 10.0.6.20 on layer 2 (pool
   10.0.6.20 to 10.0.6.29), Envoy Gateway 1.10.0 terminates TLS with a
-  wildcard certificate that cert-manager v1.21.3 issues by DNS-01, and
+  wildcard certificate that cert-manager v1.22.0 issues by DNS-01, and
   `mise run dns:apply` keeps the record `*.lab.savdert.com` in Cloudflare.
   Gateway API CRDs come from the Envoy Gateway chart (D34). The echo
   fixture was removed once Keycloak was served. How it works, how
@@ -88,7 +88,7 @@ the owner.
   is item `keycloak` in vault `homelab-cluster`; Keycloak shows it as a
   temporary admin, which is kept until realms are kept in Git. How, and
   the gate output: [Keycloak](guide/08-keycloak.md).
-- **Phase 9 (start page): done 2026-11-17.** Homepage v2.8.0 at
+- **Phase 9 (start page): done 2026-11-17.** Homepage v2.10.0 at
   `https://home.lab.savdert.com` in namespace `homepage` (restricted, read-only
   root file system), signed in by its own OIDC against Keycloak realm
   `lab`, which a `KeycloakRealmImport` creates with client `homepage` and

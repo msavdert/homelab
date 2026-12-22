@@ -28,7 +28,7 @@ step-by-step guide that can be repeated from scratch.
 | Storage | local-path-provisioner on a dedicated data disk per node |
 | Databases | CloudNativePG, backups to S3-compatible object storage |
 | Identity | Keycloak (Keycloak Operator 26.8.4), realm `lab` |
-| Start page | Homepage 2.8.0, behind Keycloak login |
+| Start page | Homepage 2.10.0, behind Keycloak login |
 | Monitoring | victoria-metrics-k8s-stack 0.98.1, with Grafana behind Keycloak realm `lab` |
 | Logs | VictoriaLogs and its collector vlagent, searched in Grafana |
 | Updates | Renovate and release-please |
