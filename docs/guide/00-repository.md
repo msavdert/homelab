@@ -154,8 +154,11 @@ of the pull request.
 
 `.renovaterc.json5` holds the configuration:
 
-- runs before 06:00 on Monday (Europe/Istanbul), only for releases at least
-  three days old;
+- opens pull requests on Monday (Europe/Istanbul), only for releases at
+  least three days old; charts and images from `ghcr.io` and `quay.io`, and
+  Talos, come without that delay, because their source gives no release
+  date: before a merge, check by hand that the release is three days old
+  (D57);
 - GitHub Actions updates come as one pull request (`ci`), mise tools as
   another (`dev tools`);
 - minor and major updates of `talosctl`, `kubectl`, `flux2` and
