@@ -5,7 +5,7 @@
 A service in the cluster can be reached by name over HTTPS from any device
 on the tailnet. `https://<name>.lab.savdert.com` resolves in public DNS to
 10.0.6.20, an address on the lab network that Cilium answers for on layer 2.
-Behind it, Envoy Gateway 1.10.0 terminates TLS with a Let's Encrypt
+Behind it, Envoy Gateway 1.10.1 terminates TLS with a Let's Encrypt
 wildcard certificate that cert-manager v1.22.0 renews by DNS-01 against
 Cloudflare. From the internet the name still resolves, but nothing
 routes to the address. Besides the tailnet, guests on the Proxmox host's
@@ -199,6 +199,10 @@ $ awk '{print $2}' lb.log | sort | uniq -c             # 18:53:10 to 18:54:46
 $ kubectl -n kube-system get lease | grep l2announce
 cilium-l2announce-network-envoy-network-lab-fc186300   k8s-2   2m29s
 ```
+
+Since Cilium 1.20.5 the lease is named
+`cilium-l2announce-network.envoy-network-lab-fc186300`, with a dot after the
+namespace.
 
 The node really went down: its kernel booted at 18:54:06 (`talosctl dmesg`)
 and Kubernetes recorded a `Rebooted` event with a new boot id. The longest

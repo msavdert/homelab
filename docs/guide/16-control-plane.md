@@ -10,7 +10,7 @@ database the cluster keeps its state in, so a member that fell behind
 or lost its leader went unnoticed.
 
 ```
-every node (Talos 1.14.6, all control plane)
+every node (Talos 1.14.8, all control plane)
   etcd                     http://0.0.0.0:2381   /metrics, /health   (plain HTTP)
   kube-scheduler           https://0.0.0.0:10259 /metrics            (token checked)
   kube-controller-manager  https://0.0.0.0:10257 /metrics            (token checked)

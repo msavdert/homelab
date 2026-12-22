@@ -2,8 +2,8 @@
 
 ## What this adds
 
-Kubernetes 1.36.6 runs on the three Talos nodes, each one control plane and
-worker, with Cilium 1.20.4 as the network plugin and as the replacement for
+Kubernetes 1.36.8 runs on the three Talos nodes, each one control plane and
+worker, with Cilium 1.20.6 as the network plugin and as the replacement for
 kube-proxy. The API is reached at `https://10.0.6.10:6443`, a virtual IP that
 one node holds at a time and that moves when that node goes away. The
 machine configuration is a few patch files in `talos/`; the cluster secrets
@@ -235,7 +235,7 @@ reason, and there is no kube-proxy pod.
 ### 7. Cilium
 
 `kubernetes/apps/kube-system/cilium/app/` holds the chart reference
-(`ocirepository.yaml`, chart 1.20.4 from `oci://quay.io/cilium/charts/cilium`)
+(`ocirepository.yaml`, chart 1.20.6 from `oci://quay.io/cilium/charts/cilium`)
 and `values.yaml`. Phase 3 points Flux at the same two files, so Flux adopts
 this installation instead of making a second one (D09). The values are:
 
@@ -387,6 +387,42 @@ Talos v1.14.6, the extension `qemu-guest-agent` 11.1.1 and schematic
 `ce4c9805...`. The `nocloud` installer keeps the node on its platform
 (D31). The lines `error: reboot sequence completed` in the progress output
 are how `talosctl` reports the end of a step, not errors.
+
+### Upgrade of 2026-12-22
+
+Talos 1.14.6 to 1.14.8, then Kubernetes 1.36.6 to 1.36.8, in the order of
+"Upgrade Talos and Kubernetes" below. k8s-3, k8s-2, then k8s-1, which held
+the virtual IP. Before k8s-3 the primary of `keycloak-db` was moved away,
+before k8s-2 the primaries of both clusters.
+
+| Step | Time |
+|---|---|
+| `talos:upgrade k8s-3` until the node was Ready and uncordoned | 4 min 50 s |
+| `talos:upgrade k8s-2` | 5 min 14 s |
+| `talos:upgrade k8s-1` | 4 min 36 s |
+| `talos:upgrade-k8s`, all nodes, no reboot | 6 min 23 s |
+
+```
+$ kubectl get nodes
+k8s-1   Ready   v1.36.8      # Talos (v1.14.8), kernel 6.18.67-talos
+k8s-2   Ready   v1.36.8
+k8s-3   Ready   v1.36.8
+$ mise run talos:apply k8s-1 --dry-run      # the same on every node
+-    image: factory.talos.dev/nocloud-installer/ce4c9805...:v1.14.6
++    image: factory.talos.dev/nocloud-installer/ce4c9805...:v1.14.8
+```
+
+After each node: three etcd members without errors, both database clusters
+healthy and archiving, every Flux Kustomization Ready. Three things to
+expect:
+
+- Alerts of the monitoring stack (`TooManyScrapeErrors`, `TooManyLogs`) fire
+  for some minutes, because targets restart.
+- The node upgraded last comes back almost empty (k8s-1 ran 9 pods, the
+  others 26 and 27): nothing moves pods back. Deleting pods without a volume
+  spreads them again.
+- The pods of the control plane and the kubelet restart one node at a time
+  during `upgrade-k8s`.
 
 ## Day-two tasks
 

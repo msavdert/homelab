@@ -3,7 +3,7 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-06, phase 17 (obenhub reader) closed.
+Last updated: 2026-12-22, after the maintenance of that day (below).
 Phases 0 to 13 and 15 to 17 are done; no phase is open; 14 is deferred by
 the owner.
 
@@ -26,12 +26,12 @@ the owner.
   Pages, the `main` ruleset and Renovate are in place; how they fit is in
   [Repository](guide/00-repository.md). Released as `v0.1.0`.
 - **Phase 1 (nodes): done 2026-11-15.** VMs 201 to 203 (`k8s-1` to
-  `k8s-3`) run Talos v1.14.6 in maintenance mode at 10.0.6.11 to
+  `k8s-3`) were created with Talos v1.14.6 in maintenance mode at 10.0.6.11 to
   10.0.6.13, created by OpenTofu from `infra/`; state is encrypted in
   bucket `homelab` under `tofu/`. How, and the gate output:
   [Nodes](guide/01-nodes.md). The VMs have no Proxmox tags (D28).
-- **Phase 2 (cluster): done 2026-11-15.** Kubernetes 1.36.6 (D29) on the
-  three nodes, Cilium 1.20.4 replacing kube-proxy, API at the virtual IP
+- **Phase 2 (cluster): done 2026-11-15.** Kubernetes 1.36.8 (D29) on
+  Talos 1.14.8 on the three nodes, Cilium 1.20.6 replacing kube-proxy, API at the virtual IP
   10.0.6.10. Configuration from `talos/`, secrets in item `talos` (one
   field, D30), installer `nocloud-installer` (D31). Cilium was installed
   with `mise run bootstrap:cilium` from
@@ -56,7 +56,7 @@ the owner.
   during the gate and rotated by the owner the same day.
 - **Phase 5 (ingress): done 2026-11-15.** `https://<name>.lab.savdert.com`
   answers on the tailnet: Cilium announces 10.0.6.20 on layer 2 (pool
-  10.0.6.20 to 10.0.6.29), Envoy Gateway 1.10.0 terminates TLS with a
+  10.0.6.20 to 10.0.6.29), Envoy Gateway 1.10.1 terminates TLS with a
   wildcard certificate that cert-manager v1.22.0 issues by DNS-01, and
   `mise run dns:apply` keeps the record `*.lab.savdert.com` in Cloudflare.
   Gateway API CRDs come from the Envoy Gateway chart (D34). The echo
@@ -65,7 +65,7 @@ the owner.
 - **Phase 6 (storage): done 2026-11-16.** The data disk of each node is
   the Talos user volume `local-path-provisioner` (`/dev/sdb1`, XFS,
   `noexec`) at `/var/mnt/local-path-provisioner`; local-path-provisioner
-  0.0.37 keeps volumes there and provides the default StorageClass
+  0.0.39 keeps volumes there and provides the default StorageClass
   `local-path` (D35). Volumes are bound to their node. How, and the gate
   output: [Storage](guide/06-storage.md).
 - **Phase 7 (first database): done 2026-11-16; follow-up 6b closed 2026-11-19.** The
@@ -166,6 +166,28 @@ the owner.
   and obenhub's Collector delivers metrics for both clusters. How, and the
   gate output: [obenhub reader](guide/17-obenhub-reader.md).
 
+- **Maintenance of 2026-12-22**, between phases. Renovate had opened no
+  update pull request since 2026-11-15; fixed (D57, #90). Updated: Cilium
+  1.20.6, Envoy Gateway 1.10.1, cert-manager 1.22.0, Keycloak 26.8.4
+  (security), Homepage 2.10.0, local-path-provisioner 0.0.39,
+  VictoriaLogs and its collector, the CloudNativePG dashboard and the
+  GitHub Actions (#92 to #100). Then Talos 1.14.8 and Kubernetes 1.36.8,
+  the first real run of `upgrade-k8s` ([Cluster](guide/02-cluster.md),
+  "Upgrade of 2026-12-22"). The Proxmox host had rebooted on 2026-12-21
+  and left most pods on k8s-3 (D56); pods without a volume were spread by
+  deleting them.
+
+  Left open:
+  - **Flux 2.10.2** needs flux-operator 0.65.0 first: the operator installs
+    Flux from manifests in its own image, and 0.62.1 ends at 2.10.0. An
+    upgrade drill.
+  - Other drills and larger updates on the dashboard (issue #6):
+    PostgreSQL 18.7, the CloudNativePG chart 0.30, External Secrets 3,
+    victoria-metrics-k8s-stack 0.101 (VictoriaMetrics 1.158 has no clean
+    way back).
+  - The VictoriaLogs datasource: grafana.com does not list 0.35.0, take
+    0.36.1 or later.
+
 ## What was tested during planning
 
 These results are the basis of decisions D03 to D05. They were produced with
@@ -246,12 +268,16 @@ raw API calls, not with OpenTofu.
 
 - Failover of the load-balancer address on a hard stop of its holder (lease
   expiry, 15 s by default); only a clean reboot was tested.
-- `upgrade-k8s` has not been run for real (only `--dry-run`). That a
-  newer installer image than the disk image installs cleanly on a new VM
-  (V18) was not tested; both were v1.14.6 in the drill.
-- A Renovate pull request for Flux or flux-operator has not arrived yet.
-- Renovate updating the `GitRepository` tag of the Keycloak Operator; the
-  flux manager documents it, but no pull request has arrived yet.
+- A rebuild with a newer installer image than the disk image (V18). The
+  installer is v1.14.8 and the disk image v1.14.6 since 2026-12-22; a new
+  node is expected to stay on 1.14.6 until `talos:upgrade` ([Cluster](guide/02-cluster.md),
+  "Day-two tasks").
+- `talosctl rollback`.
+- A scheduled Renovate run since D57; the first is on Monday 2026-12-28.
+  The pull requests of 2026-12-22 came from boxes ticked by hand.
+- A Renovate pull request for Flux, flux-operator or the `GitRepository`
+  tag of the Keycloak Operator has not arrived yet; the dashboard lists
+  all three.
 - Behaviour of the bootstrap admin when item `keycloak` changes (believed
   not to apply, see the Keycloak guide).
 - Rotating the client secret of `homepage` or `grafana` (Homepage and
