@@ -83,7 +83,7 @@ Flux Kustomization `postgres`.
 
 - `cluster.yaml`: three instances, required pod anti-affinity on
   `kubernetes.io/hostname`, 10Gi each, image
-  `ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie`, and the plugin
+  `ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie`, and the plugin
   as WAL archiver. The `minimal` image is enough because Barman runs in
   the sidecar, not in the PostgreSQL image. `backup.target: primary`
   makes every backup run on the primary: one taken on an idle replica

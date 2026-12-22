@@ -177,7 +177,10 @@ the owner.
   and left most pods on k8s-3 (D56); pods without a volume were spread by
   deleting them.
 
-  The Flux upgrade drill followed: flux-operator 0.65.0, then Flux 2.10.2.
+  The Flux upgrade drill followed the same day: flux-operator 0.65.0
+  (#103), then Flux 2.10.2 (#104). Checked: `flux check` passes, every
+  Kustomization and HelmRelease is Ready, and of 62 pods only the
+  operator's and the four controllers' were replaced.
   The operator installs Flux from manifests in its own image, so to go
   back, return Flux to 2.10.0 first, wait until the FluxInstance is Ready,
   then return the operator to 0.62.1, which ends at 2.10.0. If the Flux
@@ -186,8 +189,10 @@ the owner.
   --force-conflicts`; the operator does the rest (not tested).
 
   Left open:
+  - **PostgreSQL 18.7**: cluster `postgres` runs it, `keycloak-db` still
+    runs 18.6 and follows in its own pull request.
   - Other drills and larger updates on the dashboard (issue #6):
-    PostgreSQL 18.7, the CloudNativePG chart 0.30, External Secrets 3,
+    the CloudNativePG chart 0.30, External Secrets 3,
     victoria-metrics-k8s-stack 0.101 (VictoriaMetrics 1.158 has no clean
     way back).
   - The VictoriaLogs datasource: grafana.com does not list 0.35.0, take
