@@ -1,12 +1,12 @@
 ---
-# Homepage v2.8.0 in the shape of the upstream Kubernetes page. Login is
+# Homepage v2.10.0 in the shape of the upstream Kubernetes page. Login is
 # Homepage's own OIDC against realm lab (D41); the variable names are those
 # of "Security & Authentication" on the installation page.
 # The tag is updated by Renovate's kubernetes manager.
 # Read-only root filesystem: Homepage copies every file of
 # /app/src/skeleton that is missing from /app/config on a page load and
 # exits when it cannot, so each of those files is mounted from the
-# ConfigMap (nine in v2.8.0; check the list on upgrade). Logs and the
+# ConfigMap (nine in v2.10.0; check the list on upgrade). Logs and the
 # Next.js cache are emptyDir volumes.
 # Resources: measured 2026-11-17 over about 8 hours, maximum working set
 # 126 MiB and under 2 millicores (VMSingle); the request covers that with
@@ -42,7 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: homepage
-          image: ghcr.io/gethomepage/homepage:v2.8.0
+          image: ghcr.io/gethomepage/homepage:v2.10.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
