@@ -188,9 +188,13 @@ the owner.
   `fluxinstance.yaml` by hand with `kubectl apply --server-side
   --force-conflicts`; the operator does the rest (not tested).
 
+  Then PostgreSQL 18.7, cluster `postgres` first and `keycloak-db` after
+  it, in place, each after a fresh backup; the backup of `postgres` was
+  restored on 18.7 beforehand into a temporary cluster. Neither cluster
+  has a GIN or GiST index or an index on `bpchar`, and `pg_dump` read
+  every table (TOAST), so nothing needed `REINDEX`.
+
   Left open:
-  - **PostgreSQL 18.7**: cluster `postgres` runs it, `keycloak-db` still
-    runs 18.6 and follows in its own pull request.
   - Other drills and larger updates on the dashboard (issue #6):
     the CloudNativePG chart 0.30, External Secrets 3,
     victoria-metrics-k8s-stack 0.101 (VictoriaMetrics 1.158 has no clean
