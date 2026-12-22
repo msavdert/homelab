@@ -62,7 +62,7 @@ A patch names the document by `kind` and changes or deletes it.
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.6
+  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.8
 ---
 apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
@@ -154,7 +154,7 @@ on their arguments. Rendering one node's configuration is:
 
 1. read the secrets from 1Password;
 2. `talosctl gen config homelab https://10.0.6.10:6443 --with-secrets ...
-   --kubernetes-version 1.36.6 --config-patch @talos/patches/cluster.yaml
+   --kubernetes-version 1.36.8 --config-patch @talos/patches/cluster.yaml
    --config-patch-control-plane @talos/patches/controlplane.yaml`;
 3. `talosctl machineconfig patch` with the node file.
 
@@ -393,31 +393,43 @@ are how `talosctl` reports the end of a step, not errors.
 - **Change the configuration**: edit a patch, then for each node
   `mise run talos:apply k8s-N --dry-run` to read the difference, then
   without `--dry-run`. Talos decides whether the change needs a reboot.
-- **Upgrade Talos** (D17): Renovate changes the tag in
-  `talos/patches/cluster.yaml` and labels the pull request
-  `upgrade-drill`. Merge it, apply the configuration to every node, then
-  `mise run talos:upgrade k8s-N` one node at a time, waiting for
-  `kubectl wait --for=condition=Ready nodes --all` between nodes. Upgrade
-  the virtual IP holder last. `talosctl` is pinned in `mise.toml` and moves
-  with the same drill.
-- **Upgrade Kubernetes** (not tried yet): change `KUBERNETES_VERSION` in
-  `mise.toml` (Renovate does), then `mise run talos:upgrade-k8s --dry-run`
-  to read the plan, then `mise run talos:upgrade-k8s`. The task runs
-  `talosctl upgrade-k8s --to $KUBERNETES_VERSION` through k8s-1; extra
-  arguments pass through.
-  Renovate proposes patch releases of the kubelet image; merging one only
-  changes what `talos:render` produces, the cluster moves with
-  `upgrade-k8s`. Renovate is held below 1.37 (`allowedVersions`) until a
-  Cilium release lists it (D29).
-- **Which Talos version is installed** (partly verified): the phase 11
-  rebuild installed the version of the installer image, but both images
-  were v1.14.6 then, so a rebuild with two different versions is still
-  untested ([Rebuild](11-rebuild.md)). The version pinned for the disk
+- **Upgrade Talos and Kubernetes** (D17). Renovate changes the installer
+  tag in `talos/patches/cluster.yaml`, `talosctl` and `KUBERNETES_VERSION`
+  in `mise.toml`; a merge alone changes nothing on the nodes. Do not start
+  with `talos:apply`: it renders the configuration with
+  `KUBERNETES_VERSION` and would move the kubelet and the control plane
+  pods of that node at once, without the checks of `upgrade-k8s`. The
+  order is:
+  1. Before: every node Ready, both CloudNativePG clusters healthy, Flux
+     Ready, `talosctl etcd status` without errors on all three nodes.
+     Take `talosctl etcd snapshot` to a file outside the repository (it
+     holds every Secret; mode 600, delete it afterwards) and a backup of
+     each database cluster.
+  2. Talos, one node at a time, the virtual IP holder last. If the node
+     runs a database primary, `kubectl cnpg promote` an instance on another
+     node first and wait until the cluster is healthy. Then
+     `mise run talos:upgrade k8s-N`: it installs, drains, reboots and
+     uncordons. Repeat the checks of step 1 before the next node. If the
+     drain fails, the node stays cordoned with the new version waiting for
+     a reboot. `talosctl -n <address> rollback` boots the previous
+     version; it does not undo configuration or Kubernetes (not tried
+     here).
+  3. Kubernetes: `mise run talos:upgrade-k8s --dry-run`, read it, then the
+     same without `--dry-run`. Add `--with-docs=false
+     --with-examples=false`, which keep comments out of the machine
+     configuration.
+  4. `mise run talos:apply k8s-N --dry-run` for each node. Only the
+     installer tag may differ; then apply.
+
+  Renovate is held below Kubernetes 1.37 (`allowedVersions`) until a
+  Cilium release lists it (D29). A minor version cannot be downgraded.
+- **Which Talos version a new machine runs** (partly verified): the disk
   image in `infra/main.tf`, `infra/host/prepare.py` and `docs/host.md` is
-  only used to boot new virtual machines into maintenance mode. The
-  installed version is believed to come from the installer image in
-  `talos/patches/cluster.yaml`, which `talos:apply` installs and
-  `talos:upgrade` moves.
+  already an installed system, and Talos did not install again when the
+  configuration was applied (step 4). A rebuilt node is therefore expected
+  to run the version of the disk image (v1.14.6) until `talos:upgrade`; a
+  rebuild with two different versions is untested
+  ([Rebuild](11-rebuild.md)).
 - **Change Cilium**: edit `values.yaml` or the tag, then
   `mise run bootstrap:cilium`. From phase 3 on, Flux does this after a
   merge, and `bootstrap:cilium` is only for a cluster without Flux.

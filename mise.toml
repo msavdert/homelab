@@ -3,7 +3,7 @@
 
 [tools]
 opentofu = "1.13.9"
-talosctl = "1.14.6"
+talosctl = "1.14.8"
 kubectl = "1.37.2"
 helm = "4.3.2"
 flux2 = "2.10.0"
@@ -27,7 +27,7 @@ KUBECONFIG = "{{config_root}}/kubeconfig"
 # The Kubernetes version of the cluster (D29); Renovate tracks the kubelet
 # image of the same version.
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-KUBERNETES_VERSION = "1.36.6"
+KUBERNETES_VERSION = "1.36.8"
 
 [tasks."docs:build"]
 description = "build the documentation site into site/ (fails on warnings)"
