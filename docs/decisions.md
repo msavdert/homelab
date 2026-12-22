@@ -1488,3 +1488,31 @@ datasource source; the Talos preset, which returns only a version; issue
 #6 on 2026-12-22); tested (`renovate-config-validator --strict`); assumed:
 that the daily run missed the old window; not tested: the next scheduled
 run, on Monday 2026-12-28.
+
+## D58 Kubelet: delete unused images from 70 percent disk use
+
+- **What happened.** On 2026-12-22, after a day of upgrades, the system
+  disk of k8s-1 filled with old images. The node reported DiskPressure from
+  20:55:37 to 21:00:33 UTC and took no new pods; a restore test waited for
+  it. No running pod was evicted.
+- **Why.** By default the kubelet deletes unused images from 85 percent
+  use, and reports DiskPressure below 15 percent free. That is the same
+  level, and it looks for images to delete only every five minutes, so the
+  pressure can come first.
+- **Choice.** `imageGCHighThresholdPercent: 70` and
+  `imageGCLowThresholdPercent: 60` on every node, in
+  `talos/patches/cluster.yaml`. On the 17.1 GB partition cleaning starts at
+  about 12 GB and leaves about 2.5 GB before the node refuses pods.
+- **What is lost.** An old image may be gone when a rollback needs it and
+  is then downloaded again.
+- **Over.** A larger system disk, which only delays the same event; a
+  maximum image age, which would delete images although there is room; and
+  other eviction thresholds, which would let the disk get fuller.
+
+Evidence: measured (`/configz` of the three kubelets: 85, 80, 15 percent;
+node conditions and disk use on 2026-12-22); read (Kubernetes 1.36 source
+of the image garbage collector and its defaults, node-pressure eviction;
+Talos v1.14 `KubeletConfig`); tested (`talos:apply --dry-run` on every
+node: these two values are the only difference, no reboot); not tested
+when this was written: a cleanup at the new level, and whether the unused
+images are enough to reach 60 percent.

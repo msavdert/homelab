@@ -23,3 +23,12 @@ provisioning:
   diskSelector:
     match: "!system_disk"
   minSize: 50GB
+---
+# Delete unused images before the disk is nearly full (D58). By default the
+# kubelet starts at 85 percent used, the same level at which it reports
+# DiskPressure (15 percent free) and the node refuses new pods.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  imageGCHighThresholdPercent: 70
+  imageGCLowThresholdPercent: 60
