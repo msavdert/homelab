@@ -48,7 +48,7 @@ merges in this order (D06):
 
 | File | Applies to | Says |
 |---|---|---|
-| `talos/patches/cluster.yaml` | every node | the installer image; no flannel; from phase 6 a `UserVolumeConfig` for the data disk (Storage guide) |
+| `talos/patches/cluster.yaml` | every node | the installer image; no flannel; from phase 6 a `UserVolumeConfig` for the data disk (Storage guide); the image cleanup thresholds of the kubelet (D58) |
 | `talos/patches/controlplane.yaml` | control-plane nodes (all three) | no kube-proxy; the virtual IP; no control-plane taint; from phase 16 the metrics addresses of etcd, the scheduler and the controller manager (Control plane guide) |
 | `talos/nodes/k8s-N.yaml` | one node | its hostname |
 
