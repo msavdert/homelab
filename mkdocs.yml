@@ -31,3 +31,6 @@ nav:
       - 15 Logs: guide/15-logs.md
       - 16 Control plane metrics: guide/16-control-plane.md
       - 17 obenhub reader: guide/17-obenhub-reader.md
+  - Upgrades:
+      - PostgreSQL: upgrades/postgresql.md
+      - Talos and Kubernetes: upgrades/kubernetes.md
