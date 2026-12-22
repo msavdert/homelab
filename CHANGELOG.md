@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.16.1](https://github.com/msavdert/homelab/compare/v0.16.0...v0.16.1) (2026-12-22)
+
+
+### Bug fixes
+
+* **keycloak:** update operator and server to 26.8.4 ([#99](https://github.com/msavdert/homelab/issues/99)) ([b7cddf2](https://github.com/msavdert/homelab/commit/b7cddf2a06764a3f8e435f5b356b8bb6940df4ad))
+* let Renovate raise updates without a release date ([#90](https://github.com/msavdert/homelab/issues/90)) ([c05d8f9](https://github.com/msavdert/homelab/commit/c05d8f9191b4d801c55e41447eabb7091e34a458))
+
+
+### Documentation
+
+* record the maintenance of 2026-12-22 ([#102](https://github.com/msavdert/homelab/issues/102)) ([06f4cd5](https://github.com/msavdert/homelab/commit/06f4cd566a114b3454e977f7f99ffef06c0595fd))
+
 ## [0.16.0](https://github.com/msavdert/homelab/compare/v0.15.0...v0.16.0) (2026-12-21)
 
 
