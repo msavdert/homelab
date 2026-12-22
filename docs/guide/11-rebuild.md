@@ -98,10 +98,12 @@ Times from the drill (UTC):
 The last step is mostly the database recoveries and what waits for them:
 `postgres` was healthy with three instances 6 minutes after Flux, then
 `keycloak-db`, Keycloak, realm `lab` and Homepage; the monitoring stack
-came last. The Talos version installed is the one in the installer image
-of `talos/patches/cluster.yaml` (v1.14.6, the same as the disk image this
-time; with a newer installer image the node would boot the disk image's
-version into maintenance mode first, which is still an assumption).
+came last. Both the disk image and the installer image of
+`talos/patches/cluster.yaml` were Talos v1.14.6 this time. Since then the
+installer image is newer: expect the nodes to run the disk image's version
+and move them with `mise run talos:upgrade k8s-N`, one at a time, after
+the rebuild (an assumption, see [Cluster](02-cluster.md), "Day-two
+tasks").
 
 ## Check
 
