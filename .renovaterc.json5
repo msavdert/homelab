@@ -11,8 +11,9 @@
     "github>home-operations/renovate-presets//apps/talosFactory.json5",
   ],
   timezone: "Europe/Istanbul",
-  // Before 06:00 on Monday. Cron form; the text form is deprecated.
-  schedule: ["* 0-5 * * 1"],
+  // All of Monday: the hosted app chooses when it runs, once a day until a
+  // first Renovate update is merged (D57). Cron form, minutes are "*".
+  schedule: ["* * * * 1"],
   minimumReleaseAge: "3 days",
   labels: ["dependencies"],
   prConcurrentLimit: 5,
@@ -109,6 +110,17 @@
       description: "Grafana installs the plugin from the grafana.com catalog, which lists a GitHub release days after it is published (0.35.0: not listed after 6 days)",
       matchPackageNames: ["VictoriaMetrics/victorialogs-datasource"],
       minimumReleaseAge: "14 days",
+    },
+    {
+      description: "GHCR and Quay give no release date, so the release age would hold these updates forever (D57)",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/**", "quay.io/**"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      description: "The Talos Image Factory datasource was held in the same way (D57)",
+      matchDatasources: ["custom.talos-factory"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
     },
   ],
 }

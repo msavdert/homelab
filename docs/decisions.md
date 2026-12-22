@@ -221,7 +221,7 @@ unmerged branch, or the gate would be proven only after the merge), Flux
 following tags (same problem). Evidence: reference (obenhub `AGENTS.md`,
 `CONTRIBUTING.md`), judgment.
 
-## D23 Dependency updates: Renovate proposes, the architect triages
+## D23 Dependency updates: Renovate proposes, the architect triages (schedule and release age changed by D57)
 
 At the start of every session and before closing a phase the architect
 reads the Dependency Dashboard issue and the open Renovate pull requests.
@@ -1456,3 +1456,35 @@ Evidence: read (scheduler events, node requests and pod priorities on
 2026-12-21; `kubectl explain` of `priorityClassName` for Cluster and
 VMSingle; values of chart victoria-logs-single 0.13.14; the operator's
 source at v1.30.1); not tested: an eviction by this class on a full node.
+
+## D57 Renovate: no release age for GHCR, Quay and Talos, all of Monday
+
+Decided 2026-12-22, between phases. Changes the schedule and the release
+age that D23 took from the reference; who merges what stays as in D23 and
+D44.
+
+- **What happened.** From 2026-11-15 to 2026-12-22 Renovate opened no
+  update pull request. The Dependency Dashboard held every update from
+  `ghcr.io` and `quay.io`, and Talos, under "Pending Status Checks", and
+  the rest under "Awaiting Schedule".
+- **Release age.** Those two registries give no release date, and since
+  Renovate 42 an update without one is held while `minimumReleaseAge` is
+  set. `minimumReleaseAgeBehaviour: "timestamp-optional"` lets them
+  through. Sources that give a date keep the three days.
+- **What is lost.** A bad or malicious release of these charts and images
+  is no longer held back for three days by Renovate. The architect reads
+  the release notes and merges one only when it is three days old; a
+  security fix may go earlier, and the pull request says so.
+- **Schedule.** All of Monday instead of 00:00 to 06:00. The hosted app
+  runs a repository without a merged Renovate update once a day, at a time
+  it chooses, and every four hours after the first merge.
+- **Over.** Ticking the boxes of the dashboard by hand every week, which
+  works but hides new updates among the held ones, and no release age at
+  all, which would also drop the delay where a date exists.
+
+Evidence: read (Renovate documentation: `minimumReleaseAgeBehaviour`,
+minimum release age, job scheduling of the hosted app; the docker
+datasource source; the Talos preset, which returns only a version; issue
+#6 on 2026-12-22); tested (`renovate-config-validator --strict`); assumed:
+that the daily run missed the old window; not tested: the next scheduled
+run, on Monday 2026-12-28.
