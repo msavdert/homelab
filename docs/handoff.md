@@ -80,7 +80,7 @@ the owner.
   key is in vault `homelab-cluster` as `object-storage` (checked
   2026-11-15, see [Architecture](architecture.md), "Secrets").
 - **Phase 8 (first application, Keycloak): done 2026-11-17.** The
-  Keycloak Operator 26.8.2 from `keycloak-k8s-resources` at the tag (a Flux
+  Keycloak Operator 26.8.4 (since 2026-12-22) from `keycloak-k8s-resources` at the tag (a Flux
   `GitRepository`; CRDs never pruned), cluster `keycloak-db` (two
   instances, backups to `cnpg/keycloak-db/`) and Keycloak at
   `https://keycloak.lab.savdert.com`, all in namespace `keycloak` under
