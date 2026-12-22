@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.0](https://github.com/msavdert/homelab/compare/v0.16.1...v0.17.0) (2026-12-22)
+
+
+### Features
+
+* **talos:** delete unused images from 70 percent disk use ([#109](https://github.com/msavdert/homelab/issues/109)) ([e0d9690](https://github.com/msavdert/homelab/commit/e0d96909aa8064ef15bbe00ddf953f7c56be9a5f))
+
+
+### Documentation
+
+* add upgrade guides for PostgreSQL, Talos and Kubernetes ([#107](https://github.com/msavdert/homelab/issues/107)) ([5670852](https://github.com/msavdert/homelab/commit/5670852550dde4cb7bd342245911294b2e61f9f6))
+* record the first image cleanup ([#110](https://github.com/msavdert/homelab/issues/110)) ([4bb1aaa](https://github.com/msavdert/homelab/commit/4bb1aaa831ec370c6a0fa2d25d8b0e2d7a9daec7))
+
 ## [0.16.1](https://github.com/msavdert/homelab/compare/v0.16.0...v0.16.1) (2026-12-22)
 
 
