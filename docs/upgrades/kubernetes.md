@@ -222,7 +222,8 @@ Two things to do afterwards:
   Deleting pods that have no volume lets the scheduler place them again.
 - **Look at the disks.** Old images stay on the nodes. A few hours after this
   upgrade and several application updates, k8s-1 ran out of disk space for
-  images ([Upgrade PostgreSQL](postgresql.md), "When it goes wrong").
+  images ([Upgrade PostgreSQL](postgresql.md), "When it goes wrong"). Since
+  then the kubelet deletes unused images from 70 percent use (D58).
 
 ## Going back
 

@@ -195,6 +195,9 @@ the owner.
   every table (TOAST), so nothing needed `REINDEX`.
   Procedure and times: [Upgrade PostgreSQL](upgrades/postgresql.md).
 
+  Last, the kubelets delete unused images from 70 percent disk use (D58),
+  because k8s-1 had reached DiskPressure during the day.
+
   Left open:
   - Other drills and larger updates on the dashboard (issue #6):
     the CloudNativePG chart 0.30, External Secrets 3,

@@ -441,6 +441,12 @@ are how `talosctl` reports the end of a step, not errors.
 
 ## When it goes wrong
 
+- **Event `FreeDiskSpaceFailed` or `ImageGCFailed` on a node.** Seen on
+  k8s-3 at the first cleanup with the thresholds of D58. The kubelet
+  counted 2.0 GB as freed and reported that this was not enough, while the
+  disk went from 75 to 48 percent. It presumably adds up compressed image
+  sizes. Look at the real use before acting:
+  `kubectl get --raw /api/v1/nodes/k8s-3/proxy/stats/summary | jq .node.fs`.
 - **`patch delete: path 'labels.node.kubernetes.io/exclude-from-external-load-balancers' in document 'v1alpha1/KubeNodeConfig': ... lookup failed`.**
   The taint and the label were first deleted in `cluster.yaml`.
   A delete of a missing key fails, and `--config-patch` is presumably also
