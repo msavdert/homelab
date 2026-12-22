@@ -15,7 +15,7 @@ spec:
   distribution:
     # Exact version, kept current by Renovate (custom manager).
     # renovate: datasource=github-releases depName=fluxcd/flux2
-    version: 2.10.2
+    version: 2.10.0
     registry: ghcr.io/fluxcd
   sync:
     kind: GitRepository

@@ -2,7 +2,7 @@
 
 ## What this adds
 
-The cluster reconciles itself from this repository. Flux 2.10.2, installed
+The cluster reconciles itself from this repository. Flux 2.10.0, installed
 and kept running by the Flux Operator, polls `main` every minute and
 applies `kubernetes/apps/`. Cilium and the Flux Operator itself are Helm
 releases that Flux manages from the same files the bootstrap tasks install
@@ -13,7 +13,7 @@ command.
 
 - [02 Cluster](02-cluster.md): the cluster runs, Cilium was installed with
   `mise run bootstrap:cilium`, and `kubeconfig` exists in the clone.
-- A clone with `mise install` done (`flux2` 2.10.2, `helm`, `kubectl`).
+- A clone with `mise install` done (`flux2` 2.10.0, `helm`, `kubectl`).
   Outside mise, export `KUBECONFIG=$PWD/kubeconfig` and put the mise tools
   on `PATH`.
 - Network access to `ghcr.io` (Flux images and the flux-operator chart) and
@@ -54,7 +54,7 @@ before Flux, and a namespace Flux does not own can never be pruned.
 
 `flux-instance/app/fluxinstance.yaml` describes Flux itself:
 
-- `distribution.version: 2.10.2`, exact, so Flux moves only through a
+- `distribution.version: 2.10.0`, exact, so Flux moves only through a
   Renovate pull request. A range like `2.10.x` would let the operator
   upgrade it on its own (D32).
 - `sync`: `https://github.com/msavdert/homelab.git`, `refs/heads/main`,
