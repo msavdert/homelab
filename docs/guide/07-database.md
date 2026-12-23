@@ -530,7 +530,7 @@ segment that was never archived.
   `containers/sidecar-requirements.txt` (barman 3.20.1, boto3 1.43.126,
   no `awscrt`), `internal/cnpgi/instance/retention.go` (retention reads
   the ObjectStore on every run). Issues #770, #918, #1049, #1055.
-- Charts: `oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg` 0.29.1 and
+- Charts: `oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg` 0.30.0 and
   `plugin-barman-cloud` 0.9.0, read with `helm show chart` and
   `helm template`.
 - AWS SDK data integrity reference (CRC32C only through the CRT):
