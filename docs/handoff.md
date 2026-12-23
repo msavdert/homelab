@@ -45,7 +45,8 @@ the owner.
   `DisableChartDigestTracking` (D33), without which the first adoption
   restarted every Cilium pod. How, and the gate output:
   [Flux](guide/03-flux.md).
-- **Phase 4 (secrets): done 2026-11-15.** External Secrets 2.15.0 reads
+- **Phase 4 (secrets): done 2026-11-15.** External Secrets
+  (3.0.0 since the maintenance of 2026-12-22) reads
   vault `homelab-cluster` with a read-only service account through
   ClusterSecretStore `onepassword` (D25). The token Secret is applied by
   `mise run bootstrap:secrets`, which runs between `bootstrap:cilium` and
@@ -203,9 +204,16 @@ the owner.
   hand. Procedure, times and the way back: [Upgrade
   CloudNativePG](upgrades/cloudnative-pg.md).
 
+  Then External Secrets 3.0.0, rehearsed on kind in both directions with the
+  `fake` provider: no Secret was rewritten and nothing was read again before
+  its refresh time. All Ready after the merge therefore does not prove the
+  1Password path; force the sync of one ExternalSecret
+  ([Secrets](guide/04-secrets.md)) and see `refreshTime` move. To go back,
+  revert the pull request. The request budget of D49 was measured on 2.15.0.
+
   Left open:
   - Other drills and larger updates on the dashboard (issue #6):
-    External Secrets 3 and victoria-metrics-k8s-stack 0.101
+    victoria-metrics-k8s-stack 0.101
     (VictoriaMetrics 1.158 has no clean way back).
   - The VictoriaLogs datasource: grafana.com does not list 0.35.0, take
     0.36.1 or later.

@@ -3,7 +3,7 @@
 ## What this adds
 
 A Secret in the cluster can come from 1Password. External Secrets Operator
-2.15.0 reads vault `homelab-cluster` through the 1Password SDK provider,
+3.0.0 reads vault `homelab-cluster` through the 1Password SDK provider,
 with a service account that can only read that vault (D11, D25). An
 `ExternalSecret` names an item and a field; the operator writes the value
 into a Kubernetes Secret and refreshes it once a day (D49). No secret value is
@@ -61,7 +61,7 @@ only when the HelmRelease is; the stores are applied after that.
 
 ### 2. The operator
 
-`app/ocirepository.yaml` pins chart `2.15.0` from
+`app/ocirepository.yaml` pins chart `3.0.0` from
 `oci://ghcr.io/external-secrets/charts/external-secrets`;
 `app/helmrelease.yaml` uses it with the chart defaults: one replica each
 of the controller, the webhook and the certificate controller. The chart
@@ -241,10 +241,10 @@ cluster is the value in 1Password, and it was never printed.
   `<item>/[section/]<field>` key form, `dataFrom.extract`, duplicate
   labels) and
   [stability and support](https://external-secrets.io/latest/introduction/stability-support/)
-  (2.15 supports Kubernetes 1.37).
-- The 2.15.0 chart, pulled and rendered: CRDs as templates, `installCRDs`
-  true, `external-secrets.io/v1` served and stored, `v1beta1` not served,
-  the pod security settings. The
+  (3.0 lists Kubernetes 1.37 only; 2.15 did too, and ran here on 1.36).
+- The 3.0.0 chart, pulled and rendered: CRDs as templates, `installCRDs`
+  true, `external-secrets.io/v1` the only version of the stores and
+  ExternalSecrets, the pod security settings. The
   [release](https://github.com/external-secrets/external-secrets/releases/latest)
   and the [OCI package](https://github.com/external-secrets/external-secrets/pkgs/container/charts%2Fexternal-secrets).
 - Flux `fluxcd/pkg` `runtime/cel` (how `healthCheckExprs` are evaluated:
