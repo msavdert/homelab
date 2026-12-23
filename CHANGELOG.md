@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/msavdert/homelab/compare/v0.17.0...v0.18.0) (2026-12-23)
+
+
+### Features
+
+* **cnpg-system:** update CloudNativePG to 1.31.0 ([#111](https://github.com/msavdert/homelab/issues/111)) ([1dc3aa4](https://github.com/msavdert/homelab/commit/1dc3aa4c7e908981c99af504a5f11617d9144572))
+
+
+### Documentation
+
+* add the CloudNativePG upgrade guide ([#113](https://github.com/msavdert/homelab/issues/113)) ([e93a19c](https://github.com/msavdert/homelab/commit/e93a19c8f5c693c0c884080b81aeaaaa7094e1b4))
+
 ## [0.17.0](https://github.com/msavdert/homelab/compare/v0.16.1...v0.17.0) (2026-12-22)
 
 
