@@ -8,7 +8,7 @@ raises an alarm outside it, by email and Bark, through healthchecks.io.
 ```
 namespace observability
   vmalert-vm   evaluates the rules, notifier -> vmalertmanager-vm-0:9093
-  vmalertmanager-vm-0   Alertmanager v0.34.2, one replica, state in emptyDir
+  vmalertmanager-vm-0   Alertmanager v0.35.0, one replica, state in emptyDir
     config: Secret alertmanager, key alertmanager.yaml
       <- ExternalSecret alertmanager <- 1Password homelab-cluster/alertmanager
     route alertname=Watchdog        -> webhook: healthchecks.io check homelab-watchdog
@@ -107,7 +107,7 @@ The configuration can be checked before a merge with the image's own
 
 ```
 $ docker run --rm -v $PWD/am.yaml:/am.yaml:ro --entrypoint amtool \
-    quay.io/prometheus/alertmanager:v0.34.2 check-config /am.yaml
+    quay.io/prometheus/alertmanager:v0.35.0 check-config /am.yaml
 Checking '/am.yaml'  SUCCESS
 $ ... config routes test --config.file=/am.yaml alertname=Watchdog severity=none
 watchdog

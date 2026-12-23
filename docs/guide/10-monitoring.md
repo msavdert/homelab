@@ -70,7 +70,7 @@ Flux applies the files when they are merged to `main`.
 
 - `ocirepository.yaml`: the chart from
   `oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack`,
-  0.98.1.
+  0.101.0.
 - `helmrelease.yaml`: every value that differs from the chart has a
   comment. The ones that matter:
   - `releaseName: vm`. Without it the release is named after the
@@ -222,7 +222,9 @@ background.
 
 - **Upgrade.** Renovate proposes the chart tags. A chart upgrade reruns
   the sync Job, so dashboards and rules can change with it. CRDs are
-  replaced by Flux (`upgrade.crds: CreateReplace`).
+  replaced by Flux (`upgrade.crds: CreateReplace`). Read the VictoriaMetrics
+  changelog for a downgrade warning; if there is one, take a
+  backup first (below).
 - **Scrape something new.** A `VMServiceScrape` or `VMPodScrape` next to
   the application; the operator picks it up in any namespace. A chart's own
   `ServiceMonitor` option does not work here (no Prometheus Operator CRDs,
@@ -246,6 +248,74 @@ background.
   (protobuf) at `http://vmsingle-vm.observability:8428/opentelemetry/v1/metrics`.
   A collector is a separate change with its own record (D42).
 
+### Back up and restore the metrics
+
+Needed before the step from chart
+0.98.1 to 0.101.0: from VictoriaMetrics 1.158 on, the changelog says that
+data written by the new version cannot be searched by an older one.
+The backup, the upgrade and the restore were rehearsed on a throwaway
+cluster on 2026-12-22, with Helm instead of Flux. The backup lies on the
+same disk as the data, so it covers an upgrade, not a lost node.
+
+Apply this claim and pod. The image has the version VMSingle runs now:
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vm-backup
+  namespace: observability
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vmbackup
+  namespace: observability
+spec:
+  restartPolicy: Never
+  containers:
+    - name: vmbackup
+      image: victoriametrics/vmbackup:v1.156.0
+      args:
+        - -storageDataPath=/victoria-metrics-data
+        - -snapshot.createURL=http://vmsingle-vm:8428/snapshot/create
+        - -dst=fs:///backup/pre
+      volumeMounts:
+        - {name: data, mountPath: /victoria-metrics-data}
+        - {name: backup, mountPath: /backup}
+  volumes:
+    - name: data
+      persistentVolumeClaim: {claimName: vmsingle-vm}
+    - name: backup
+      persistentVolumeClaim: {claimName: vm-backup}
+```
+
+The pod must end as `Succeeded`. To go back:
+
+1. Return the files under `kubernetes/` and the vmalert-tool pin in
+   `mise.toml` to the old versions in a pull request (not this page), merge it and wait until VMSingle runs the old
+   version.
+2. Stop it: `kubectl -n observability patch vmsingle vm --type merge -p
+   '{"spec":{"replicaCount":0}}'`, and wait until its pod is gone.
+3. Run the same pod under the name `vmrestore`, with image
+   `victoriametrics/vmrestore:v1.156.0` and the arguments
+   `-src=fs:///backup/pre` and `-storageDataPath=/victoria-metrics-data`.
+   It makes the data directory equal to the backup: everything written
+   since the backup is lost.
+4. When it has succeeded, set `replicaCount` to 1 the same way.
+
+While VMSingle is stopped no alert is evaluated, `Watchdog` included: after
+about ten minutes healthchecks.io reports the lab as silent
+([Alerting](12-alerting.md)).
+
+Delete both pods and the claim once the upgrade is accepted.
+
 ## When it goes wrong
 
 - **VMSingle restarts after its pod is deleted.** Seen in gate step 6:
@@ -268,7 +338,7 @@ background.
 
 ## Sources
 
-- victoria-metrics-k8s-stack 0.98.1: `Chart.yaml`, `values.yaml`,
+- victoria-metrics-k8s-stack 0.98.1 (0.101.0 since 2026-12-22): `Chart.yaml`, `values.yaml`,
   `_helpers.tpl` (the vmalert notifier guard), the operator subchart's
   `templates/crd.yaml` and `crds` subchart.
   https://github.com/VictoriaMetrics/helm-charts/tree/victoria-metrics-k8s-stack-0.98.1/charts/victoria-metrics-k8s-stack

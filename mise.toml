@@ -18,7 +18,7 @@ yq = "4.54.3"
 # vmalert-tool for the alert unit tests (lint:alerts), from the vmutils
 # archive; the pattern skips the -enterprise one. Keep it at the vmalert
 # version the chart runs.
-"github:VictoriaMetrics/VictoriaMetrics" = { version = "1.156.0", asset_pattern = "vmutils-linux-amd64-v*[0-9].tar.gz", bin = "vmalert-tool-prod" }
+"github:VictoriaMetrics/VictoriaMetrics" = { version = "1.159.0", asset_pattern = "vmutils-linux-amd64-v*[0-9].tar.gz", bin = "vmalert-tool-prod" }
 
 [env]
 # Cluster credentials, regenerated on demand and kept out of git (D30).

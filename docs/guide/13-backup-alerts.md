@@ -233,7 +233,7 @@ through `svc/vmalertmanager-vm 9093`, VMSingle through
   `mise run lint:alerts`. To see a test catch a mistake, change a
   threshold and watch it fail.
 - vmalert-tool is pinned in `mise.toml` to the vmalert version the chart
-  runs (1.156.0). When Renovate moves one, move the other.
+  runs (1.159.0). When Renovate moves one, move the other.
 
 ## When it goes wrong
 
