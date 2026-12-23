@@ -198,11 +198,15 @@ the owner.
   Last, the kubelets delete unused images from 70 percent disk use (D58),
   because k8s-1 had reached DiskPressure during the day.
 
+  Then CloudNativePG 1.31.0 (chart 0.30.0, #111), which replaced the pods
+  of both clusters once. Reverting it needs a ServiceAccount patched by
+  hand. Procedure, times and the way back: [Upgrade
+  CloudNativePG](upgrades/cloudnative-pg.md).
+
   Left open:
   - Other drills and larger updates on the dashboard (issue #6):
-    the CloudNativePG chart 0.30, External Secrets 3,
-    victoria-metrics-k8s-stack 0.101 (VictoriaMetrics 1.158 has no clean
-    way back).
+    External Secrets 3 and victoria-metrics-k8s-stack 0.101
+    (VictoriaMetrics 1.158 has no clean way back).
   - The VictoriaLogs datasource: grafana.com does not list 0.35.0, take
     0.36.1 or later.
 

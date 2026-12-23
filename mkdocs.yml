@@ -33,4 +33,5 @@ nav:
       - 17 obenhub reader: guide/17-obenhub-reader.md
   - Upgrades:
       - PostgreSQL: upgrades/postgresql.md
+      - CloudNativePG: upgrades/cloudnative-pg.md
       - Talos and Kubernetes: upgrades/kubernetes.md

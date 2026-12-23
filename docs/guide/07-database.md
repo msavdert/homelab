@@ -492,6 +492,7 @@ segment that was never archived.
 - **Upgrade.** Renovate opens upgrade-drill pull requests for the
   operator, the plugin, `kubectl-cnpg` and the PostgreSQL image. A minor
   version of PostgreSQL: [Upgrade PostgreSQL](../upgrades/postgresql.md).
+  The operator: [Upgrade CloudNativePG](../upgrades/cloudnative-pg.md).
   Upgrade operator and plugin together; check the plugin's release notes for the
   operator version it needs.
 
