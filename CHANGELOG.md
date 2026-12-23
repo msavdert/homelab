@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.0](https://github.com/msavdert/homelab/compare/v0.18.0...v0.19.0) (2026-12-23)
+
+
+### Features
+
+* **external-secrets:** update External Secrets to 3.0.0 ([#114](https://github.com/msavdert/homelab/issues/114)) ([f154497](https://github.com/msavdert/homelab/commit/f154497b91bddfe4abdd1984053c46c5b17b2a0c))
+* **observability:** update victoria-metrics-k8s-stack to 0.101.0 ([#115](https://github.com/msavdert/homelab/issues/115)) ([d93a3dc](https://github.com/msavdert/homelab/commit/d93a3dcabe9187b3a79151a31688d9880b6690df))
+
 ## [0.18.0](https://github.com/msavdert/homelab/compare/v0.17.0...v0.18.0) (2026-12-23)
 
 
