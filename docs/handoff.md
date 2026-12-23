@@ -98,7 +98,7 @@ the owner.
   their `HTTPRoute`. How, and the gate output:
   [Homepage](guide/09-homepage.md).
 - **Phase 10 (monitoring): done 2026-11-17.** victoria-metrics-k8s-stack
-  0.98.1 as release `vm` in namespace `observability` (privileged, for
+  0.101.0 as release `vm` in namespace `observability` (privileged, for
   node-exporter): VMSingle (30 days, 20 GiB), VMAgent, vmalert (with
   Alertmanager since phase 12, D47), kube-state-metrics, node-exporter, and Grafana at
   `https://grafana.lab.savdert.com` with its own OIDC against realm `lab`,
@@ -126,7 +126,7 @@ the owner.
   and counts its fields x 2 against the budget. A changed value: annotate
   `external-secrets.io/force-sync` ([Secrets](guide/04-secrets.md)).
 - **Phase 12 (alert delivery and dead man's switch): done 2026-12-02.**
-  The chart's Alertmanager (v0.34.2, one replica) takes its whole
+  The chart's Alertmanager (v0.35.0, one replica) takes its whole
   configuration from item `alertmanager` through an ExternalSecret;
   every alert above severity `info` goes to the owner's Telegram chat
   through the lab's bot `@homelab_846_bot`; `Watchdog` pings check
@@ -206,17 +206,21 @@ the owner.
 
   Then External Secrets 3.0.0, rehearsed on kind in both directions with the
   `fake` provider: no Secret was rewritten and nothing was read again before
-  its refresh time. All Ready after the merge therefore does not prove the
-  1Password path; force the sync of one ExternalSecret
-  ([Secrets](guide/04-secrets.md)) and see `refreshTime` move. To go back,
-  revert the pull request. The request budget of D49 was measured on 2.15.0.
+  its refresh time. The same in the lab (#114); a forced sync of `homepage`
+  then proved the 1Password path. To go back, revert the pull request. The
+  request budget of D49 was measured on 2.15.0.
+
+  Then victoria-metrics-k8s-stack 0.101.0 (VictoriaMetrics 1.159.0) and the
+  VictoriaLogs datasource 0.36.1. The chart no longer brings 22 default
+  dashboards (`k8s-resources-*`, `nodes` and others); one comes back with
+  `defaultDashboards.dashboards.<name>.enabled: true`. Data written since
+  then may not be searchable by 0.98.1: going back means restoring the
+  backup taken before it ([Monitoring](guide/10-monitoring.md), "Back up
+  and restore the metrics").
 
   Left open:
-  - Other drills and larger updates on the dashboard (issue #6):
-    victoria-metrics-k8s-stack 0.101
-    (VictoriaMetrics 1.158 has no clean way back).
-  - The VictoriaLogs datasource: grafana.com does not list 0.35.0, take
-    0.36.1 or later.
+  - PostgreSQL 19 and Kubernetes 1.37 or later are drills of their own; the
+    dashboard (issue #6) lists what Renovate has found.
 
 ## What was tested during planning
 
