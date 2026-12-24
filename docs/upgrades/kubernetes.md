@@ -60,7 +60,9 @@ Three more terms:
 A patch version (1.36.6 to 1.36.8) contains fixes. A minor version (1.36 to
 1.37) removes and changes things and cannot be undone. Both Talos and Cilium
 have to support a new minor version: at the time of writing 1.37 waits for a
-Cilium release that lists it (D29).
+Cilium release that lists it (D29). `.renovaterc.json5` holds back both the
+kubelet image and `kubectl`; raise the two limits together when that day
+comes.
 
 Renovate proposes the versions in a pull request. They are in three places:
 
@@ -211,6 +213,10 @@ k8s-3   Ready   v1.36.8
 | `talos:upgrade k8s-2` | 5 min 14 s |
 | `talos:upgrade k8s-1` | 4 min 36 s |
 | `talos:upgrade-k8s`, all nodes, no reboot | 6 min 23 s |
+
+The patch to Talos 1.14.9 on 2026-12-24 took 5 min 16 s (k8s-2), 4 min 35 s
+(k8s-3) and 5 min 3 s (k8s-1), and one to two minutes more each time until
+the databases were healthy again.
 
 After each node there were three etcd members without errors, both database
 clusters were healthy and archiving, and every Flux Kustomization was Ready.

@@ -3,7 +3,7 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-22, after the maintenance of that day (below).
+Last updated: 2026-12-24, after the maintenance of that day (below).
 Phases 0 to 13 and 15 to 17 are done; no phase is open; 14 is deferred by
 the owner.
 
@@ -31,7 +31,7 @@ the owner.
   bucket `homelab` under `tofu/`. How, and the gate output:
   [Nodes](guide/01-nodes.md). The VMs have no Proxmox tags (D28).
 - **Phase 2 (cluster): done 2026-11-15.** Kubernetes 1.36.8 (D29) on
-  Talos 1.14.8 on the three nodes, Cilium 1.20.6 replacing kube-proxy, API at the virtual IP
+  Talos 1.14.9 on the three nodes, Cilium 1.20.6 replacing kube-proxy, API at the virtual IP
   10.0.6.10. Configuration from `talos/`, secrets in item `talos` (one
   field, D30), installer `nocloud-installer` (D31). Cilium was installed
   with `mise run bootstrap:cilium` from
@@ -218,9 +218,24 @@ the owner.
   backup taken before it ([Monitoring](guide/10-monitoring.md), "Back up
   and restore the metrics").
 
+- **Maintenance of 2026-12-24**, between phases. Talos 1.14.9 (#117), a
+  patch with a kernel security fix, on k8s-2, k8s-3 and k8s-1 in that order,
+  each after the checks of the guide; the dev tools (#118) and the Proxmox
+  provider 0.127.0 (#121, plan: no changes). Renovate keeps kubectl below
+  1.38 while the cluster is on 1.36 (#122). The metrics backup taken before
+  VictoriaMetrics 0.101 (claim `vm-backup`) was deleted on the owner's word
+  after they had signed in to Grafana; going back to 0.98.1 now loses the metrics.
+
   Left open:
-  - PostgreSQL 19 and Kubernetes 1.37 or later are drills of their own; the
-    dashboard (issue #6) lists what Renovate has found.
+  - Homepage 2.11.0 (#119) from 2026-12-25 and mise-action 5.7.0 (#120) from
+    2026-12-26: they wait for the three days of D57.
+  - Talos 1.15 is an upgrade drill. 1.15.0 came out on 2026-12-23 and moves
+    the kernel from 6.18 to 7.3; no statement was found that Cilium 1.20.6
+    runs on it. Proposed: wait for 1.15.1.
+  - PostgreSQL 19 for `keycloak-db` waits until Keycloak supports it (up to
+    18 on 2026-12-24). For `postgres` it is a drill with a rehearsal first.
+  - Kubernetes 1.37 waits for a stable Cilium release that lists it; on
+    2026-12-24 only the pre-release 1.21.0-pre.5 did.
 
 ## What was tested during planning
 
@@ -303,7 +318,7 @@ raw API calls, not with OpenTofu.
 - Failover of the load-balancer address on a hard stop of its holder (lease
   expiry, 15 s by default); only a clean reboot was tested.
 - A rebuild with a newer installer image than the disk image (V18). The
-  installer is v1.14.9 and the disk image v1.14.6 since 2026-12-22; a new
+  installer is v1.14.9 (since 2026-12-24) and the disk image v1.14.6; a new
   node is expected to stay on 1.14.6 until `talos:upgrade` ([Cluster](guide/02-cluster.md),
   "Day-two tasks").
 - `talosctl rollback`.
