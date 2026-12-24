@@ -2,19 +2,19 @@
 # current (mise manager).
 
 [tools]
-opentofu = "1.13.9"
+opentofu = "1.13.12"
 talosctl = "1.14.8"
 kubectl = "1.37.2"
-helm = "4.3.2"
+helm = "4.3.3"
 flux2 = "2.10.2"
 cilium-cli = "0.20.3"
-uv = "0.13.8"
-ruff = "0.17.5"
+uv = "0.14.0"
+ruff = "0.17.8"
 jq = "1.8.2"
-shellcheck = "0.11.0"
-"pipx:zensical" = "0.1.1"
+shellcheck = "0.12.0"
+"pipx:zensical" = "0.1.7"
 "aqua:cloudnative-pg/cloudnative-pg/kubectl-cnpg" = "1.31.0"
-yq = "4.54.3"
+yq = "4.55.1"
 # vmalert-tool for the alert unit tests (lint:alerts), from the vmutils
 # archive; the pattern skips the -enterprise one. Keep it at the vmalert
 # version the chart runs.
