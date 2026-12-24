@@ -303,7 +303,7 @@ raw API calls, not with OpenTofu.
 - Failover of the load-balancer address on a hard stop of its holder (lease
   expiry, 15 s by default); only a clean reboot was tested.
 - A rebuild with a newer installer image than the disk image (V18). The
-  installer is v1.14.8 and the disk image v1.14.6 since 2026-12-22; a new
+  installer is v1.14.9 and the disk image v1.14.6 since 2026-12-22; a new
   node is expected to stay on 1.14.6 until `talos:upgrade` ([Cluster](guide/02-cluster.md),
   "Day-two tasks").
 - `talosctl rollback`.
