@@ -97,6 +97,12 @@
       allowedVersions: "<1.37",
     },
     {
+      description: "kubectl supports one minor of skew, so it stays below 1.38 while the cluster is on 1.36; raise it together with the rule above (D29)",
+      matchManagers: ["mise"],
+      matchDepNames: ["kubectl"],
+      allowedVersions: "<1.38",
+    },
+    {
       description: "The runner image is pinned on purpose; it moves deliberately, not by Renovate",
       matchDatasources: ["github-runners"],
       enabled: false,
