@@ -114,7 +114,7 @@ imported again or recreated.
 
 One resource with `for_each` over a map of the three nodes creates the
 VMs with the settings in [Architecture](../architecture.md), "Nodes". The
-provider is bpg/proxmox 0.122.0. The lines that matter:
+provider is bpg/proxmox 0.127.0. The lines that matter:
 
 ```hcl
 locals {
