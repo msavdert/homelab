@@ -62,7 +62,7 @@ A patch names the document by `kind` and changes or deletes it.
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.8
+  image: factory.talos.dev/nocloud-installer/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515:v1.14.9
 ---
 apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
