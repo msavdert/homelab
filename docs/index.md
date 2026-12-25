@@ -19,6 +19,7 @@ the lab is disposable; the procedures are what matter.
 | know what the lab owns on the Proxmox host | [Host](host.md) |
 | rebuild a layer step by step | the guides, one per finished phase |
 | upgrade a running part, and learn how that works | [PostgreSQL](upgrades/postgresql.md), [PostgreSQL, major version](upgrades/postgresql-major.md), [CloudNativePG](upgrades/cloudnative-pg.md), [Talos and Kubernetes](upgrades/kubernetes.md) |
+| do the monthly round of checks and updates | [Monthly maintenance](maintenance.md) |
 | work on the repository | [Standards](standards.md) and [Handoff](handoff.md) |
 
 ## State

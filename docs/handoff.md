@@ -245,6 +245,18 @@ the owner.
   2 to 3. How, and the gate output:
   [PostgreSQL, major version](upgrades/postgresql-major.md).
 
+- **Review of the whole project, 2026-12-25.** The report is on the box
+  only (`research/_work/review-2026-12-25/REVIEW.md`, not in Git). Picked up
+  so far: secret scanning and push protection are on for this repository;
+  the recovery sources name the archives in use (D45) and the lab's alert
+  rule has its own Kustomization, both of which a rebuild from Git needs;
+  the nodes have a higher CPU weight since 06:12 UTC that day, applied
+  without a restart (D60; steal was 23 to 27 percent in the hour before); the owner approved a [monthly
+  maintenance](maintenance.md) round. Next in the report: a phase for
+  alerts on Flux, ExternalSecrets and certificates, wanted before the
+  wildcard certificate renews on 2027-01-16. Its other items for the owner
+  are in the report.
+
 ## What was tested during planning
 
 These results are the basis of decisions D03 to D05. They were produced with
@@ -275,8 +287,7 @@ raw API calls, not with OpenTofu.
   written, the session reported the agents `general-purpose`, `Explore`,
   `Plan` and `claude` as no longer available.
 - The project agents `researcher` and `auditor` were used in phase 0 and
-  returned usable results. `executor`, `locate` and `grunt` have not been
-  used yet.
+  returned usable results; `executor` and `grunt` have been used since.
 - Phase 1 proofs, on 2026-11-15: the `s3` backend lock refuses a second
   run (HTTP 412) with `skip_s3_checksum` alone; the stored state is an
   encrypted envelope; a fresh clone plans no changes. Details in
@@ -431,8 +442,10 @@ accepted:
   first; every file there needs a ConfigMap entry and a mount, or the pod
   crashes after login (Homepage guide, "Day-two tasks").
 - Grafana: `https://grafana.lab.savdert.com`; queries from the box go to
-  VMSingle through `kubectl -n observability port-forward svc/vmsingle-vm
-  8428`. A new application is scraped with a `VMServiceScrape` or
+  VMSingle through the API server's service proxy ([Monthly
+  maintenance](maintenance.md), step 1). Never `port-forward` to a fixed
+  local port on the box: 8428 there belongs to obenhub, and a rehearsal
+  once wrote into its database. A new application is scraped with a `VMServiceScrape` or
   `VMPodScrape`, not a `ServiceMonitor` (D42). OpenTelemetry metrics can go
   to `/opentelemetry/v1/metrics` on VMSingle once a collector is decided.
 - A subagent that runs `kind` from inside the clone writes into the

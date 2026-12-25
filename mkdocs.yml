@@ -13,6 +13,7 @@ nav:
   - Host: host.md
   - Standards: standards.md
   - Handoff: handoff.md
+  - Monthly maintenance: maintenance.md
   - Guide:
       - 00 Repository: guide/00-repository.md
       - 01 Nodes: guide/01-nodes.md
