@@ -29,7 +29,7 @@ device on the tailnet
   (for cert-manager) and in vault `homelab` (for `mise run dns:apply`). The
   token can edit DNS in zone `savdert.com` only (checked 2026-11-15).
 - The tailnet routes 10.0.6.0/24 to the lab (see
-  [Handoff](../handoff.md), "Tailscale").
+  [History](https://github.com/msavdert/homelab/blob/main/notes/history.md), "Tailscale").
 - Addresses 10.0.6.20 to 10.0.6.29 are free on the VNet. The Proxmox DHCP
   range is 10.0.6.200 to 10.0.6.250.
 

@@ -1,7 +1,7 @@
 # homelab: rules for agents
 
 Single source of rules for every agent working in this repository. `CLAUDE.md`
-only imports this file. The plan lives in `docs/`; read `docs/handoff.md`
+only imports this file. The plan lives in `docs/`; read `notes/handoff.md`
 first in a new session.
 
 ## Purpose
@@ -30,7 +30,8 @@ Nothing is done until its gate has passed on the real system.
   its purpose and the checks that prove it, and the audit holds it to
   those. Work that needs a live gate of its own (a new component, a drill
   that destroys or rebuilds something) opens a new phase instead.
-- `docs/roadmap.md` says what is built and what comes next.
+- `docs/roadmap.md` says what is built and what comes next, and is the only
+  place that keeps the state of the phases.
   `docs/architecture.md` and `docs/decisions.md` describe the whole design,
   including layers that are not built yet; they are kept as they are until
   a decision changes. Every other document describes what exists. When

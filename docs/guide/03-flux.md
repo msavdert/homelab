@@ -203,7 +203,12 @@ because the dependency became Ready first.
 - **Upgrade Flux.** Renovate proposes two pull requests, the CLI in
   `mise.toml` and `distribution.version` in `fluxinstance.yaml`, labelled
   `upgrade-drill` for a minor or major. Merge them together. Upgrade the
-  flux-operator chart first when both are pending.
+  flux-operator chart first when both are pending. Going back runs the other
+  way (not tested): the operator installs Flux from manifests in its own
+  image, so return Flux to the old version first, wait until the FluxInstance
+  is Ready, then return the operator. If the Flux controllers cannot apply
+  that revert themselves, apply the reverted `fluxinstance.yaml` with
+  `kubectl apply --server-side --force-conflicts`.
 - **Rebuild from nothing.** The rebuild in [Cluster](02-cluster.md) ends
   with `mise run bootstrap:secrets` and `mise run bootstrap:flux`, after
   which Flux takes over. Run end to end on 2026-11-17

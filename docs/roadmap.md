@@ -8,7 +8,7 @@ architect then tells the owner that the release pull request can be
 merged.
 
 At the start of every session, before phase work, the architect checks
-Renovate (D23).
+Renovate (D64).
 
 Each phase lists:
 
@@ -357,7 +357,7 @@ One test service answers over the tailnet with a valid certificate.
 **Needs from the owner**
 - The owner's own device for the positive test. The tailnet side is done:
   the subnet router advertises 10.0.6.0/24 and the policy grants members
-  access to it (checked 2026-11-15, see `docs/handoff.md`).
+  access to it (checked 2026-11-15, see `notes/history.md`).
 
 **Read first**
 - Cilium documentation for the current release: "LoadBalancer IP Address

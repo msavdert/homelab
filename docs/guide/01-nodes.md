@@ -334,5 +334,5 @@ JSON with only the keys `encrypted_data`, `encryption_version`, `lineage`,
   [s3 backend](https://opentofu.org/docs/language/settings/backends/s3/)
   (the `skip_*` options, `use_path_style`, `use_lockfile`, the
   `AWS_ENDPOINT_URL_S3` and `AWS_REGION` variables).
-- The host test of 2026-11-15 ([Handoff](../handoff.md) at phase 0): the
+- The host test of 2026-11-15 ([History](https://github.com/msavdert/homelab/blob/main/notes/history.md), "What was tested during planning"): the
   VM parameters that worked through the raw API.
