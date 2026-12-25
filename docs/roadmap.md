@@ -46,7 +46,7 @@ Each phase lists:
 | 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
-| 19 Platform alerts | open since 2026-12-25 |
+| 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
 
 ## Phase 0: repository foundation
 

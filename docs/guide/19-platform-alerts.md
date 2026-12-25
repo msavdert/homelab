@@ -58,7 +58,45 @@ of the HelmRelease. Delete the copy of the kubeconfig afterwards.
 
 ## Check
 
-@@CHECK@@
+The gate of phase 19, on 2026-12-25 after pull request 131 (times UTC).
+
+1. One series for each object, and healthy rules. With the test objects of
+   step 2 there were 70 objects of the eight kinds and 70 series.
+
+   ```
+   PlatformObjectNotReady      ok   pending
+   CertificateRenewalOverdue   ok   inactive
+   PlatformStateMissing        ok   inactive
+   ```
+
+2. At 06:58, in the temporary namespace `platform-gate`: a Kustomization
+   with a path that does not exist, an ExternalSecret with a store that does
+   not exist, and a Certificate with an issuer that does not exist. At 07:19
+   all three fired:
+
+   ```
+   firing  Certificate    platform-gate/gate-cert
+   firing  ExternalSecret platform-gate/gate-secret
+   firing  Kustomization  platform-gate/gate-broken
+   ```
+
+   They arrive as one message: the group is the alert name and the label
+   `namespace`, which these series do not have. A second broken
+   Kustomization, suspended, did not fire. A temporary rule with forty alerts
+   and long descriptions was sent without a failure. Alertmanager's Telegram
+   counter rose from 2 to 7 by then, its failure counters stayed at 0. The
+   owner had not yet confirmed the look of the messages when this was
+   written.
+3. The objects were deleted at 07:20; the alerts were gone at 07:21, and the
+   resolved message brought the counter to 8. Apart from the test rule
+   nothing else fired since 06:58.
+4. `lab_platform_certificate_renewal_time` equals `status.renewalTime` of all
+   three certificates. `CertificateRenewalOverdue` itself is proven by unit
+   test only; the first real renewal is due on 2027-01-16.
+5. Not done: a report outside Telegram when Telegram delivery fails. The
+   owner decided that it is not needed for now.
+6. Memory of `observability`: 1890 MiB, under the 2560 of D51.
+
 
 ## Day-two tasks
 

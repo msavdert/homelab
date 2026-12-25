@@ -24,8 +24,9 @@ the lab is disposable; the procedures are what matter.
 
 ## State
 
-Phases 0 to 13 and 15 to 18 are finished (17 is a read-only role for
-obenhub, 18 the upgrade of cluster `postgres` to PostgreSQL 19) and phase 14 is deferred by the owner. The
+Phases 0 to 13 and 15 to 19 are finished (17 is a read-only role for
+obenhub, 18 the upgrade of cluster `postgres` to PostgreSQL 19, 19 alerts on
+Flux, secrets and certificates) and phase 14 is deferred by the owner. The
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
 Homepage start page, monitoring and alert delivery to Telegram with a
 dead man's switch outside the host, alerts on backups and WAL

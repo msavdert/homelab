@@ -1647,5 +1647,6 @@ the Flux monitoring example, for the shape of the condition label; the
 controllers' sources for the behaviour of `Ready`; 2026-12-25). Tested: unit
 tests of the rules; the message rendered with `amtool` 0.35.0, 3235
 characters for 40 alerts with long texts; the metric configuration run in
-kube-state-metrics 2.20.0 against the lab, one series for each object. The gate of phase 19 proves the
-rest.
+kube-state-metrics 2.20.0 against the lab, one series for each object; and
+the gate of phase 19 on 2026-12-25. Open: when Telegram delivery itself
+fails, nothing else reports it (the owner does not need that for now).

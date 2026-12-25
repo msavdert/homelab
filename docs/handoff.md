@@ -3,9 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-25, after phase 18 (below).
-Phases 0 to 13 and 15 to 18 are done; 19 (platform alerts) is open since
-2026-12-25; 14 is deferred by the owner.
+Last updated: 2026-12-25, after phase 19 (below).
+Phases 0 to 13 and 15 to 19 are done; no phase is open; 14 is deferred by
+the owner.
 
 ## How to start a session
 
@@ -252,10 +252,15 @@ Phases 0 to 13 and 15 to 18 are done; 19 (platform alerts) is open since
   rule has its own Kustomization, both of which a rebuild from Git needs;
   the nodes have a higher CPU weight since 06:12 UTC that day, applied
   without a restart (D60; steal was 23 to 27 percent in the hour before); the owner approved a [monthly
-  maintenance](maintenance.md) round. Next in the report: a phase for
-  alerts on Flux, ExternalSecrets and certificates, wanted before the
-  wildcard certificate renews on 2027-01-16. Its other items for the owner
-  are in the report.
+  maintenance](maintenance.md) round. The three VMs were stopped and
+  started one by one that day, for the QEMU of the owner's Proxmox update
+  ([Nodes](guide/01-nodes.md), "Day-two tasks"). Next are the January items
+  of the report. Its other items for the owner are in the report.
+- **Phase 19 (platform alerts): done 2026-12-25.** A Flux, External Secrets
+  or cert-manager object that is not Ready for 20 minutes, or a certificate
+  a day late with its renewal, reaches Telegram (D61). Gate 5 was left out on
+  the owner's word: nothing reports a failing Telegram delivery. How, and the
+  gate output: [Platform alerts](guide/19-platform-alerts.md).
 
 ## What was tested during planning
 
@@ -395,7 +400,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13 and 15 to 18 are done; 19 is open; 14 is deferred by
+- Phases 0 to 13 and 15 to 19 are done; none is open; 14 is deferred by
   the owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.
@@ -456,9 +461,9 @@ accepted:
   delete it (Alerting guide, check step 2). The healthchecks.io API key
   (`dotfiles`) can change every check of the owner's account, including
   `perp-live`'s dead man: read only, or touch `homelab-watchdog` only.
-  Known gaps: External Secrets, cert-manager and Flux are not scraped
-  (D47); a Telegram message over 4096 characters is replaced by a
-  placeholder.
+  The state of Flux, External Secrets and cert-manager objects comes from
+  kube-state-metrics since phase 19 (D61). Known gap: a failing Telegram
+  delivery is reported only to Telegram.
 - Phase 13 is done. A new CloudNativePG cluster fires
   `CNPGBackupMissing` until its first backup: take one on demand after
   creating it. Gaps (D50): volume fill (no kubelet volume stats for

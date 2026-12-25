@@ -290,7 +290,8 @@ memory.
   check after its timeout.
 - **A Telegram message reads "message length exceeds Telegram limits".**
   Alertmanager sends HTML and replaces a message over 4096 characters
-  with this text; a group of many alerts can reach it. Not fixed yet.
+  with this text; a group of many alerts could reach it with the default message. The
+  lab's own template (D61) stays below the limit.
 - **healthchecks.io alarms but the cluster looks fine.** Look at
   `alertmanager_notifications_failed_total{integration="webhook"}` and
   the Alertmanager log; then whether `Watchdog` still fires in vmalert.
