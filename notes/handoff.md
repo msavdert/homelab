@@ -44,8 +44,8 @@ Last updated: 2026-12-25.
 ## Not verified
 
 - On the page "Restore a database": copying data back on the live cluster
-  (only between two containers), a point in time on PostgreSQL 19, and any
-  restore of `keycloak-db`. January item 18 is meant to prove them.
+  (only between two containers), and a point in time on PostgreSQL 19. January
+  item 18 is meant to prove them.
 - The 1Password request budget (D49) on External Secrets 3.0.0; it was measured
   on 2.15.0.
 - The labels of D64 on a pull request of the hosted Renovate app: Talos and

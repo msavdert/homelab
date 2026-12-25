@@ -15,7 +15,7 @@ database: they destroy all three nodes.
 | restore of `postgres` to a point in time | live, 2026-11-16, on PostgreSQL 18 |
 | restore of `postgres`, latest state | live, 2026-12-25, on PostgreSQL 19: 78 s |
 | copying rows or a whole database back | 2026-12-25, only between two throwaway containers of the 19.0 image |
-| anything on this page for `keycloak-db` | not run; the API server accepts the manifest (dry run, 2026-12-25) |
+| restore of `keycloak-db` to a point in time | live, 2026-12-25, on PostgreSQL 18: 184 s, about ten hours of WAL; realms, clients, users and credentials equal to the live ones |
 
 ## Before you start
 
@@ -111,6 +111,20 @@ Is the lost data there, and is the damage not?
 
 ```sh
 kubectl exec -it -n <namespace> <cluster>-restore-1 -c postgres -- psql -d app
+```
+
+Where the replay stopped is in the newest timeline history file:
+
+```sh
+kubectl exec -n <namespace> <cluster>-restore-1 -c postgres -- \
+  sh -c 'tail -n 1 "$(ls "$PGDATA"/pg_wal/*.history | tail -n 1)"'
+```
+
+With target 12:00:00 it printed this on 2026-12-25: the first transaction that
+was not replayed is the one of 12:00:23.
+
+```
+11	2B/6E00DC78	before 2026-12-25 12:00:23.982567+00
 ```
 
 If the damage is already in the copy, the time was too late: delete the copy
@@ -243,8 +257,7 @@ the copy running either; with one instance it blocks draining its node.
 
 ## When it goes wrong
 
-- **The copy never becomes Ready.** Read the log of the recovery job (command
-  not tried):
+- **The copy never becomes Ready.** Read the log of the recovery job:
   `kubectl logs -n <namespace> -l cnpg.io/cluster=<cluster>-restore --all-containers --tail=50`.
 - **`recovery ended before configured recovery target was reached`.** Not seen
   here; PostgreSQL stops this way when the archive holds no transaction after

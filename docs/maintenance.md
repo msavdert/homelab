@@ -91,17 +91,17 @@ the table.
 
 Restore one cluster into a temporary one, alternating between `postgres` and
 `keycloak-db`: [Restore a database](operate/restore-database.md), steps 1 to
-3, without `recoveryTarget`. For `keycloak-db` this has not been run yet.
+3. Last: `keycloak-db`, 2026-12-25, 184 s.
 
-Record how long it took and the last transaction it holds, on the copy:
+- `keycloak-db`: use a target time an hour ago. Step 3 shows where the replay
+  stopped.
+- `postgres`: leave out `recoveryTarget`. It is nearly idle, and a target after
+  its last transaction cannot be reached.
 
-```sh
-kubectl exec -n <namespace> <copy>-1 -c postgres -- \
-  psql -XAt -c 'select pg_last_xact_replay_timestamp()'
-```
+Record how long it took. `pg_last_xact_replay_timestamp()` does not help: it
+returns nothing on the copy after the promotion.
 
-Not run yet; if it returns nothing after the promotion, the log of the
-recovery job names the last completed transaction. Then delete the copy.
+Then delete the copy.
 Drills that break a running part belong to a phase.
 
 ## 5. Open ends
@@ -116,7 +116,7 @@ At most one screen, to the owner:
 - health: normal, or what is not;
 - what was merged, and what waits for whom;
 - dates within the next two months;
-- the restore: duration, time of the last transaction;
+- the restore: duration, and where the replay stopped;
 - one proposal for the next month.
 
 Then update "Last run" above and the handoff in one pull request.
