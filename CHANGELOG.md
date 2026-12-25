@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.20.0](https://github.com/msavdert/homelab/compare/v0.19.0...v0.20.0) (2026-12-25)
+
+
+### Features
+
+* **database:** upgrade cluster postgres to PostgreSQL 19 ([#125](https://github.com/msavdert/homelab/issues/125)) ([3dcbfef](https://github.com/msavdert/homelab/commit/3dcbfefa9bd23619b126b19c6afc1a19a23127d9))
+
+
+### Documentation
+
+* close phase 18, PostgreSQL 19 ([#126](https://github.com/msavdert/homelab/issues/126)) ([69b053a](https://github.com/msavdert/homelab/commit/69b053a166bb5f1beb01872f0f8a5e04cf513aa1))
+* record the maintenance of 2026-12-24 ([#123](https://github.com/msavdert/homelab/issues/123)) ([165e7f9](https://github.com/msavdert/homelab/commit/165e7f939c44bca26bdd6cc9ae81d6535d3d9711))
+
 ## [0.19.0](https://github.com/msavdert/homelab/compare/v0.18.0...v0.19.0) (2026-12-23)
 
 
