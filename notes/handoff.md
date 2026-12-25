@@ -43,6 +43,8 @@ Last updated: 2026-12-25.
 
 ## Not verified
 
+- The page "Replace a lost database cluster", and what the table at the top of
+  "Rebuild the cluster" lists as not run.
 - On the page "Restore a database": copying data back on the live cluster
   (only between two containers), and a point in time on PostgreSQL 19. January
   item 18 is meant to prove them.

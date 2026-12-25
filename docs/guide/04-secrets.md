@@ -114,7 +114,7 @@ creates namespace `external-secrets` if it is missing, and pipes
 `{{ op://homelab/eso-service-account/credential }}`; the value goes
 through the pipe and never touches a file or a command line. It needs
 only the API server, so on a rebuild it runs between `bootstrap:cilium`
-and `bootstrap:flux` ([Cluster](02-cluster.md), "Day-two tasks").
+and `bootstrap:flux` ([Rebuild the cluster](../operate/rebuild.md)).
 Without it, the store and every Kustomization that depends on it stay
 not Ready.
 

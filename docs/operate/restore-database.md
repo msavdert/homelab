@@ -5,8 +5,9 @@ the cluster itself still runs. The archive is restored into a temporary
 cluster next to the live one, and the missing data is copied back. The live
 cluster keeps running until you copy.
 
-If the whole lab is gone, see [Rebuild the cluster](rebuild.md). If only one
-database cluster is gone, see "The cluster itself is gone" below.
+If the nodes are gone, see [Rebuild the cluster](rebuild.md). If only the
+database cluster is gone, see [Replace a lost database
+cluster](replace-database.md).
 
 | Last verified | How |
 |---|---|
@@ -252,23 +253,6 @@ kubectl delete -n <namespace> cluster/<cluster>-restore
 
 Read the name twice: deleting a `Cluster` deletes its volumes. Do not leave
 the copy running either; with one instance it blocks draining its node.
-
-## The cluster itself is gone
-
-**Not tried**; put together from the rebuild. The nodes stay as they are.
-
-Flux creates a deleted `Cluster` again from Git, and it recovers from the
-archive by itself. It must not archive into the folder it recovers from, so it
-is expected to stop with `Expected empty archive` until the folder changes:
-
-1. Merge a pull request that moves the `serverName` under `spec.plugins` to the
-   next number ([Rebuild the cluster](rebuild.md#2-prepare-the-next-archive-names)).
-   Leave `externalClusters` as it is.
-2. If the cluster still does not start after Flux applied it, look at it with
-   `kubectl cnpg status` and at the log of its recovery job before you delete
-   anything.
-3. Once a backup in the new folder is completed, do point 1 of
-   [Afterwards](rebuild.md#8-afterwards).
 
 ## When it goes wrong
 
