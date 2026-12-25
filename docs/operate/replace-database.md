@@ -1,13 +1,16 @@
 # Replace a lost database cluster
 
 Use this when one of the two database clusters, `postgres` or `keycloak-db`,
-is gone or beyond repair, and the nodes and the other cluster are fine. For
+is gone, and the nodes and the other cluster are fine. For
 damaged data in a running cluster see [Restore a database](restore-database.md);
 when the nodes are gone see [Rebuild the cluster](rebuild.md).
 
 **Nothing on this page was tried.** It is put together from the rebuild of
 2026-11-17 and the manifests. If you only want the data, restore it into a
 temporary cluster first: that is proven.
+
+While the `Cluster` object still exists, however broken, this page does not
+apply: merging step 1 would make the broken cluster write into the new folder.
 
 ## How it works
 
@@ -49,7 +52,10 @@ already stuck picks up the new name is not known. If it does not, read the log
 of the recovery job and ask the owner before deleting anything: deleting a
 `Cluster` deletes its volumes.
 
-## 3. Take a backup and move the source
+## 3. Check the data, take a backup, move the source
+
+Look for the newest data you know of. If it is not there, stop: the wrong
+archive was read, and the next change would make that permanent.
 
 The schedule already exists, so the next backup would come only at night. Take
 one now:
@@ -62,5 +68,6 @@ kubectl wait -n <namespace> "backup/$name" \
   --for=jsonpath='{.status.phase}'=completed --timeout=600s
 ```
 
-Then, again only in the file of this cluster, move `serverName` under
-`externalClusters` to the new folder with a second pull request.
+Once that backup is `completed`, and again only in the file of this
+cluster, move `serverName` under `externalClusters` to the new folder with a
+second pull request.

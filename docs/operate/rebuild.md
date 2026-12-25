@@ -33,15 +33,13 @@ This is not the page when:
 - A clone on `main`, with the tools of `mise.toml`.
 - The 1Password login works. Every task below needs it. This prints only `ok`:
 
-  ```sh
-  op read op://dotfiles/homelab-op-service-account/credential >/dev/null && echo ok
-  ```
+    ```sh
+    op read op://dotfiles/homelab-op-service-account/credential >/dev/null && echo ok
+    ```
 
 - `KUBECONFIG` and `TALOSCONFIG` point at the files in the clone. mise does
   that in an interactive shell.
 - Proxmox (`mise run infra:pool`) and GitHub are reachable.
-- Pause check `homelab-watchdog` in healthchecks.io, or expect its alarm
-  ([Alerting](../guide/12-alerting.md#day-two-tasks)).
 
 ## 1. Check where the databases come back from
 
@@ -101,7 +99,8 @@ for c in database/postgres keycloak/keycloak-db; do
 done
 ```
 
-Then write a marker into both and take a last backup. The marker is what shows
+Then write a marker into both and take a last backup (this loop was not run
+yet). The marker is what shows
 in step 7 that the right data came back; note the two times it prints.
 
 ```sh
@@ -123,6 +122,9 @@ kubectl get backup -A | grep "rebuild-$s"
 Go on only if the last command shows two lines with `completed`.
 
 ## 3. Destroy the old nodes
+
+The commands are those of the drill; the plan file outside the clone and the
+parentheses are new and were not run.
 
 Skip the destroy if the VMs are gone already; the merge is needed either way.
 
@@ -149,6 +151,10 @@ rm "$XDG_RUNTIME_DIR/destroy.plan"
 
 Keep the parentheses. They limit the other 1Password login to this step; the
 tasks below need the normal one.
+
+Pause check `homelab-watchdog` in healthchecks.io, or expect its alarm. Do it
+now and not earlier: the next ping of a running cluster ends the pause. The
+first ping of the rebuilt cluster does that too.
 
 Now merge the pull request of step 2, and update the clone with `git pull`.
 
@@ -230,22 +236,22 @@ kubectl get clusters.postgresql.cnpg.io,backups.postgresql.cnpg.io -A
   backup newer than the rebuild.
 - The markers of step 2 are there, with the times you noted:
 
-  ```sh
-  for c in database/postgres keycloak/keycloak-db; do
-    kubectl exec -n "${c%/*}" "$(kubectl get cluster -n "${c%/*}" "${c#*/}" \
-      -o jsonpath='{.status.currentPrimary}')" -c postgres -- \
-      psql -XAt -d postgres -c 'select max(at) from rebuild_marker'
-  done
-  ```
+    ```sh
+    for c in database/postgres keycloak/keycloak-db; do
+      kubectl exec -n "${c%/*}" "$(kubectl get cluster -n "${c%/*}" "${c#*/}" \
+        -o jsonpath='{.status.currentPrimary}')" -c postgres -- \
+        psql -XAt -d postgres -c 'select max(at) from rebuild_marker'
+    done
+    ```
 
-  An older time, or no such table, means that the wrong archive was read. Stop
-  and compare the names of step 1. If there was no time for a marker, compare
-  the newest data you know of.
+    An older time, or no such table, means that the wrong archive was read.
+    Stop and compare the names of step 1. If there was no time for a marker,
+    compare the newest data you know of.
 - Logging in to Grafana goes through Keycloak and works.
 
 ## 8. Afterwards
 
-1. Once both clusters have a completed backup in the new folder, open a pull
+1. (Not run yet.) Once both clusters have a completed backup in the new folder, open a pull
    request that moves the `serverName` under `externalClusters` to it. Without
    it the next rebuild would recover from the old archive. The running
    clusters do not read this field.
@@ -253,8 +259,7 @@ kubectl get clusters.postgresql.cnpg.io,backups.postgresql.cnpg.io -A
    tag in `talos/patches/cluster.yaml`. The nodes are expected to run the
    version of the disk image. If they do, move them one at a time with
    `mise run talos:upgrade k8s-N` ([Talos and Kubernetes](../upgrades/kubernetes.md)).
-3. Let obenhub install its Collector again, and resume the check in
-   healthchecks.io.
+3. Let obenhub install its Collector again.
 4. Leave the previous archive as a restore point. Delete older ones only with
    the owner's approval.
 
