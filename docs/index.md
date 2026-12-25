@@ -21,7 +21,7 @@ disposable; the procedures are what matter.
 | connect to a database, or take a backup now | [Database](guide/07-database.md#day-two-tasks) |
 | restore a database to a point in time | [Restore a database](operate/restore-database.md) |
 | search the logs | [Logs](guide/15-logs.md#day-two-tasks) |
-| find out what an alert means and what to do | [When an alert arrives](operate/alerts.md) |
+| find out what an alert means and what to do, or silence it | [When an alert arrives](operate/alerts.md) |
 | add an alert rule | [Alerting](guide/12-alerting.md#day-two-tasks) |
 | upgrade Talos or Kubernetes | [Talos and Kubernetes](upgrades/kubernetes.md) |
 | upgrade PostgreSQL | [minor version](upgrades/postgresql.md), [major version](upgrades/postgresql-major.md) |

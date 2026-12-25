@@ -261,7 +261,8 @@ memory.
 ## Day-two tasks
 
 - **Silence an alert**, or find out what one means: [When an alert
-  arrives](../operate/alerts.md).
+  arrives](../operate/alerts.md). Alertmanager also has a web page for it, on
+  port 9093 of the pod, through a port-forward to a free local port.
 - **Add a lab rule.** A rule in
   `victoria-metrics/rules/vmrule.yaml` (or a new `VMRule` in any
   namespace: vmalert selects all). `severity: info` or `none` is never

@@ -4,11 +4,17 @@ Use this when Telegram shows an alert of the lab, or healthchecks.io reports
 that the lab is silent. Find the alert's name below. How the alerting is built
 is in [Alerting](../guide/12-alerting.md).
 
+To add or change a rule, this is not the page: see
+[Alerting](../guide/12-alerting.md#day-two-tasks).
+
 | Last verified | How |
 |---|---|
 | the commands under "First look", and every command that only reads | live, 2026-12-25; no alert was firing |
 | setting a silence | not run in this form |
 | the fixes | from the real cases where a date is given; the others are reasoned, not tried |
+
+The commands need `KUBECONFIG` for the lab and the tools of `mise.toml`
+([Cluster](../guide/02-cluster.md#day-two-tasks)).
 
 ## First look
 
@@ -25,28 +31,40 @@ What is wrong in general:
 
 ```sh
 kubectl get nodes
-kubectl get pods -A | grep -vE 'Running|Completed'
+kubectl get pods -A
 flux get all -A --status-selector ready=false
 ```
 
-Planned work (a merge, an upgrade, a node restart) fires alerts by itself. For
-some minutes after a merge many Kustomizations show `dependency ... is not
-ready`. Wait twenty minutes before you look for a cause.
+In the list of pods look at `STATUS`, and at `READY`: `1/2` is a pod that runs
+but does not work.
 
-`severity: critical` needs you now. `warning` can wait until the next day,
-except for WAL archiving. `info` is never sent.
+| How soon | Which |
+|---|---|
+| now | `severity: critical`; a database without a primary or without any ready instance; any alert about etcd members or quorum |
+| today | WAL archiving, a disk that fills up |
+| the next day | every other `warning` |
+
+`info` is never sent.
+
+Planned work (a merge, an upgrade, a node restart) fires alerts by itself, and
+for some minutes after a merge many Kustomizations show `dependency ... is not
+ready`. For a `warning` that fits such work, wait twenty minutes before you
+look for a cause. Do not wait with the first two rows.
 
 ## Silence an alert
 
-For work that takes longer, for two hours:
+For planned work, for two hours. The command was not run in this form yet:
 
 ```sh
 kubectl exec -n observability vmalertmanager-vm-0 -c alertmanager -- \
   amtool --alertmanager.url=http://localhost:9093 silence add \
-  alertname=<name> --duration=2h --author=<you> --comment='<why>'
+  alertname=<name> namespace=<namespace> \
+  --duration=2h --author=<you> --comment='<why>'
 ```
 
-A silence is lost when the Alertmanager pod restarts.
+Without `namespace=` it covers both database clusters. `silence query` instead
+of `silence add ...` lists the silences with their IDs, and `silence expire
+<id>` ends one. A silence is lost when the Alertmanager pod restarts (D47).
 
 ## The lab is silent (healthchecks.io)
 
@@ -55,9 +73,12 @@ ten minutes. Telegram stays quiet, because the part that sends is what failed.
 
 1. `kubectl get nodes`. No answer: look at the Proxmox host and VMs 201 to 203
    first.
-2. `kubectl get pods -n observability`. `vmalert-vm` and `vmalertmanager-vm-0`
-   have to run.
-3. Both run: Alertmanager cannot reach the internet. Its log says why:
+2. `kubectl get pods -n observability`. `vmsingle-vm`, `vmalert-vm` and
+   `vmalertmanager-vm-0` have to be ready. All three are needed for a ping.
+3. All are ready: does `Watchdog` fire (the first command of this page)? If
+   not, vmalert is the problem:
+   `kubectl logs -n observability deploy/vmalert-vm -c vmalert --tail=30`.
+4. It fires: Alertmanager does not reach healthchecks.io. Its log says why:
    `kubectl logs -n observability vmalertmanager-vm-0 -c alertmanager --tail=30`.
 
 ## Databases
@@ -74,12 +95,15 @@ kubectl logs -n <namespace> <primary> -c plugin-barman-cloud --since=1h | grep -
 
 The newest attempt to archive WAL failed, for five minutes. **Look today.**
 Until it works, a restore cannot go past the last archived segment, and the
-WAL collects on the database's volume.
+WAL collects on the disk of the node. The size of the volume does not limit it,
+so in the end the disk of the node is full.
 
 - The plugin's log names the reason: the network, the bucket key, or the
   bucket.
 - Is it only one cluster? If both fail, the cause is the bucket or its key
   (Secret `object-storage` in each namespace).
+- **Never delete files in `pg_wal`.** That destroys the database or the way
+  back.
 - It retries by itself. Check that `Last Archived WAL` in the status moves.
 
 ### CNPGWALArchiveBacklog
@@ -93,12 +117,17 @@ is slower than the writes: see whether the number falls.
 No completed backup in 26 hours. The daily ones run at 03:00 (`postgres`) and
 03:30 UTC (`keycloak-db`).
 
-- **A cluster that is new, or a copy made by a restore:** expected. It fires
-  ten minutes after the start. Take a backup, or delete the copy.
+- **A temporary copy made by a restore** (`...-restore`): expected. Do not take
+  a backup of it and do not change it. The alert ends when the copy is deleted
+  ([Restore a database](restore-database.md#5-clean-up)).
+- **A new cluster:** expected ten minutes after its start. Take a backup.
 - Otherwise look at the newest `Backup`:
-  `kubectl get backup -n <namespace> --sort-by=.metadata.creationTimestamp`.
+  `kubectl get backup -n <namespace> --sort-by=.metadata.creationTimestamp`. If
+  there is a recent completed one, it is the measurement that is missing, not
+  the backup: look at the plugin's log.
 
-Then [take one now](#take-a-backup-now).
+If the last completed one is older than a day, [take one
+now](#take-a-backup-now).
 
 ### CNPGBackupFailed
 
@@ -108,9 +137,20 @@ backup that succeeds, so [take one now](#take-a-backup-now).
 
 ### CNPGInstancesNotReady
 
-Fewer instances are ready than declared, for five minutes. The cluster keeps
-working as long as the primary runs.
+Fewer instances are ready than declared, for five minutes. The message is the
+same for one missing replica and for a database that is down. Look at once:
 
+```sh
+kubectl get clusters.postgresql.cnpg.io -A
+```
+
+- **`READY` is 0, or there is no healthy primary: the database is down. Act
+  now.** Look at `kubectl describe pod` and the log (`-c postgres`) of each
+  instance, and at the nodes. Do not delete an instance, a volume or the
+  `Cluster`; if the data is lost, go on with [Replace a lost database
+  cluster](replace-database.md).
+- At least one is ready and is the primary: the database works, and this can
+  wait.
 - During an upgrade or a node restart it is expected (2026-12-21 and
   2026-12-25).
 - After a temporary cluster was deleted it stays for a few minutes.
@@ -142,10 +182,15 @@ minutes. The message names it.
 kubectl describe <kind> <name> -n <namespace>
 ```
 
-- **Kustomization or HelmRelease:** the running version stays; the change was
-  not applied. `dependency ... is not ready` points to another object: follow
-  it to the first one that has an error of its own. If a merge caused it,
-  revert the merge.
+- **Kustomization or HelmRelease:** the last change did not go through. It may
+  be applied in part, and a failed Helm upgrade is retried, not rolled back:
+  check whether the application itself still works. `dependency ... is not
+  ready` points to another object: follow it to the first one that has an
+  error of its own.
+- **It started with a merge:** a revert is right for a changed setting. It is
+  not for a version, an operator, a database or something that was added:
+  some upgrades cannot go back, and Flux deletes what a revert removes from
+  Git. Read "Going back" on the page of that upgrade first, and ask the owner.
 - **ExternalSecret or ClusterSecretStore:** the old Secret stays in use. The
   usual suspects are the 1Password item or the token
   ([Secrets](../guide/04-secrets.md#when-it-goes-wrong)).
@@ -153,15 +198,21 @@ kubectl describe <kind> <name> -n <namespace>
 
 ### CertificateRenewalOverdue
 
-cert-manager should have renewed a day ago. There are weeks left, but every
-address under `lab.savdert.com` depends on `lab-savdert-com`.
+cert-manager should have renewed a day ago. The old certificate is still valid
+for a while.
+
+| Certificate | Who needs it |
+|---|---|
+| `network/lab-savdert-com` | every address under `lab.savdert.com` |
+| `cnpg-system/barman-cloud-client`, `barman-cloud-server` | the backup plugin; backups and WAL archiving are expected to stop when it expires (assumption) |
 
 ```sh
 kubectl describe certificate <name> -n <namespace>
 kubectl get certificaterequest,order,challenge -A
 ```
 
-A pending `Challenge` is about the DNS record at Cloudflare.
+For `lab-savdert-com`, a pending `Challenge` is about the DNS record at
+Cloudflare.
 
 ### PlatformStateMissing
 
@@ -188,15 +239,23 @@ kubectl logs -n observability deploy/vmagent-vm -c vmagent --tail=30
 ## Alerts of the monitoring chart
 
 About 180 more rules come with the chart. Many messages end with a link to a
-runbook. These have fired here:
+runbook. These have not fired here in the 30 days before 2026-12-25, but matter
+most:
+
+| Alert | Why | What to do |
+|---|---|---|
+| `NodeFilesystem...` (several) | the disk of a node fills up; the databases, metrics and logs are on it | find what grows; if it is WAL, see [CNPGWALArchivingFailing](#cnpgwalarchivingfailing). Delete nothing by hand |
+| `etcdMembersDown`, `etcdInsufficientMembers` | with two of three members gone, the API stops | look at the nodes now; restart nothing that still works |
+
+These have fired:
 
 | Alert | What it was here | What to do |
 |---|---|---|
-| `NodeSystemSaturation` | the Proxmox host gave CPU time to other guests; most days until 2026-12-25 | nothing, if the services answer; none since the change of D60 so far |
-| `etcdHighCommitDurations` | the disk of the host was busy, for minutes | nothing, if it ends by itself; for an hour or more, look at the host |
+| `NodeSystemSaturation` | the Proxmox host gave CPU time to other guests; most days until 2026-12-25. Whether the change of that day (D60) ended it is not known yet | nothing, if the services answer |
+| `etcdHighCommitDurations` | slow writes to the disk for some minutes; a busy host is the assumed cause | nothing, if it ends by itself; for an hour or more, look at the host |
 | `etcdHighNumberOfLeaderChanges` | node restarts | nothing after planned work; otherwise look for a node that restarts |
-| `KubeClientCertificateExpiration` | once, for minutes, right after the cold restart of 2026-12-25 | if it stays: the administrator files are the usual long-lived ones ([Cluster](../guide/02-cluster.md#day-two-tasks)) |
-| `ServiceDown`, `TooManyScrapeErrors`, `TooManyLogs` | the monitoring itself during an upgrade | nothing during one; otherwise the log of the pod it names |
+| `KubeClientCertificateExpiration`, `warning` and `critical` | once, for about a minute, right after the cold restart of 2026-12-25; the cause was not looked into | if it stays, some client's certificate is about to expire: find out which one, starting with the administrator files, whose date is in [Monthly maintenance](../maintenance.md) |
+| `ServiceDown` (`critical`), `TooManyScrapeErrors`, `TooManyLogs` | the monitoring itself during an upgrade or a restart | nothing if it ends with the work; otherwise look now, at the log of the pod it names |
 
 ## Sources
 
