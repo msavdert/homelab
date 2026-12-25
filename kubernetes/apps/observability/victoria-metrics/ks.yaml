@@ -26,3 +26,24 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
+---
+# The lab's own rules. Apart from the HelmRelease that installs the VMRule
+# CRD: on an empty cluster Flux cannot apply both in one Kustomization
+# (docs/standards.md, "Layout and naming").
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: victoria-metrics-rules
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: victoria-metrics
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
+  path: ./kubernetes/apps/observability/victoria-metrics/rules
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

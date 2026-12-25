@@ -100,7 +100,10 @@ read back: {'watchdog-url kept': True, 'token written': True, 'chat id written':
 - `externalsecret-alertmanager.yaml`: the whole Alertmanager
   configuration as a template (`engineVersion: v2`) with three values
   from item `alertmanager`.
-- `vmrule.yaml`: `NoFreshSamples`.
+- `../rules/vmrule.yaml`: `NoFreshSamples`. In its own Flux Kustomization,
+  `victoria-metrics-rules`, because the `VMRule` CRD comes with the
+  HelmRelease (moved on 2026-12-25; until then an empty cluster could not
+  have applied both together).
 
 The configuration can be checked before a merge with the image's own
 `amtool`, with fake values in place of the template fields:
@@ -261,7 +264,8 @@ memory.
   `http://localhost:9093`, or `amtool --alertmanager.url=http://localhost:9093
   silence add alertname=<name> --duration=2h --comment=<why>`. Silences
   live in an `emptyDir` and are lost when the pod restarts (D47).
-- **Add a lab rule.** A rule in `vmrule.yaml` (or a new `VMRule` in any
+- **Add a lab rule.** A rule in
+  `victoria-metrics/rules/vmrule.yaml` (or a new `VMRule` in any
   namespace: vmalert selects all). `severity: info` or `none` is never
   sent.
 - **Pause the dead man for maintenance.** Pause the check in the
