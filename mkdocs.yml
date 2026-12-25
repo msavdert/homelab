@@ -8,6 +8,7 @@ theme:
 nav:
   - Overview: index.md
   - Operate:
+      - When an alert arrives: operate/alerts.md
       - Restore a database: operate/restore-database.md
       - Replace a lost database cluster: operate/replace-database.md
       - Rebuild the cluster: operate/rebuild.md
