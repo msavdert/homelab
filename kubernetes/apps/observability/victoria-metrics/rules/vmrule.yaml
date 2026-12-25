@@ -18,6 +18,7 @@ spec:
             severity: critical
           annotations:
             summary: No scrape sample has arrived for 5 minutes; vmagent or scraping is down.
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#nofreshsamples
     # Platform objects that stop working without a pod failing (D61). The
     # series come from kube-state-metrics. max by drops the label ready, so
     # that an object going between False and Unknown keeps its `for`.
@@ -37,6 +38,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.customresource_kind }} {{ with $labels.object_namespace }}{{ . }}/{{ end }}{{ $labels.object }} is not Ready"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#platformobjectnotready
         # cert-manager renews at renewalTime. A day later the certificate is
         # still valid for weeks, and somebody has to look.
         - alert: CertificateRenewalOverdue
@@ -47,6 +49,7 @@ spec:
             severity: warning
           annotations:
             summary: "Certificate {{ $labels.object_namespace }}/{{ $labels.object }} should have been renewed more than a day ago"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#certificaterenewaloverdue
         # Without these series the two rules above are silent.
         - alert: PlatformStateMissing
           expr: |
@@ -64,3 +67,4 @@ spec:
             severity: warning
           annotations:
             summary: "kube-state-metrics reports no {{ or $labels.customresource_kind \"certificate renewal time\" }}"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#platformstatemissing

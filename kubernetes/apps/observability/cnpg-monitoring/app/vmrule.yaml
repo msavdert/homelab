@@ -27,6 +27,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: no completed backup in the last 26 hours"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupmissing
         # The timestamp of a failure stays after it; a later success clears
         # the alert.
         - alert: CNPGBackupFailed
@@ -39,6 +40,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: the newest backup failed"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupfailed
         # Primary only (the archiver query runs where pg_is_in_recovery() is
         # false). Both times are -1 before the first event, so a cluster that
         # never archived anything fires once its first attempt fails.
@@ -50,6 +52,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: WAL archiving fails"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgwalarchivingfailing
         # At most 1 file waited in the 14 days before phase 13.
         - alert: CNPGWALArchiveBacklog
           expr: |
@@ -59,6 +62,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: {{ $value }} WAL files wait to be archived"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgwalarchivebacklog
         # With no instance ready the Cluster may omit status.readyInstances
         # and the series ends (assumption); it then counts as 0.
         - alert: CNPGInstancesNotReady
@@ -72,6 +76,7 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: fewer ready instances than declared"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpginstancesnotready
         # streaming_replicas is non-zero only on the primary.
         - alert: CNPGReplicasNotStreaming
           expr: |
@@ -83,3 +88,4 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.cnpg_cluster }}: fewer streaming replicas than declared"
+            runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgreplicasnotstreaming

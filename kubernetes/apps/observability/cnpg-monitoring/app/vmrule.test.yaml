@@ -31,6 +31,7 @@ tests:
               cnpg_cluster: pg
             exp_annotations:
               summary: "db/pg: no completed backup in the last 26 hours"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupmissing
       - eval_time: 27h30m
         groupname: cnpg.rules
         alertname: CNPGBackupFailed
@@ -58,6 +59,7 @@ tests:
               cnpg_cluster: new
             exp_annotations:
               summary: "db/new: no completed backup in the last 26 hours"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupmissing
 
   # A cluster without any backup series.
   - interval: 1m
@@ -75,6 +77,7 @@ tests:
               cnpg_cluster: bare
             exp_annotations:
               summary: "db/bare: no completed backup in the last 26 hours"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupmissing
 
   # A backup fails at minute 20; the next succeeds at minute 60 and clears it.
   - interval: 1m
@@ -100,6 +103,7 @@ tests:
               cnpg_cluster: pg
             exp_annotations:
               summary: "db/pg: the newest backup failed"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgbackupfailed
       - eval_time: 80m
         groupname: cnpg.rules
         alertname: CNPGBackupFailed
@@ -136,12 +140,14 @@ tests:
               cnpg_cluster: a
             exp_annotations:
               summary: "db/a: WAL archiving fails"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgwalarchivingfailing
           - exp_labels:
               severity: warning
               namespace: db
               cnpg_cluster: c
             exp_annotations:
               summary: "db/c: WAL archiving fails"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgwalarchivingfailing
 
   # Files waiting to be archived: 1 is normal, 12 for 15 minutes is not.
   - interval: 1m
@@ -163,6 +169,7 @@ tests:
               cnpg_cluster: pg
             exp_annotations:
               summary: "db/pg: 12 WAL files wait to be archived"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgwalarchivebacklog
 
   # Three instances declared; one goes away at minute 10.
   - interval: 1m
@@ -200,6 +207,7 @@ tests:
               cnpg_cluster: pg
             exp_annotations:
               summary: "db/pg: fewer ready instances than declared"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpginstancesnotready
       - eval_time: 20m
         groupname: cnpg.rules
         alertname: CNPGReplicasNotStreaming
@@ -210,6 +218,7 @@ tests:
               cnpg_cluster: pg
             exp_annotations:
               summary: "db/pg: fewer streaming replicas than declared"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpgreplicasnotstreaming
 
   # No instance ready: the ready series is gone, the Cluster still declares 2.
   - interval: 1m
@@ -227,3 +236,4 @@ tests:
               cnpg_cluster: down
             exp_annotations:
               summary: "db/down: fewer ready instances than declared"
+              runbook_url: https://msavdert.github.io/homelab/operate/alerts/#cnpginstancesnotready

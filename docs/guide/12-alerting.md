@@ -267,7 +267,8 @@ memory.
   `victoria-metrics/rules/vmrule.yaml` (or a new `VMRule` in any
   namespace: vmalert selects all). `severity: info` or `none` is never
   sent. Describe the rule under its name in [When an alert
-  arrives](../operate/alerts.md).
+  arrives](../operate/alerts.md), and set `runbook_url` to that heading; the
+  Telegram message ends with the link.
 - **Pause the dead man for maintenance.** Pause the check in the
   healthchecks.io web page, not through the API key, which can change
   every check of the account.
