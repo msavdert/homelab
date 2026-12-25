@@ -23,4 +23,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # lint:secrets reads the whole history
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      # lint:schemas downloads about 30 schemas from raw.githubusercontent.com,
+      # which failed once after several runs in a row (2026-12-25).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ hashFiles('mise.toml', 'kubernetes/**') }}
+          restore-keys: kubeconform-
       - run: mise run check
