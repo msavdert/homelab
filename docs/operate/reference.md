@@ -5,7 +5,8 @@ on the [start page](../index.md); for the monthly round,
 [Monthly maintenance](../maintenance.md).
 
 The commands under "Look" and "Logs" were run on the lab on 2026-12-25. Those
-under "Act" change something; where they come from is in the last column.
+under "Act" change something; the last column says which of them have been
+run, and where.
 
 ## Addresses
 
@@ -13,8 +14,8 @@ They answer in the tailnet only.
 
 | What | Where | Login |
 |---|---|---|
-| Start page | <https://home.lab.savdert.com> | Keycloak, realm `lab` |
-| Grafana | <https://grafana.lab.savdert.com> | Keycloak; item `grafana` when Keycloak is down |
+| Start page | <https://home.lab.savdert.com> | Keycloak: user `owner`, item `keycloak-lab-user` |
+| Grafana | <https://grafana.lab.savdert.com> | the same; item `grafana` when Keycloak is down |
 | Keycloak administration | <https://keycloak.lab.savdert.com/admin/> | item `keycloak` |
 | Kubernetes API | `https://10.0.6.10:6443` | `kubeconfig` |
 | Nodes `k8s-1`, `k8s-2`, `k8s-3` | 10.0.6.11, 10.0.6.12, 10.0.6.13 | `talosconfig` |
@@ -24,7 +25,7 @@ The items are in 1Password, vault `homelab-cluster`.
 
 ## Get access
 
-In the clone, in a shell with mise. The two files are written into the clone
+In the clone, in a shell with mise and a working 1Password login. The two files are written into the clone
 and are not in Git:
 
 ```sh
@@ -44,8 +45,8 @@ eval "$(mise env -s bash)"
 |---|---|
 | Are the nodes well? | `kubectl get nodes` |
 | Which pods are not well? | `kubectl get pods -A`, columns `READY` and `STATUS` |
-| Did Flux apply everything? | `flux get all -A --status-selector ready=false` prints nothing |
-| Which commit runs? | `flux get kustomizations -A` |
+| Did something fail in Flux? | `flux get all -A --status-selector ready=false` prints nothing when all is well |
+| Is everything applied, and which commit? | `flux get kustomizations -A`: all `True`, none suspended, all at the same commit |
 | Are the databases well? | `kubectl get clusters.postgresql.cnpg.io -A` |
 | One database in detail | `kubectl cnpg status postgres -n database` |
 | Are the backups there? | `kubectl get backup -A` |
@@ -71,14 +72,14 @@ that are gone, are in Grafana: Explore, datasource `VictoriaLogs`
 The cluster follows `main`. Change it with a pull request; a change by hand is
 undone by Flux, or gets in its way.
 
-| Task | Command | Seen to work |
+| Task | Command | Run before? |
 |---|---|---|
-| Fetch `main` now, not in a minute or two | `flux reconcile kustomization flux-system --with-source` | [Flux](../guide/03-flux.md#day-two-tasks) |
-| Restart an application | `kubectl rollout restart deploy/<name> -n <namespace>` | [Homepage](../guide/09-homepage.md#day-two-tasks) |
-| Restart Keycloak | `kubectl delete pod keycloak-0 -n keycloak` | [Keycloak](../guide/08-keycloak.md#day-two-tasks) |
-| Fetch a changed secret now | `kubectl annotate externalsecret <name> -n <namespace> external-secrets.io/force-sync=$(date +%s) --overwrite` | [Secrets](../guide/04-secrets.md#day-two-tasks) |
-| Take a database backup now | `kubectl cnpg backup <cluster> -n <namespace> --method plugin --plugin-name barman-cloud.cloudnative-pg.io` | [When an alert arrives](alerts.md#take-a-backup-now) |
-| Make another instance the primary | `kubectl cnpg promote <cluster> <instance> -n <namespace>` | [Database](../guide/07-database.md#day-two-tasks) |
+| Fetch `main` now, not in a minute or two | `flux reconcile kustomization flux-system --with-source` | yes: [Ingress](../guide/05-ingress.md#check) |
+| Restart an application | `kubectl rollout restart deploy/<name> -n <namespace>` | no record |
+| Restart Keycloak | `kubectl delete pod keycloak-0 -n keycloak` | yes: [Keycloak](../guide/08-keycloak.md#check) |
+| Fetch a changed secret now | `kubectl annotate externalsecret <name> -n <namespace> external-secrets.io/force-sync=$(date +%s) --overwrite` | no record |
+| Take a database backup now | `kubectl cnpg backup <cluster> -n <namespace> --method plugin --plugin-name barman-cloud.cloudnative-pg.io` | yes: [PostgreSQL, minor version](../upgrades/postgresql.md#steps) |
+| Make another instance the primary | `kubectl cnpg promote <cluster> <instance> -n <namespace>` | no record |
 
 ## Never
 
