@@ -124,6 +124,8 @@ mkdir -p "$cache"
 # A kind without a schema is an error, not a skip.
 # The catalog comes first: only found schemas are cached, and with `default`
 # first every custom kind would ask there again on each run.
+# The catalog holds no built-in group (seen at this commit, 2026-12-25); if an
+# update brings one, its schema would silently replace the built-in one.
 kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION" \
   -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS_CATALOG_COMMIT/{% raw %}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{% endraw %}.json" \
   -schema-location default \
