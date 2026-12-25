@@ -1808,12 +1808,12 @@ work is specified and checked. The owner's decision.
 commands for the cluster tools (`kubectl`, `talosctl`, `flux`, `helm`,
 `cilium`, `tofu`, `op`) and refuses the rest, because AGENTS.md treats an
 unlisted command that may write as a listed one. For `mise`, `gh`, `aws`,
-`curl`, `wget` and `rclone` it refuses the forms that write. In every session
+`curl`, `wget` and `rclone` it refuses the known forms that write. In every session
 it refuses shell tracing, and the merge of a release, of a pull request that
 is not green, or of one without a passing `Audit:` line. `kubectl exec` is refused in subagents even for reading: its text
 does not show which it is. It is a seat belt, not a boundary: it
-reads the text of a command, so a script file or an unknown tool passes, and
-the agent can edit it.
+reads the text of a command, so a script file, text piped into a shell or an
+unknown tool passes, and the agent can edit it.
 
 Over: `Bash(...)` deny rules (they apply to the main session as well, and
 cannot look up a pull request).

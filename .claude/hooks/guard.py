@@ -98,7 +98,9 @@ VALUE_OPTIONS = {
     "gh": {"-R", "--repo", "-b", "--body", "-F", "--body-file", "-t",
            "--subject", "-A", "--author-email", "--match-head-commit"},
     "mise": {"-C", "--cd", "-E", "--env", "-j", "--jobs", "-P", "--profile",
-             "-c", "--command", "-o", "--output", "-t", "--tool"},
+             "-c", "--command", "-o", "--output", "-t", "--tool",
+             "-s", "--shell", "--timeout"},
+    "git": {"-C", "-c"},
     "ssh": {"-p", "-i", "-o", "-l", "-F", "-J", "-L", "-R", "-D"},
 }
 
@@ -107,6 +109,8 @@ READ_TASKS = re.compile(
     r"^(check|docs:.*|lint:.*|infra:plan|infra:pool|talos:render"
     r"|talos:schematic)$")
 TALOS_SH_READS = {"render", "check", "schematic"}
+GH_READS = {"list", "view", "status", "checks", "diff", "download",
+            "watch", "checkout", "clone"}
 
 KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "!", "{",
             "}", "eval", "command", "builtin", "nohup", "coproc"}
@@ -120,8 +124,12 @@ WRAPPERS = {
     "time": {"-f", "-o"},
     "timeout": {"-s", "--signal", "-k", "--kill-after"},
     "watch": {"-n", "--interval"},
-    "xargs": {"-I", "-n", "-P", "-L", "-d", "-s", "-E", "-a"},
+    "xargs": {"-I", "-n", "-P", "-L", "-d", "-s", "-E", "-a",
+              "--max-args", "--max-procs"},
     "opwith": set(),
+    "setsid": set(),
+    "flock": {"-w", "-E"},
+    "ionice": {"-c", "-n"},
 }
 SHELLS = {"bash", "sh", "zsh", "dash"}
 ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.DOTALL)
@@ -132,12 +140,14 @@ HEREDOC = re.compile(r"<<(-?)[ \t]*('[^'\n]*'|\"[^\"\n]*\"|[^\s;|&<>()]+)")
 class Env:
     """What the command itself shows about its variables."""
 
-    def __init__(self, values=None, exported=None):
+    def __init__(self, values=None, exported=None, happened=None):
         self.values = dict(values or {})
         self.exported = dict(exported or {})
+        # what no subshell undoes; shared by all copies
+        self.happened = set() if happened is None else happened
 
     def copy(self):
-        return Env(self.values, self.exported)
+        return Env(self.values, self.exported, self.happened)
 
     def expand(self, text):
         out = re.sub(r"\$(?:\{(\w+)\}|(\w+))",
@@ -201,6 +211,8 @@ class Parser:
                 j = text.find("}", i)
                 self.i = n if j < 0 else j + 1
                 word = (word or "") + text[i:self.i]
+                for inner in re.findall(r"\$\(.*", text[i:self.i]):
+                    commands += [["("], *Parser(inner).parse(), [")"]]
             elif c == "`":
                 j = i + 1
                 while j < n and text[j] != "`":
@@ -281,8 +293,14 @@ class Parser:
                 break
             body.append(line)
         body = "\n".join(body)
-        names = {os.path.basename(w[0])
-                 for w in (unwrap(r, Env()) for r in receivers) if w}
+        names = set()
+        for words in receivers:
+            words = unwrap(words, Env())
+            inner = hidden(words) if words else None
+            while isinstance(inner, list) and inner:
+                words = unwrap(inner, Env())
+                inner = hidden(words) if words else None
+            names.update(os.path.basename(w) for w in words[:1])
         if names & (SHELLS | {"ssh"}):
             inner = Parser(body).parse()
         elif end == delimiter:  # unquoted: substitutions in the body run
@@ -291,108 +309,6 @@ class Parser:
         else:
             inner = []
         return [["("], *inner, [")"]] if inner else []
-
-
-def strip_heredocs(text):
-    """Drop heredoc bodies, except those that a shell will run."""
-    out, end = [], None
-    for line in text.split("\n"):
-        if end is not None:
-            if line.strip() == end:
-                end = None
-            continue
-        out.append(line)
-        found = HEREDOC.search(line)
-        if found and not re.search(r"(^|[\s;|&/])(bash|sh|zsh)(\s|$)", line):
-            end = found.group(2)
-    return "\n".join(out)
-
-
-def split(text):
-    """Return the simple commands in a shell text, as lists of words.
-
-    Command substitutions, also those inside double quotes, are returned as
-    commands of their own.
-    """
-    commands, words, word = [], [], None
-    nested = []
-    i, n = 0, len(text)
-
-    def end_word():
-        nonlocal word
-        if word is not None:
-            words.append(word)
-            word = None
-
-    def end_command():
-        nonlocal words
-        end_word()
-        if words:
-            commands.append(words)
-        words = []
-
-    def substitution(start):
-        """Index after the `)` that closes the `$(` at start."""
-        depth, j = 0, start + 1
-        while j < n:
-            if text[j] == "(":
-                depth += 1
-            elif text[j] == ")":
-                depth -= 1
-                if depth == 0:
-                    return j + 1
-            j += 1
-        return n
-
-    quoted = False  # inside double quotes
-    while i < n:
-        c = text[i]
-        if c == "\\" and i + 1 < n:
-            if text[i + 1] != "\n":
-                word = (word or "") + text[i + 1]
-            i += 2
-        elif text.startswith("$(", i):
-            j = substitution(i)
-            nested.append(text[i + 2:j - 1])
-            word = (word or "") + text[i:j]
-            i = j
-        elif c == "`":
-            j = text.find("`", i + 1)
-            j = n if j < 0 else j
-            nested.append(text[i + 1:j])
-            word = (word or "") + text[i:j + 1]
-            i = j + 1
-        elif c == '"':
-            quoted = not quoted
-            word = word or ""
-            i += 1
-        elif quoted:
-            word = (word or "") + c
-            i += 1
-        elif c == "'":
-            j = text.find("'", i + 1)
-            j = n if j < 0 else j
-            word = (word or "") + text[i + 1:j]
-            i = j + 1
-        elif c == "#" and word is None:
-            j = text.find("\n", i)
-            i = n if j < 0 else j
-        elif c == "&" and (text[i - 1:i] == ">" or text[i + 1:i + 2] == ">"):
-            word = (word or "") + c  # a redirection such as 2>&1 or &>
-            i += 1
-        elif c in ";|&\n()":
-            end_command()
-            i += 1
-        elif c in " \t":
-            end_word()
-            i += 1
-        else:
-            word = (word or "") + c
-            i += 1
-    end_command()
-    for inner in nested:
-        commands.extend(split(inner))
-    return commands
 
 
 def before_dashes(args):
@@ -432,6 +348,10 @@ def unwrap(words, env):
     """
     words = list(words)
     while words:
+        found = re.match(r"^\$\((?:mise )?(?:which|command -v) ([\w-]+)\)$",
+                         words[0])
+        if found:
+            words[0] = found[1]
         name = os.path.basename(words[0])
         assigned = ASSIGNMENT.match(words[0])
         if assigned:
@@ -444,8 +364,14 @@ def unwrap(words, env):
         elif name in WRAPPERS:
             words.pop(0)
             while words and words[0].startswith("-"):
-                words = words[2 if words[0] in WRAPPERS[name] else 1:]
-            if name in ("timeout", "opwith"):  # the duration, the file
+                # `-rn 1` is `-r -n 1`
+                takes = words[0] in WRAPPERS[name] or (
+                    words[0][1:2] != "-" and "-" + words[0][-1]
+                    in WRAPPERS[name])
+                if name == "env" and words[0] in ("-u", "--unset"):
+                    env.exported.pop("".join(words[1:2]), None)
+                words = words[2 if takes else 1:]
+            if name in ("timeout", "opwith", "flock"):  # duration or file
                 words = words[1:]
         else:
             break
@@ -474,8 +400,9 @@ def scratch_cluster(args, env):
     """A kubeconfig whose path is known and under /tmp: a kind cluster."""
     path = env.expand(option(args, "--kubeconfig")
                       or env.exported.get("KUBECONFIG", ""))
-    return bool(path) and all(os.path.normpath(part).startswith("/tmp/")
-                              for part in path.split(":"))
+    return bool(path) and all(
+        os.path.normpath(part).startswith(("/tmp/", "$(mktemp "))
+        for part in path.split(":"))
 
 
 def http_writes(args):
@@ -536,6 +463,8 @@ def api_writes(args):
 
 def mise_tasks(args):
     path = subcommands("mise", args)
+    if path[:1] in (["tasks"], ["task"], ["t"]):
+        path = path[1:]
     if path[:1] in (["run"], ["r"]):
         path = path[1:]
     tasks, first = [], True
@@ -566,8 +495,8 @@ def live_change(words, env):
             # `service NAME [status]` reads; start, stop and restart do not
             return None if path[2:] in ([], ["status"]) \
                 else "talosctl service " + " ".join(path[2:])
-        if tool == "tofu" and any(a.startswith("-migrate-state")
-                                  for a in own):
+        if tool == "tofu" and any(
+                re.match(r"^--?(migrate-state|force-copy)", a) for a in own):
             return "tofu init -migrate-state"
         if allowed(READS[tool], path):
             return None
@@ -584,20 +513,25 @@ def live_change(words, env):
     if tool == "talos.sh":
         return None if path[:1] and path[0] in TALOS_SH_READS \
             else "talos/talos.sh " + " ".join(path[:1])
-    if tool.startswith(("prepare.py", "python", "uv")) and any(
-            os.path.basename(w) == "prepare.py" for w in words):
-        return "infra/host/prepare.py"
+    for before, word in zip(["", *words], words, strict=False):
+        # run by itself, by python (perhaps with options) or by `uv run`
+        if os.path.basename(word) == "prepare.py" and (
+                not before or tool.startswith(("python", "uv")) and re.match(
+                    r"^(-.*|run|.*python[\d.]*)$", before)):
+            return "infra/host/prepare.py"
     if tool in ("gh", "opgh"):
         path = subcommands("gh", args)
-        if path[:2] == ["pr", "merge"] or path[:1] == ["release"] \
-                and path[1:2] not in (["list"], ["view"], ["download"]):
+        if len(path) > 1 and path[0] not in ("api", "search") \
+                and path[1] not in GH_READS and path[:2] != ["pr", "create"]:
             return "gh " + " ".join(path[:2])
         if path[:1] == ["api"] and (
-                "mutation" in " ".join(args) if path[1:2] == ["graphql"]
+                re.search(r"mutation|query=@|--input", " ".join(args))
+                if path[1:2] == ["graphql"]
                 else api_writes(args)):
             return "gh api that writes"
-    if tool == "aws" and not any(
-            re.match(r"^(ls|get-|list-|head-|help)", p) for p in path):
+    if tool == "aws" and path and not re.match(
+            r"^(ls$|get-|list-|head-|describe-|help$)", path[1:2][0]
+            if path[1:] else path[0]):
         return "aws " + " ".join(path[:2])
     if tool == "rclone" and path and not re.match(
             r"^(ls|cat$|size$|about$|check$|version$|help$)", path[0]):
@@ -612,9 +546,13 @@ def live_change(words, env):
 
 def tracing(words):
     tool, args = os.path.basename(words[0]), words[1:]
+    if tool == "shopt":
+        return "xtrace" in args and any(re.match(r"^-\w*s", a) for a in args)
     if tool != "set" and tool not in SHELLS:
         return False
     for i, arg in enumerate(args):
+        if arg == "--":
+            return False
         if arg == "-o" and args[i + 1:i + 2] == ["xtrace"]:
             return True
         if re.match(r"^-[a-zA-Z]*x[a-zA-Z]*$", arg):
@@ -639,8 +577,9 @@ def audited(text):
     text = re.sub(r"<!--.*?-->|```.*?```", "", text, flags=re.DOTALL)
     lines = re.findall(r"^Audit: *((?:none|light|standard|risky|internal)\b"
                        r".*)$", text, re.MULTILINE)
-    return any(re.match(r"none|light", line) or re.search(r"\bpass", line)
-               for line in lines)
+    return any(re.match(r"none|light", line) or re.search(
+        r"\bpass(ed)?\b", re.sub(r"(\bnot|n't) pass\w*", "", line))
+        for line in lines)
 
 
 def merge_problem(pr):
@@ -690,12 +629,15 @@ def merge_refusal(words, env, lookup):
                    target)
     if url:
         repo, target = url[1], url[2]
-    repo = re.sub(r"^(https://)?github\.com/|\.git$", "", repo)
+    if "$" in repo:
+        return "name the repository literally"
+    repo = re.sub(r"^((https://|ssh://git@)?github\.com/|git@github\.com:)"
+                  r"|(\.git)?/?$", "", repo)
     if repo.lower() != REPO:
         return None
     if not target.isdigit():
         return "name it by its number, so that the right one is checked"
-    if "pushed" in env.values:
+    if "push" in env.happened:
         return "it was pushed to in the same command; wait for its checks"
     try:
         return merge_problem(lookup(target, repo))
@@ -734,6 +676,13 @@ def hidden(words):
 
 def judge_words(raw, env, subagent, lookup, depth):
     """Return the reason to refuse one simple command, or None."""
+    while raw and raw[0] in KEYWORDS:
+        raw = raw[1:]
+    if raw[:1] == ["for"]:
+        env.values.pop("".join(raw[1:2]), None)
+        return None
+    if not raw:
+        return None
     if all(ASSIGNMENT.match(word) for word in raw):
         for word in raw:
             env.assign(*ASSIGNMENT.match(word).groups())
@@ -756,12 +705,17 @@ def judge_words(raw, env, subagent, lookup, depth):
     if not words:
         return None
     name = os.path.basename(words[0])
-    if name in ("cd", "pushd"):
-        target = env.expand(words[1]) if len(words) > 1 else "~"
-        outer.values["PWD"] = os.path.normpath(
-            os.path.join(env.values.get("PWD", "/"), target))
-    if name == "git" and "push" in words:
-        outer.values["pushed"] = "yes"
+    if name in ("cd", "pushd", "popd"):
+        target = env.expand("".join(subcommands("cd", words[1:])[:1]) or "~")
+        target = os.path.expanduser(target)
+        outer.values["PWD"] = "/unknown" \
+            if name == "popd" or "$" in target or words[1:] == ["-"] \
+            else os.path.normpath(
+                os.path.join(env.values.get("PWD", "/"), target))
+    if (name == "git" and subcommands("git", words[1:])[:1] == ["push"]) or (
+            name in ("gh", "opgh")
+            and subcommands("gh", words[1:])[:2] == ["pr", "update-branch"]):
+        env.happened.add("push")
     if tracing(words):
         return ("shell tracing prints secrets. Echo the commands you want to "
                 "see instead.")
@@ -806,7 +760,8 @@ def main():
     if not command:
         return 0
     subagent = bool(data.get("agent_id") or data.get("agent_type"))
-    reason = judge(command, subagent, env=Env({"PWD": data.get("cwd", "/")}))
+    reason = judge(command, subagent, env=Env({
+        "PWD": data.get("cwd", "/"), "HOME": os.path.expanduser("~")}))
     if reason:
         print(f"BLOCKED by .claude/hooks/guard.py: {reason}", file=sys.stderr)
         return 2
