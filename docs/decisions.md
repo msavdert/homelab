@@ -1558,3 +1558,36 @@ point in time across major versions); PostgreSQL 19.0 release notes,
 "Migration to Version 19"; Keycloak's database page, which lists
 PostgreSQL 14 to 18. That the alternatives are not worth their cost here is
 judgment.
+
+## D60 CPU weight 300 for the lab nodes, and no reboots by the provider
+
+- **Choice.** `cpu.units = 300` on the three nodes; Proxmox's default is 100
+  with cgroups v2. It is a weight, not a limit or a reservation: it only
+  matters while the host has more work than threads.
+- **Why.** The host has 12 threads and 36 vCPUs assigned; in the week before
+  2026-12-25 its CPU use averaged 64 percent. The nodes lost 9 to 15 percent
+  of their CPU time to steal, and etcd's fsync p99 was near 110 ms. The owner
+  approved the change on 2026-12-25. Less steal is the expected effect; the
+  fsync times may not move, because the disks are shared too and a CPU
+  weight does not act on them.
+- **Why 300.** With all 12 guests busy, 12 threads shared by weight give a
+  guest with weight 300 about 300 / (3 x 300 + 9 x 100) x 12 = 2 threads,
+  exactly the two vCPUs of a node. A higher weight gives nothing more. This
+  assumes that the other guests have the default weight and that nothing
+  else on the host competes, such as ZFS threads.
+- **What it costs.** The other guests, the agent box included, get less CPU
+  while the host is saturated: with every guest busy, two thirds of a thread
+  each instead of one.
+- **`reboot_after_update = false`.** The provider counts a change of `units`
+  as one that needs a reboot, and restarts the VM by default. Nodes are
+  restarted one at a time after a drain, never by an apply. The apply then
+  warns that a reboot is required. For `units` it is assumed not to be:
+  Proxmox should set the weight on the running VM. The pending values of
+  the VM show whether it did.
+- **Over.** Fewer vCPUs elsewhere (the other guests are not the lab's), and
+  accepting the noise.
+
+Evidence: tested (host figures read through the API, node steal and fsync in
+VictoriaMetrics, 2026-12-25). Read: the provider's documentation and
+`proxmoxtf/resource/vm/vm.go` at v0.127.0. Judgment: that steal is worth
+reducing on a practice cluster.

@@ -253,12 +253,19 @@ JSON with only the keys `encrypted_data`, `encryption_version`, `lineage`,
 - **Change a node** (memory, CPU, disk size): edit `infra/main.tf`, run
   `mise run infra:plan`, read which attributes change and whether the VM
   is replaced, then `mise run infra:apply`. The plan is the authority on
-  "in place" or "replace"; no resize has been tried yet.
+  "in place" or "replace"; no resize has been tried yet. An apply does not
+  restart a node (`reboot_after_update = false`, D60). It warns that a
+  reboot is required even for a change that Proxmox applies at once, such
+  as `units`; look at the VM's pending values. If one is left, drain the
+  node, shut the VM down and start it, one node at a time. A few changes,
+  such as moving a disk to another datastore, are refused while the VM runs
+  (read in the provider's source, not tried).
 - **Change the resolvers**: done once (see "When it goes wrong"). The plan
   showed an in-place update; the apply took about 26 seconds per VM, and
   afterwards `talosctl get resolvers --insecure --nodes 10.0.6.11` listed
   1.1.1.1 and 9.9.9.9 with a creation time at the apply, so the provider
-  restarted the VMs. Changing the address has not been tried.
+  restarted the VMs. Since D60 it does not, so a new value waits for a
+  restart by hand. Changing the address has not been tried.
 - **Recreate a node** (not tried yet): from `infra/`, with the token of
   vault `homelab` exported as in the tasks,
   `op run --env-file op.env -- tofu apply -replace='proxmox_virtual_environment_vm.node["k8s-2"]'`.

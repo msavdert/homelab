@@ -59,7 +59,7 @@ control-plane node that also runs workloads.
 | | |
 |---|---|
 | VM IDs and names | 201 `k8s-1`, 202 `k8s-2`, 203 `k8s-3` |
-| CPU and memory | 2 vCPU (type `host`), 8 GiB, no ballooning |
+| CPU and memory | 2 vCPU (type `host`, weight 300, D60), 8 GiB, no ballooning |
 | Firmware | OVMF, machine `q35`, 4 MB EFI disk without pre-enrolled keys |
 | Disk controller | VirtIO SCSI (`virtio-scsi-pci`, not "single") |
 | `scsi0` | 20 GiB system disk, imported from the Talos image; `/dev/sda` |
