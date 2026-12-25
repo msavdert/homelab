@@ -38,6 +38,14 @@
       extractVersionTemplate: "^v?(?<version>.*)$",
     },
     {
+      description: "Commits of a branch pinned in mise.toml (the schema catalog of lint:schemas)",
+      customType: "regex",
+      managerFilePatterns: ["/^mise\\.toml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\n[A-Z_]+ = \"(?<currentDigest>[a-f0-9]{40})\"",
+      ],
+    },
+    {
       description: "Values under kubernetes/ marked with a renovate comment (the Flux version in the FluxInstance)",
       customType: "regex",
       managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
@@ -74,6 +82,11 @@
     {
       description: "Tools pinned in mise.toml",
       matchManagers: ["mise"],
+      groupName: "dev tools",
+    },
+    {
+      description: "What the checks use from [env] in mise.toml moves with the dev tools",
+      matchPackageNames: ["renovate", "https://github.com/datreeio/CRDs-catalog"],
       groupName: "dev tools",
     },
     {
@@ -127,6 +140,11 @@
       description: "GHCR and Quay give no release date, so the release age would hold these updates forever (D57)",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/**", "quay.io/**"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      description: "A commit of a branch has no release date either (D57)",
+      matchDatasources: ["git-refs"],
       minimumReleaseAgeBehaviour: "timestamp-optional",
     },
     {

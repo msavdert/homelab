@@ -62,22 +62,42 @@ cmd_secrets() {
   echo "stored item talos in vault homelab; the read-back matches"
 }
 
+# Write the full machine config of one node to $tmp/<node>.yaml, from the
+# secrets in $tmp/secrets.yaml.
+render_node() {
+  local node="$1"
+  talosctl gen config "$CLUSTER" "$ENDPOINT" \
+    --with-secrets "$tmp/secrets.yaml" \
+    --kubernetes-version "$KUBERNETES_VERSION" \
+    --output-types controlplane --output "$tmp/base.yaml" --force \
+    --with-docs=false --with-examples=false \
+    --config-patch @talos/patches/cluster.yaml \
+    --config-patch-control-plane @talos/patches/controlplane.yaml >/dev/null
+  talosctl machineconfig patch "$tmp/base.yaml" \
+    --patch "@talos/nodes/$node.yaml" --output "$tmp/$node.yaml"
+}
+
 # Print the full machine config of one node to stdout.
 cmd_render() {
   local node="${1:?node}"
   address "$node" >/dev/null
   make_tmp
   fetch_secrets
-  talosctl gen config "$CLUSTER" "$ENDPOINT" \
-    --with-secrets "$tmp/secrets.yaml" \
-    --kubernetes-version "$KUBERNETES_VERSION" \
-    --output-types controlplane --output "$tmp/base.yaml" \
-    --with-docs=false --with-examples=false \
-    --config-patch @talos/patches/cluster.yaml \
-    --config-patch-control-plane @talos/patches/controlplane.yaml >/dev/null
-  talosctl machineconfig patch "$tmp/base.yaml" \
-    --patch "@talos/nodes/$node.yaml" --output "$tmp/$node.yaml"
+  render_node "$node"
   cat "$tmp/$node.yaml"
+}
+
+# Render and validate every node with throwaway secrets: no 1Password, no
+# cluster. Catches a patch that Talos would refuse.
+cmd_check() {
+  local node
+  make_tmp
+  talosctl gen secrets -o "$tmp/secrets.yaml" 2>/dev/null
+  for node in "${NODES[@]}"; do
+    render_node "$node"
+    talosctl validate --mode cloud --strict --config "$tmp/$node.yaml" >/dev/null
+    echo "talos: $node valid"
+  done
 }
 
 # Apply the config to one node. Extra arguments go to talosctl apply-config,
@@ -141,11 +161,12 @@ cmd_schematic() {
 }
 
 cmd="${1:-}"
-[ -n "$cmd" ] || die "usage: talos.sh secrets|render|apply|config|bootstrap|kubeconfig|upgrade|upgrade-k8s|schematic [args]"
+[ -n "$cmd" ] || die "usage: talos.sh secrets|render|check|apply|config|bootstrap|kubeconfig|upgrade|upgrade-k8s|schematic [args]"
 shift
 case "$cmd" in
   secrets) cmd_secrets "$@" ;;
   render) cmd_render "$@" ;;
+  check) cmd_check "$@" ;;
   apply) cmd_apply "$@" ;;
   config) cmd_config "$@" ;;
   bootstrap) cmd_bootstrap "$@" ;;

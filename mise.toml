@@ -12,6 +12,10 @@ uv = "0.14.0"
 ruff = "0.17.8"
 jq = "1.8.2"
 shellcheck = "0.12.0"
+kubeconform = "0.8.0"
+gitleaks = "8.30.1"
+# Only for lint:renovate; Renovate needs a current 24.
+node = "24.24.0"
 "pipx:zensical" = "0.1.7"
 "aqua:cloudnative-pg/cloudnative-pg/kubectl-cnpg" = "1.31.0"
 yq = "4.55.1"
@@ -28,6 +32,16 @@ KUBECONFIG = "{{config_root}}/kubeconfig"
 # image of the same version.
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 KUBERNETES_VERSION = "1.36.8"
+# The validator of lint:renovate. The hosted app runs its own version.
+# renovate: datasource=npm depName=renovate
+RENOVATE_VERSION = "45.53.0"
+# Schemas of the custom resources (lint:schemas), pinned to a commit.
+# renovate: datasource=git-refs depName=https://github.com/datreeio/CRDs-catalog branch=main
+CRDS_CATALOG_COMMIT = "949aa8790a8382b195262b7b0655f7c91989fb62"
+
+[settings]
+# mise.lock holds the checksum of every tool; CI installs only what it lists.
+lockfile = true
 
 [tasks."docs:build"]
 description = "build the documentation site into site/ (fails on warnings)"
@@ -74,8 +88,65 @@ while IFS= read -r f; do
 done < <(git ls-files 'kubernetes/**kustomization.yaml' 'talos/**kustomization.yaml' | sort)
 echo "kustomize: built $n directories, $fail failed"
 [ "$n" -gt 0 ] || { echo "no kustomization.yaml found" >&2; exit 1; }
+# Every Flux Kustomization that reads this repository must name a directory
+# that exists; Flux reports a wrong path only after the merge.
+paths="$(git ls-files 'kubernetes/**ks.yaml' | xargs -r yq -N 'select(.kind == "Kustomization" and .spec.sourceRef.name == "flux-system") | .spec.path')" ||
+  { echo "FAIL yq could not read a ks.yaml" >&2; exit 1; }
+p=0
+while IFS= read -r path; do
+  p=$((p + 1))
+  if ! git ls-files --error-unmatch "$path/kustomization.yaml" >/dev/null 2>&1; then
+    echo "FAIL Flux path without a kustomization.yaml: $path" >&2
+    fail=$((fail + 1))
+  fi
+done <<< "$paths"
+echo "flux: checked $p paths"
+[ "$p" -gt 0 ] || { echo "no Flux Kustomization found" >&2; exit 1; }
 [ "$fail" -eq 0 ]
 '''
+
+[tasks."lint:schemas"]
+shell = "bash -c"
+description = "validate every built manifest against its schema with kubeconform (downloads the schemas)"
+run = '''
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp:?}"' EXIT
+n=0
+while IFS= read -r f; do
+  d="$(dirname "$f")"
+  n=$((n + 1))
+  kubectl kustomize "$d" > "$tmp/${d//\//_}.yaml"
+done < <(git ls-files 'kubernetes/**kustomization.yaml')
+[ "$n" -gt 0 ] || { echo "no kustomization.yaml found" >&2; exit 1; }
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
+mkdir -p "$cache"
+# A kind without a schema is an error, not a skip.
+kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION" \
+  -schema-location default \
+  -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS_CATALOG_COMMIT/{% raw %}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{% endraw %}.json" \
+  "$tmp"
+'''
+
+[tasks."lint:secrets"]
+shell = "bash -c"
+description = "search the whole git history for secrets with gitleaks (committed files only)"
+run = '''
+set -euo pipefail
+# gitleaks also exits 0 when git fails or the clone holds one commit only.
+[ "$(git rev-parse --is-shallow-repository)" = false ] || { echo "the clone is shallow: fetch the whole history" >&2; exit 1; }
+out="$(gitleaks git --redact --no-banner --no-color . 2>&1)" || { printf '%s\n' "$out"; exit 1; }
+printf '%s\n' "$out"
+if grep -q ' ERR ' <<< "$out"; then exit 1; fi
+'''
+
+[tasks."lint:renovate"]
+description = "validate .renovaterc.json5 (slow: downloads Renovate; CI runs it when that file changes)"
+run = 'npx --yes --package "renovate@$RENOVATE_VERSION" -- renovate-config-validator --strict'
+
+[tasks."lint:talos"]
+description = "render and validate the machine config of every node with throwaway secrets (offline)"
+run = "talos/talos.sh check"
 
 [tasks."lint:alerts"]
 shell = "bash -c"
@@ -99,7 +170,7 @@ done < <(git ls-files 'kubernetes/**vmrule.test.yaml')
 
 [tasks.check]
 description = "everything that can be validated without a cluster, as CI runs it"
-depends = ["docs:build", "lint:alerts", "lint:kubernetes", "lint:python", "lint:shell", "lint:tofu"]
+depends = ["docs:build", "lint:alerts", "lint:kubernetes", "lint:python", "lint:schemas", "lint:secrets", "lint:shell", "lint:talos", "lint:tofu"]
 
 # OpenTofu in infra/. Credentials are references in infra/op.env, resolved
 # per command with the service account of vault homelab.

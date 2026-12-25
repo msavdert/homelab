@@ -21,27 +21,39 @@ release that marks a verified phase. The documentation site is rebuilt from
 
 `mise.toml` pins every command-line tool the lab uses (OpenTofu, talosctl,
 kubectl, kubectl-cnpg, helm, flux, cilium-cli, uv, jq, yq) plus what the
-check needs (ruff, shellcheck, zensical, and from phase 13 vmalert-tool). The same file is used locally and in CI, so a check that passes
-on your machine passes there.
+check needs (ruff, shellcheck, zensical, vmalert-tool, kubeconform, gitleaks
+and node). The same file is used locally and in CI, so a check that passes
+on your machine passes there. `mise.lock` and `.mise/locks/` hold the
+checksums of those tools; CI installs only what they list (D63).
 
 ```sh
 mise install
 mise run check
 ```
 
-`check` is everything that can be validated without a cluster. Today that is
-the documentation build with `--strict` (a broken link or a page missing
-from the build fails it) and `py_compile` plus `ruff check` on the tracked
-Python. Phase 1 added `lint:tofu` (`tofu fmt -check` and `tofu validate`
-on `infra/`, without credentials); `lint:shell` runs shellcheck on the
-scripts. `lint:kubernetes` runs `kubectl kustomize` on every tracked
-directory with a `kustomization.yaml` under `kubernetes/` and `talos/`
-and names the directory that fails; a broken child also fails every
-kustomization that includes it. Because a merge to `main` is a
-deployment, this is the check that stops a manifest that does not
-render. It reads only tracked files, so `git add` a new directory before
-running it locally. Phase 13 added `lint:alerts`, which runs the unit
-tests of the alert rules ([Backup alerts](13-backup-alerts.md)). The output below is from phase 0.
+`check` is everything that can be validated without a cluster. A merge to
+`main` is a deployment, so this is what stops a broken manifest:
+
+| Task | Fails when |
+|---|---|
+| `docs:build` | a link is broken or a page is missing from the build |
+| `lint:python`, `lint:shell` | `py_compile`, `ruff check` or shellcheck reports something |
+| `lint:tofu` | `infra/` is not formatted or does not validate (no credentials used) |
+| `lint:kubernetes` | a `kustomization.yaml` does not build, or a Flux Kustomization names a directory that does not exist |
+| `lint:schemas` | a built manifest has an unknown field, a wrong type or a kind without a schema (kubeconform; downloads the schemas once) |
+| `lint:talos` | Talos refuses the machine config of a node, rendered with throwaway secrets |
+| `lint:alerts` | a unit test of the alert rules fails ([Backup alerts](13-backup-alerts.md)) |
+| `lint:secrets` | gitleaks recognises a secret in any commit: its default patterns plus the Proxmox and Telegram tokens in `.gitleaks.toml`; a secret of another form passes |
+
+The Kubernetes and script tasks look at tracked files, and `lint:secrets`
+reads commits only: `git add` a new directory, and commit, before trusting
+a local run. Values of a Helm chart are not checked by any of them.
+
+`mise run lint:renovate` validates `.renovaterc.json5`. It downloads all of
+Renovate, so it is not part of `check`; CI runs it when that file or
+`mise.toml` changes.
+
+The output below is from phase 0.
 
 ```
 [lint:python] All checks passed!
@@ -54,7 +66,7 @@ Finished in 1.70s
 
 ### 2. Workflows
 
-Four files in `.github/workflows/`. Each starts with `permissions: {}` and
+Five files in `.github/workflows/`. Each starts with `permissions: {}` and
 gives every job only what it needs; every action is pinned by full commit
 SHA with the tag in a comment, so a moved tag cannot change what runs.
 
@@ -63,6 +75,7 @@ SHA with the tag in a comment, so a moved tag cannot change what runs.
 | `ci.yml` | `check` | pull requests, pushes to `main` | `mise run check` |
 | `pr-title.yml` | `semantic-title` | pull requests | the title must be a Conventional Commit |
 | `docs.yml` | `build`, `deploy` | changes to `docs/`, `mkdocs.yml`, `mise.toml` | builds the site; on `main` also deploys it to Pages |
+| `renovate-config.yml` | `renovate-config` | pull requests that change `.renovaterc.json5` or `mise.toml` | `mise run lint:renovate`; not a required check |
 | `release-please.yml` | `release-please` | pushes to `main` | keeps the release pull request up to date |
 
 The title check matters because the pull request is squash-merged and its
@@ -109,10 +122,14 @@ opgh api -X POST repos/msavdert/homelab/rulesets --input - <<'EOF'
    "require_last_push_approval":false,"required_review_thread_resolution":false,
    "allowed_merge_methods":["squash"]}},
   {"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,
-   "required_status_checks":[{"context":"check"},{"context":"semantic-title"}]}},
+   "required_status_checks":[{"context":"check","integration_id":15368},
+    {"context":"semantic-title","integration_id":15368}]}},
   {"type":"required_linear_history"},{"type":"non_fast_forward"},{"type":"deletion"}]}
 EOF
 ```
+
+`integration_id` 15368 is GitHub Actions: a status of the same name written
+by anything else does not count.
 
 The check names are the job names in the workflows. Renaming a job without
 changing the ruleset leaves every pull request waiting for a check that
@@ -214,8 +231,9 @@ workflows and `mise.toml` and no configuration error.
 
 - **Start of a session**: read the Dependency Dashboard and the open Renovate
   pull requests; merge routine ones, prepare upgrade drills (D23).
-- **Add a tool**: add it to `[tools]` in `mise.toml` at the current release;
-  Renovate picks it up.
+- **Add a tool**: add it to `[tools]` in `mise.toml` at the current release,
+  then run `mise lock --platform linux-x64,macos-arm64` and commit
+  `mise.lock` with it; Renovate picks it up.
 - **Add a check**: add a task and list it under `tasks.check.depends`; CI
   runs it without a workflow change.
 - **Rename a CI job**: change the ruleset's required checks in the same
