@@ -4,8 +4,8 @@ Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
 Last updated: 2026-12-24, after the maintenance of that day (below).
-Phases 0 to 13 and 15 to 17 are done; no phase is open; 14 is deferred by
-the owner.
+Phases 0 to 13 and 15 to 17 are done; phase 18 (PostgreSQL 19 for cluster
+`postgres`) is open since 2026-12-25; 14 is deferred by the owner.
 
 ## How to start a session
 
@@ -115,8 +115,8 @@ the owner.
   recovered from generation 1 and archive to `postgres-g2` and
   `keycloak-db-g2` (D45). Marker row, realm `lab` with its users and
   clients came back; Cilium was adopted without a restart (D33). The next
-  rebuild moves both to generation 3 in one pull request merged after the
-  destroy ([Rebuild](guide/11-rebuild.md)).
+  rebuild moves each to its next generation in one pull request merged
+  after the destroy ([Rebuild](guide/11-rebuild.md)).
 - **ExternalSecrets refresh once a day (D49), 2026-11-25.** A fix asked
   by the owner while phase 12 was open, made from the perp-live session:
   the 1Password account (individual plan) has 1,000 service-account

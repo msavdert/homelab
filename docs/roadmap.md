@@ -45,6 +45,7 @@ Each phase lists:
 | 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
 | 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
+| 18 PostgreSQL 19 for cluster `postgres` | open since 2026-12-25 |
 
 ## Phase 0: repository foundation
 
@@ -1336,3 +1337,60 @@ ADR 0011.
    announces the listener; not part of the merge.
 
 **Guide**: `docs/guide/17-obenhub-reader.md`.
+
+## Phase 18: PostgreSQL 19 for cluster `postgres`
+
+The first major upgrade of a database in this lab: cluster `postgres` from
+18.7 to 19.0, in place. The owner approved it on 2026-12-25. `keycloak-db`
+is not part of it (D59).
+
+**Needs from the owner**
+- Nothing more. The owner saw the plan, the expected interruption (about
+  five minutes without the database) and what going back costs.
+
+**Read first**
+- PostgreSQL 19 release notes, "Migration to Version 19".
+- CloudNativePG 1.31, "PostgreSQL Upgrades": offline in-place major
+  upgrade.
+
+**Build**
+- One pull request changes `imageName` and the archive `serverName` of
+  cluster `postgres` together.
+- A Renovate rule that keeps `keycloak-db` on 18.
+- After the upgrade, `ANALYZE` in every database and a new base backup: the
+  operator does not carry the statistics over, and point-in-time recovery
+  does not cross a major version (CloudNativePG docs).
+
+**Decide here**
+- Recorded as D59.
+
+**Prove here**
+- That the two replicas are built again from the upgraded primary, and
+  that the cluster archives and backs up to `postgres-g3`. Both were seen
+  only on kind (2026-12-24). A restore of the lab's own data was upgraded
+  on 2026-12-25 with one instance and no archive: rows identical.
+
+**Architect steps before merge**
+- An on-demand backup of `postgres` completes on 18.7, and the hashes of
+  all user tables are recorded.
+- The prefix `cnpg/postgres-g3/` is empty, and no node has DiskPressure.
+- Immediately before the merge, `select pg_switch_wal()`; the segment is
+  seen in `pg_stat_archiver`, so `postgres-g2` is complete up to there.
+
+**Gate**
+1. `kubectl get cluster -n database postgres` is healthy with three of
+   three ready; `show server_version` on every instance says 19.0; both
+   replicas are `streaming`.
+2. The hashes of all user tables equal those from before the upgrade, and
+   `pg_dump` of every database ends without an error.
+3. A forced WAL switch is archived, and an on-demand backup completes
+   under `cnpg/postgres-g3/`.
+4. That backup restores into a temporary cluster on 19.0 with the same
+   hashes; the temporary cluster is deleted.
+5. `obenhub_monitor` is reconciled and connected, the CloudNativePG metrics
+   of all three instances are scraped with
+   `cnpg_collector_last_collection_error` at 0, and no alert is firing.
+6. Every Flux Kustomization is Ready on the merged commit, and
+   `keycloak-db` is healthy on 18.7.
+
+**Guide**: `docs/upgrades/postgresql-major.md`.
