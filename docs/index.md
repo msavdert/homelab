@@ -26,7 +26,7 @@ disposable; the procedures are what matter.
 | upgrade PostgreSQL | [minor version](upgrades/postgresql.md), [major version](upgrades/postgresql-major.md) |
 | upgrade CloudNativePG | [CloudNativePG](upgrades/cloudnative-pg.md) |
 | restart the nodes after a Proxmox update | [Nodes](guide/01-nodes.md#day-two-tasks) |
-| rebuild the whole cluster | [Rebuild](guide/11-rebuild.md) |
+| rebuild the whole cluster | [Rebuild the cluster](operate/rebuild.md) |
 | do the monthly round of checks and updates | [Monthly maintenance](maintenance.md) |
 
 ## I want to understand

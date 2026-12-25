@@ -20,15 +20,15 @@ Last updated: 2026-12-25.
 
 - Archive generations: `postgres` writes to `postgres-g3`, `keycloak-db` to
   `keycloak-db-g2`. The next rebuild moves them to `-g4` and `-g3`
-  ([Rebuild](../docs/guide/11-rebuild.md)). `postgres-g2` is the restore point
+  ([Rebuild the cluster](../docs/operate/rebuild.md)). `postgres-g2` is the restore point
   of PostgreSQL 18; delete it only with the owner's approval (D59).
 - The review of 2026-12-25 sets the order of work. Its report is on the box only
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
   January items, guard rails (D62), what `check` proves (D63) and the rules
   (D64) are done. The documentation is in progress: this page, the
-  start page and [Restore a database](../docs/operate/restore-database.md) are
-  done; pages for rebuilding, alerts, adding an application and a short
-  reference are next. Task pages go in `docs/operate/` (Standards, "Task
+  start page and [Restore a database](../docs/operate/restore-database.md) and
+  [Rebuild the cluster](../docs/operate/rebuild.md) are done; pages for alerts,
+  adding an application and a short reference are next. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open

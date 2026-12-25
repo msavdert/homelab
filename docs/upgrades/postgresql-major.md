@@ -194,7 +194,7 @@ database, where cloning the replicas is the long part.
 - **`CNPGBackupMissing` goes pending.** There is no backup under the new
   name until step 5.
 - **The next rebuild** starts from the new name; see
-  [Rebuild](../guide/11-rebuild.md), "Day-two tasks".
+  [Rebuild the cluster](../operate/rebuild.md).
 
 ## Sources
 
