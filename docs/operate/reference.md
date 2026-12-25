@@ -77,7 +77,7 @@ undone by Flux, or gets in its way.
 | Fetch `main` now, not in a minute or two | `flux reconcile kustomization flux-system --with-source` | yes: [Ingress](../guide/05-ingress.md#check) |
 | Restart an application | `kubectl rollout restart deploy/<name> -n <namespace>` | no record |
 | Restart Keycloak | `kubectl delete pod keycloak-0 -n keycloak` | yes: [Keycloak](../guide/08-keycloak.md#check) |
-| Fetch a changed secret now | `kubectl annotate externalsecret <name> -n <namespace> external-secrets.io/force-sync=$(date +%s) --overwrite` | no record |
+| Fetch a changed secret now | `kubectl annotate externalsecret <name> -n <namespace> external-secrets.io/force-sync=$(date +%s) --overwrite` | yes: D49 in [Decisions](../decisions.md) |
 | Take a database backup now | `kubectl cnpg backup <cluster> -n <namespace> --method plugin --plugin-name barman-cloud.cloudnative-pg.io` | yes: [PostgreSQL, minor version](../upgrades/postgresql.md#steps) |
 | Make another instance the primary | `kubectl cnpg promote <cluster> <instance> -n <namespace>` | no record |
 
