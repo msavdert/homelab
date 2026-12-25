@@ -89,7 +89,7 @@ the owner.
   is item `keycloak` in vault `homelab-cluster`; Keycloak shows it as a
   temporary admin, which is kept until realms are kept in Git. How, and
   the gate output: [Keycloak](guide/08-keycloak.md).
-- **Phase 9 (start page): done 2026-11-17.** Homepage v2.10.0 at
+- **Phase 9 (start page): done 2026-11-17.** Homepage v2.11.0 at
   `https://home.lab.savdert.com` in namespace `homepage` (restricted, read-only
   root file system), signed in by its own OIDC against Keycloak realm
   `lab`, which a `KeycloakRealmImport` creates with client `homepage` and
