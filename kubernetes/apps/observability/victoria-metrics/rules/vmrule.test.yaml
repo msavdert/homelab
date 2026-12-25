@@ -1,0 +1,361 @@
+# Unit tests of vmrule.yaml for vmalert-tool (mise run lint:alerts, which
+# extracts the groups into rules.yaml first). Not applied to the cluster.
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  # Ready and suspended objects are quiet. One that goes from Unknown to
+  # False fires 20 minutes after it left True, not 20 after the last change.
+  # One that recovers in time stays quiet; one without a status fires.
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object_namespace="ns",object="good",ready="True"}'
+        values: "1x60"
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object_namespace="ns",object="paused",ready="False",suspended="true"}'
+        values: "1x60"
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object_namespace="ns",object="flips",ready="Unknown"}'
+        values: "1x12 _x48"
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object_namespace="ns",object="flips",ready="False"}'
+        values: "_x12 1x48"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object_namespace="ns",object="slow",ready="Unknown"}'
+        values: "1x14 _x46"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object_namespace="ns",object="slow",ready="True"}'
+        values: "_x14 1x46"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object_namespace="ns",object="nostatus"}'
+        values: "1x60"
+    alert_rule_test:
+      - eval_time: 18m
+        groupname: platform.rules
+        alertname: PlatformObjectNotReady
+        exp_alerts: []
+      - eval_time: 25m
+        groupname: platform.rules
+        alertname: PlatformObjectNotReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: Kustomization
+              object_namespace: ns
+              object: flips
+            exp_annotations:
+              summary: "Kustomization ns/flips is not Ready"
+          - exp_labels:
+              severity: warning
+              customresource_kind: ExternalSecret
+              object_namespace: ns
+              object: nostatus
+            exp_annotations:
+              summary: "ExternalSecret ns/nostatus is not Ready"
+
+  # Renewal due at 02:00 (time() starts at 946684800): quiet for a day after
+  # it, then firing; quiet again once a renewal moved the date.
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_certificate_renewal_time{object_namespace="ns",object="cert"}'
+        values: "946692000x1620 951876000x120"
+    alert_rule_test:
+      - eval_time: 25h50m
+        groupname: platform.rules
+        alertname: CertificateRenewalOverdue
+        exp_alerts: []
+      - eval_time: 26h30m
+        groupname: platform.rules
+        alertname: CertificateRenewalOverdue
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              object_namespace: ns
+              object: cert
+            exp_annotations:
+              summary: "Certificate ns/cert should have been renewed more than a day ago"
+      - eval_time: 28h
+        groupname: platform.rules
+        alertname: CertificateRenewalOverdue
+        exp_alerts: []
+
+  # Everything there is quiet; any one source missing fires, by its name.
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: Kustomization
+            exp_annotations:
+              summary: "kube-state-metrics reports no Kustomization"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: HelmRelease
+            exp_annotations:
+              summary: "kube-state-metrics reports no HelmRelease"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: GitRepository
+            exp_annotations:
+              summary: "kube-state-metrics reports no GitRepository"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: OCIRepository
+            exp_annotations:
+              summary: "kube-state-metrics reports no OCIRepository"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: ExternalSecret
+            exp_annotations:
+              summary: "kube-state-metrics reports no ExternalSecret"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: ClusterSecretStore
+            exp_annotations:
+              summary: "kube-state-metrics reports no ClusterSecretStore"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: Certificate
+            exp_annotations:
+              summary: "kube-state-metrics reports no Certificate"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_certificate_renewal_time{object="good"}'
+        values: "2000000000x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              customresource_kind: ClusterIssuer
+            exp_annotations:
+              summary: "kube-state-metrics reports no ClusterIssuer"
+
+  - interval: 1m
+    input_series:
+      - series: 'lab_platform_object_info{customresource_kind="Kustomization",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="HelmRelease",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="GitRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="OCIRepository",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ExternalSecret",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterSecretStore",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="Certificate",object="good",ready="True"}'
+        values: "1x40"
+      - series: 'lab_platform_object_info{customresource_kind="ClusterIssuer",object="good",ready="True"}'
+        values: "1x40"
+    alert_rule_test:
+      - eval_time: 20m
+        groupname: platform.rules
+        alertname: PlatformStateMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "kube-state-metrics reports no certificate renewal time"

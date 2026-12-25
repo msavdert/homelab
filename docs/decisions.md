@@ -1604,3 +1604,48 @@ Evidence: tested (host figures read through the API, node steal and fsync in
 VictoriaMetrics, 2026-12-25). Read: the provider's documentation and
 `proxmoxtf/resource/vm/vm.go` at v0.127.0. Judgment: that steal is worth
 reducing on a practice cluster.
+
+## D61 Platform alerts from kube-state-metrics, and a short Telegram message
+
+- **Choice.** kube-state-metrics, which already reads the CloudNativePG
+  clusters (D50), also reads the `Ready` condition of every Kustomization,
+  HelmRelease, GitRepository, OCIRepository, ExternalSecret,
+  ClusterSecretStore, Certificate and ClusterIssuer, and the renewal time of certificates.
+  Three rules in group `platform.rules` use it. It is meant to close the gap
+  that D47 left.
+
+| Alert | Fires when | For |
+|---|---|---|
+| `PlatformObjectNotReady` | `Ready` is not `True`, or there is no such condition; suspended Flux objects are left out | 20m |
+| `CertificateRenewalOverdue` | `status.renewalTime` passed more than a day ago | 10m |
+| `PlatformStateMissing` | the series of one of the eight kinds, or the renewal times, are absent | 15m |
+
+- **State, not events.** Flux's own `Provider` and `Alert` report events,
+  cover Flux only and would need a second way to Telegram. Scraping the
+  controllers would add targets and does not give the condition of an object.
+- **20 minutes.** `Ready` is `Unknown` during a rollout and `False` while a
+  dependency is not ready; the longest timeout of a Kustomization is 15m.
+  The rule drops the label `ready`, so that an object going back and forth
+  between the two does not start again. A rebuild, or a slow start of a
+  long dependency chain, can still fire it.
+- **Renewal time, not days left.** The lifetimes here differ (90 days, and
+  Let's Encrypt shortens its own), and cert-manager already knows when it
+  meant to renew. A day late still leaves weeks.
+- **What it does not see.** An ExternalSecret is read once a day (D49), so a
+  deleted item shows up to a day later. The store reads the vault only when
+  its controller starts or it changes (D49), so it can stay `Ready` while
+  1Password is unreachable.
+- **Message.** Alertmanager replaces a Telegram message over 4096 characters
+  with an error text. The lab's template replaces the default message of
+  D47: for each alert the description, or else the summary, cut at 250
+  characters, and the pod, node or instance; ten alerts at most. The
+  description comes first because 105 of the 174 rules that reach Telegram
+  name the failing object only there (counted on 2026-12-25).
+
+Evidence: read (kube-state-metrics 2.20.0, `customresourcestate-metrics.md`;
+the Flux monitoring example, for the shape of the condition label; the
+controllers' sources for the behaviour of `Ready`; 2026-12-25). Tested: unit
+tests of the rules; the message rendered with `amtool` 0.35.0, 3235
+characters for 40 alerts with long texts; the metric configuration run in
+kube-state-metrics 2.20.0 against the lab, one series for each object. The gate of phase 19 proves the
+rest.

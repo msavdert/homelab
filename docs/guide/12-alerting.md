@@ -90,7 +90,7 @@ read back: {'watchdog-url kept': True, 'token written': True, 'chat id written':
 `kubernetes/apps/observability/victoria-metrics/app/`:
 
 - `helmrelease.yaml`: `alertmanager.enabled: true`,
-  `monzoTemplate.enabled: false` (default messages),
+  `monzoTemplate.enabled: false` (own message template since D61),
   `alertmanager.spec.configSecret: alertmanager`. With `configSecret`
   set the chart ignores `alertmanager.config` and creates no Secret. The
   `notifier.blackhole` flag of D42 is gone: vmalert refuses it together
