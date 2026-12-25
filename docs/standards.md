@@ -20,6 +20,7 @@ Pages:
 | `host.md` | what exists on the Proxmox host | the host objects change |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
 | `upgrades/name.md` | how a running part is upgraded and why it works that way, written from a real upgrade | that part is upgraded again |
+| `maintenance.md` | the monthly round: checks, updates, calendar | a round is done, or a check changes |
 | `standards.md`, `handoff.md` | working rules, session start | the rules change |
 
 ### Guide pages

@@ -130,7 +130,9 @@ The gate of phase 10, run on 2026-11-17 after the merge of pull request
 47. The cluster has no metrics API (D40), so memory comes from the
 kubelet's stats summary. The `kubectl -n observability port-forward`
 commands for `svc/vmagent-vm 8429` and `svc/vmsingle-vm 8428` run in the
-background.
+background. Do not repeat them on the agent box: local port 8428 there
+belongs to obenhub. Use the service proxy ([Monthly
+maintenance](../maintenance.md), step 1).
 
 1. Every pod ready, both releases ready:
 

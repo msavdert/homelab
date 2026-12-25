@@ -106,7 +106,9 @@ The gate of phase 13, run on 2026-12-02 after pull request 73 (times
 UTC), step 5 on 2026-12-03. vmalert through
 `kubectl -n observability port-forward svc/vmalert-vm 8080`, Alertmanager
 through `svc/vmalertmanager-vm 9093`, VMSingle through
-`svc/vmsingle-vm 8428`.
+`svc/vmsingle-vm 8428`. Do not repeat the last one on the agent box: local
+port 8428 there belongs to obenhub. Use the service proxy ([Monthly
+maintenance](../maintenance.md), step 1).
 
 1. The group is loaded and healthy; `mise run check` passes with the
    tests (CI `check` on pull request 73 passed too):
