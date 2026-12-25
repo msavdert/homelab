@@ -114,6 +114,8 @@ The flow is described in `AGENTS.md`, "Changes, releases and updates".
   the `auditor` agent for configuration, code and rule files; the `auditor`
   plus one external model for anything that writes to a live system or
   handles credentials. For anything that deletes data or changes a live
-  system outside Flux, the owner also sees the plan first.
+  system outside Flux, the owner also sees the plan first. The result goes
+  into the pull request as the line `Audit:` (`AGENTS.md`, "Changes, releases
+  and updates").
 - A phase is usually several pull requests. The last one updates the
   roadmap state, adds the guide page and rewrites `docs/handoff.md`.

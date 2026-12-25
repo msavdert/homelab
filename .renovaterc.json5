@@ -105,6 +105,19 @@
       labels: ["dependencies", "upgrade-drill"],
     },
     {
+      description: "Patches of Talos and the kubelet too: the merge moves only the pin, the nodes follow with a command by hand (D64)",
+      matchManagers: ["custom.regex"],
+      matchPackageNames: ["/siderolabs/", "/talos/"],
+      matchUpdateTypes: ["patch"],
+      labels: ["dependencies", "upgrade-drill"],
+    },
+    {
+      description: "vmalert-tool stays at the vmalert version of the victoria-metrics-k8s-stack chart, so it does not move with the dev tools (D64)",
+      matchManagers: ["mise"],
+      matchDepNames: ["github:VictoriaMetrics/VictoriaMetrics"],
+      groupName: null,
+    },
+    {
       description: "Kubernetes stays on 1.36 until a Cilium release lists 1.37 (D29)",
       matchPackageNames: ["ghcr.io/siderolabs/kubelet"],
       allowedVersions: "<1.37",
