@@ -58,11 +58,18 @@ For planned work, for two hours. The command was not run in this form yet:
 ```sh
 kubectl exec -n observability vmalertmanager-vm-0 -c alertmanager -- \
   amtool --alertmanager.url=http://localhost:9093 silence add \
-  alertname=<name> namespace=<namespace> \
+  alertname=<name> \
   --duration=2h --author=<you> --comment='<why>'
 ```
 
-Without `namespace=` it covers both database clusters. `silence query` instead
+To silence less, add one more label after the name. A label the alert does not
+have makes the silence match nothing:
+
+- `namespace=<namespace>` for the alerts that start with `CNPG`;
+- `object_namespace=<namespace>` for `PlatformObjectNotReady` and
+  `CertificateRenewalOverdue`.
+
+`silence query` instead
 of `silence add ...` lists the silences with their IDs, and `silence expire
 <id>` ends one. A silence is lost when the Alertmanager pod restarts (D47).
 
@@ -141,16 +148,19 @@ Fewer instances are ready than declared, for five minutes. The message is the
 same for one missing replica and for a database that is down. Look at once:
 
 ```sh
-kubectl get clusters.postgresql.cnpg.io -A
+kubectl get pods -n <namespace> -l cnpg.io/cluster=<cluster> -L cnpg.io/instanceRole
 ```
 
-- **`READY` is 0, or there is no healthy primary: the database is down. Act
+- **The name ends in `-restore`:** a temporary copy that is still starting, not
+  an outage.
+- **No pod is ready, or none has the role `primary`: the database is down. Act
   now.** Look at `kubectl describe pod` and the log (`-c postgres`) of each
   instance, and at the nodes. Do not delete an instance, a volume or the
-  `Cluster`; if the data is lost, go on with [Replace a lost database
-  cluster](replace-database.md).
-- At least one is ready and is the primary: the database works, and this can
-  wait.
+  `Cluster`. To see that the data is safe, restore it into a temporary cluster
+  ([Restore a database](restore-database.md)), then ask the owner. [Replace a
+  lost database cluster](replace-database.md) is only for a `Cluster` object
+  that no longer exists.
+- The primary is ready: the database works, and this can wait.
 - During an upgrade or a node restart it is expected (2026-12-21 and
   2026-12-25).
 - After a temporary cluster was deleted it stays for a few minutes.
