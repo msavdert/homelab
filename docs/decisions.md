@@ -10,7 +10,8 @@ was chosen over, the reason and the evidence. Evidence labels:
 - **judgment**: the architect's reasoning, no external proof.
 
 New decisions are appended with the next number. A decision is changed only
-by a new record that names the one it replaces.
+by a new record that names the one it replaces; the heading of the older
+record then says so.
 
 ## D01 Node OS: Talos Linux, three nodes, each control plane and worker
 
@@ -57,7 +58,7 @@ tested 2026-11-15 with Talos v1.14.6: the VM answered
 install disk is `/dev/sda`. Not yet tested: applying a machine config and
 upgrading on this image (phase 2).
 
-## D06 Machine configuration: talosctl patches, secrets from 1Password
+## D06 Machine configuration: talosctl patches, secrets from 1Password (shape of the secrets changed by D30)
 
 Over: talhelper (archived 2026-08-26), the siderolabs/talos OpenTofu
 provider (cluster secrets land in state; open upgrade issues), Omni. Plain
@@ -205,7 +206,7 @@ reaches the whole subnet; the APIs have their own authentication. Guests on
 2026-11-15 (policy and device routes read with the read-only Tailscale
 client). Layer-2 announcement on the Proxmox bridge is proven in phase 5.
 
-## D22 Change flow: short branches, squash-merged pull requests, releases by release-please
+## D22 Change flow: short branches, squash-merged pull requests, releases by release-please (what a release marks changed by D64)
 
 Modelled on the owner's obenhub repository. Every change is a short-lived
 branch and a pull request, squash-merged; no direct pushes to `main` after
@@ -221,7 +222,7 @@ unmerged branch, or the gate would be proven only after the merge), Flux
 following tags (same problem). Evidence: reference (obenhub `AGENTS.md`,
 `CONTRIBUTING.md`), judgment.
 
-## D23 Dependency updates: Renovate proposes, the architect triages (schedule and release age changed by D57)
+## D23 Dependency updates: Renovate proposes, the architect triages (schedule and release age changed by D57; who merges what: D64)
 
 At the start of every session and before closing a phase the architect
 reads the Dependency Dashboard issue and the open Renovate pull requests.
@@ -275,7 +276,7 @@ on every reconciliation. Evidence: judgment; the chart defaults behind it
 from the external design review and are confirmed against the chart's
 values in phase 2 before they are relied on.
 
-## D27 First database: fixed parameters
+## D27 First database: fixed parameters (archive name changed by D45, backup target set by D48)
 
 Namespace `database`, cluster `postgres`, three instances with pod
 anti-affinity across nodes, 10 GiB per instance on the default storage
@@ -351,7 +352,7 @@ and `talosctl upgrade` of k8s-1 with this image, after which the node
 reported platform `nocloud`, address 10.0.6.11/24 and hostname `k8s-1`
 ([Cluster](guide/02-cluster.md), "Upgrade rehearsal").
 
-## D32 Flux layout: a plain FluxInstance at an exact version, values kept in a values file
+## D32 Flux layout: a plain FluxInstance at an exact version, values kept in a values file (where values live changed by D44)
 
 Over: the `flux-instance` Helm chart and inline `spec.values`, which
 onedr0p/home-ops and buroa/home-ops use, and a `2.10.x` range in the
@@ -584,7 +585,7 @@ operator installation, basic deployment, advanced configuration, realm
 import and sizing pages; the documentation and READMEs of every
 candidate; all read 2026-11-16), judgment.
 
-## D39 Application databases: one CloudNativePG cluster per application
+## D39 Application databases: one CloudNativePG cluster per application (availability added by D44, archive name changed by D45)
 
 Each application that needs PostgreSQL gets its own CloudNativePG cluster,
 over one shared cluster with a database per application. The CloudNativePG
@@ -754,7 +755,7 @@ Evidence: judgment (D41 left an application with its own login to its own
 OIDC), docs to be read in phase 10 (Grafana generic OAuth for the pinned
 version).
 
-## D44 Review follow-ups of 2026-11-17: additions to D23, D32 and D39
+## D44 Review follow-ups of 2026-11-17: additions to D23, D32 and D39 (its part on D23 is in the table of D64)
 
 The project review of 2026-11-17 found three records that no longer cover
 what was built. They stay as they are; this record adds to them.
@@ -1112,7 +1113,7 @@ above); 1Password rate limits (1password.dev/service-accounts/rate-limits/,
 2026-11-25: individual and families 1,000 a day per account, 1,000 reads
 an hour per token).
 
-## D50 Backup and database alerts: series, labels and thresholds
+## D50 Backup and database alerts: series, labels and thresholds (its gap on volume fill corrected by D64)
 
 Decided 2026-12-02 in phase 13, by the architect; the owner opened the
 phase that day by asking to close as many phases as possible (written in
@@ -1470,7 +1471,7 @@ Evidence: read (scheduler events, node requests and pod priorities on
 VMSingle; values of chart victoria-logs-single 0.13.14; the operator's
 source at v1.30.1); not tested: an eviction by this class on a full node.
 
-## D57 Renovate: no release age for GHCR, Quay and Talos, all of Monday
+## D57 Renovate: no release age for GHCR, Quay and Talos, all of Monday (who merges what: D64)
 
 Decided 2026-12-22, between phases. Changes the schedule and the release
 age that D23 took from the reference; who merges what stays as in D23 and
@@ -1732,3 +1733,62 @@ Tested the same day: 136 of 136 resources valid; `instancez:` in a Cluster,
 `kind: Certificat`, `extraArg:` in a Talos patch, a wrong Flux path and
 generated GitHub, Proxmox and Telegram tokens each fail their task; Renovate 45.53.0 run
 locally extracts both new pins.
+
+## D64 Rules brought in line with practice: who merges what, releases, one correction
+
+Decided 2026-12-25, between phases, from the review of the same day.
+
+**Who merges what.** The rule was spread over D23, D44 and D57. In one table:
+
+| Update | Who |
+|---|---|
+| GitHub Actions, mise tools, documentation tooling | architect |
+| OpenTofu providers | architect, if `mise run infra:plan` shows no changes; otherwise a drill |
+| Patch of a chart, an image, Flux, the Keycloak Operator or a Grafana plugin | architect |
+| Minor of cert-manager, External Secrets, Envoy Gateway, the VictoriaMetrics and VictoriaLogs charts, the VictoriaLogs plugin of Grafana, Homepage, local-path-provisioner and its helper image | architect, if the release notes show no change to a value the lab sets; otherwise a drill |
+| Major of any of those | drill |
+| Minor or major of Talos, Kubernetes, Cilium, Flux, CloudNativePG, PostgreSQL, Keycloak, and of their command-line clients | drill |
+| Patch of Talos or the kubelet | drill, a short one |
+| Anything not listed | drill |
+
+For a drill the architect writes down what changes and the procedure, and the
+owner decides when. Every row waits for the three days of D57. After a merge
+that touches `kubernetes/` the architect checks the cluster.
+
+- **Talos and kubelet patches are new as a drill.** Merging one changes a
+  pin in Git and nothing on the nodes; those follow with a command that
+  restarts them. Without a label such a pull request looked routine, and a
+  merge alone would have left the cluster behind Git. They now carry
+  `upgrade-drill`.
+- **OpenTofu providers are new.** They were merged this way (#121) without a
+  rule. The merge changes nothing by itself.
+- **The VictoriaLogs charts and plugin are new.** They came after D44 and are
+  treated like the metrics chart, which D44 names.
+- **`vmalert-tool` leaves the dev tools group.** It has to match the vmalert
+  that the chart runs (D50). Its pull request waits for the chart and is
+  merged with or after it.
+
+**Releases.** D22 let a release mark only a closed phase. Versions 0.16.1 to
+0.19.0 closed none; they were maintenance, checked on the cluster. A release
+now marks a verified state of `main`, by either way. The owner still merges it.
+Dependency updates stay hidden in the changelog on purpose: they are `chore`,
+and Git and the pull requests hold them.
+
+**Correction of D50.** It lists volume fill as a gap. It is true that a
+single local-path volume has no series. But the volumes of a node share one
+disk, local-path does not enforce the size of a claim, and node-exporter
+reports that disk: `node_filesystem_avail_bytes` for
+`/var/mnt/local-path-provisioner` on all three nodes. The chart's
+`NodeFilesystem*` rules match it, first at 15 percent free with a falling
+trend, and at 5 percent in any case. What remains a gap is which volume
+fills the disk.
+
+Over: a new label for the patches (a second word for "merging is not
+enough"), and one group of `vmalert-tool` with the chart (their version
+numbers differ, and the chart follows days later).
+
+Evidence: command output on 2026-12-25 (the VMSingle query for the mount
+point and the expressions in `vm-rule-node-exporter`); the review's list of
+releases; pull requests #117 and #121. Judgment: the split of the table.
+Not tested: a firing disk alert, and the labels on a real pull request of the
+hosted Renovate app.

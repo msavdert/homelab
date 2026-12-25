@@ -254,8 +254,9 @@ the owner.
   without a restart (D60; steal was 23 to 27 percent in the hour before); the owner approved a [monthly
   maintenance](maintenance.md) round. The three VMs were stopped and
   started one by one that day, for the QEMU of the owner's Proxmox update
-  ([Nodes](guide/01-nodes.md), "Day-two tasks"). Next are the January items
-  of the report. Its other items for the owner are in the report.
+  ([Nodes](guide/01-nodes.md), "Day-two tasks"). The January items follow:
+  guard rails (D62), what `check` proves (D63) and the rules (D64) are done;
+  next is the documentation. Its other items for the owner are in the report.
 - **Phase 19 (platform alerts): done 2026-12-25.** A Flux, External Secrets
   or cert-manager object that is not Ready for 20 minutes, or a certificate
   a day late with its renewal, reaches Telegram (D61). Gate 5 was left out on
@@ -339,6 +340,10 @@ raw API calls, not with OpenTofu.
 
 ## Not verified
 
+- The labels of D64 on a pull request of the hosted Renovate app: Talos and
+  kubelet patches as `upgrade-drill`, `vmalert-tool` outside the dev tools.
+- That the hosted Renovate app updates `mise.lock` together with `mise.toml`
+  (D63); its first tool pull request shows it.
 - Failover of the load-balancer address on a hard stop of its holder (lease
   expiry, 15 s by default); only a clean reboot was tested.
 - A rebuild with a newer installer image than the disk image (V18). The
@@ -405,8 +410,7 @@ accepted:
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.
 - Start of every session: Dependency Dashboard (issue #6) and the open
-  Renovate pull requests (D23). Minor and major updates of `talosctl`,
-  `kubectl`, `flux2` and `cilium-cli` arrive labelled `upgrade-drill`.
+  Renovate pull requests; the table in D64 says who merges what.
 - The box cannot read vault `homelab` with its own service account. Tasks
   that need it take the `homelab` token from vault `dotfiles` for that one
   command:
@@ -466,9 +470,9 @@ accepted:
   delivery is reported only to Telegram.
 - Phase 13 is done. A new CloudNativePG cluster fires
   `CNPGBackupMissing` until its first backup: take one on demand after
-  creating it. Gaps (D50): volume fill (no kubelet volume stats for
-  local-path), and a backup whose last WAL segment is not archived (D48
-  removed the cause).
+  creating it. Gaps: which volume fills a node's data disk (the disk itself
+  is alerted on, D64), and a backup whose last WAL segment is not archived
+  (D50; D48 removed the cause).
 - Phase 15 is done. Logs are queried with LogsQL through the API
   server's service proxy (Logs guide, "Check") or in Grafana. Not
   investigated: one scrape read 469 MiB for VictoriaLogs during a pod

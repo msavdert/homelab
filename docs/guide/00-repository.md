@@ -160,9 +160,10 @@ from every `feat`, `fix`, `perf`, `revert` and `docs` commit since the last
 release; `feat` raises the minor version while the version is below 1.0.
 The first release is `v0.1.0`.
 
-A release marks a closed phase, not a deployment. Only the owner merges the
-release pull request, when the architect reports that a phase's gate has
-passed. Because release-please opens the pull request with the workflow
+A release marks a verified state, not a deployment: a closed phase, or
+maintenance checked on the cluster (D64). Only the owner merges the
+release pull request, when the architect reports that the gate or the checks
+have passed. Because release-please opens the pull request with the workflow
 token, GitHub does not start its checks on its own: approve the waiting
 runs in the Actions tab (or on the pull request), once after every update
 of the pull request.
@@ -181,6 +182,9 @@ of the pull request.
 - minor and major updates of `talosctl`, `kubectl`, `flux2` and
   `cilium-cli` come alone, labelled `upgrade-drill`: they move together with
   the cluster component they control, as a drill the owner schedules;
+- patches of Talos and the kubelet carry the same label, because the merge
+  moves only the pin and the nodes follow by hand (D64);
+- `vmalert-tool` comes alone and waits for the VictoriaMetrics chart (D64);
 - OpenTofu providers resolve from `registry.opentofu.org`;
 - Talos versions are tracked from `factory.talos.dev` in YAML files under
   `talos/` (preset `home-operations/renovate-presets//apps/talosFactory.json5`);
@@ -230,7 +234,7 @@ workflows and `mise.toml` and no configuration error.
 ## Day-two tasks
 
 - **Start of a session**: read the Dependency Dashboard and the open Renovate
-  pull requests; merge routine ones, prepare upgrade drills (D23).
+  pull requests; merge routine ones, prepare upgrade drills (D64).
 - **Add a tool**: add it to `[tools]` in `mise.toml` at the current release,
   then run `mise lock --platform linux-x64,macos-arm64` and commit
   `mise.lock` with it; Renovate picks it up.

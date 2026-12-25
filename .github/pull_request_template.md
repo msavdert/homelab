@@ -2,6 +2,8 @@
 
 ## How verified
 
+Audit: <none, standard or risky; who audited; verdict>
+
 ## Checklist
 
 - [ ] `mise run check` passes
