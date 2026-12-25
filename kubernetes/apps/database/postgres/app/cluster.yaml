@@ -8,7 +8,7 @@ metadata:
   name: postgres
 spec:
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
   storage:
     size: 10Gi
   # Review 2026-11-17 (V4): measured 24 h maximum working set 65 to 87 MiB
@@ -65,4 +65,5 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: object-storage
-        serverName: postgres-g2
+        # D59: a new major version archives under a new generation.
+        serverName: postgres-g3

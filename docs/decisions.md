@@ -1516,3 +1516,32 @@ Talos v1.14 `KubeletConfig`); tested (`talos:apply --dry-run` on every
 node: these two values are the only difference, no reboot);
 tested (applied to the three nodes on 2026-12-22, no pod restarted; the
 first cleanup on k8s-3 took its disk from 75 to 48 percent).
+
+## D59 PostgreSQL 19 in place, with a new archive generation
+
+- **Choice.** Cluster `postgres` goes from 18.7 to 19.0 with the in-place
+  major upgrade of CloudNativePG: a new `imageName` in Git, and the operator
+  stops the cluster, runs `pg_upgrade` on the primary's volume and builds
+  the replicas again. The same pull request moves the archive `serverName`
+  from `postgres-g2` to `postgres-g3`, which extends the generations of D45
+  from rebuilds to major upgrades.
+- **Why a new generation.** WAL of 18 cannot be replayed by 19 or the
+  reverse. One archive with both would hold restore points that need
+  different images. `postgres-g2` stays as the restore point of 18.
+- **`keycloak-db` stays on 18** until Keycloak supports 19; a Renovate rule
+  holds it there.
+- **What is lost.** About five minutes without writes. Once 19 has taken
+  writes, going back to 18 means restoring `postgres-g2` and losing them.
+- **A failed attempt** sends a WAL segment to the new name. A retry then
+  needs the next name, and the old generation a new base backup right after
+  the revert.
+- **Over.** Logical replication into a second cluster, which avoids most
+  of the interruption but needs a second set of volumes and a change of
+  the name clients use, for a practice database; and dump and restore,
+  which is slower with more data and also needs a second cluster.
+
+Evidence: tested (kind, 2026-12-24: three instances, forward, a failed
+attempt and the way back; the lab, 2026-12-25: the last backup restored on
+18.7 in 77 s and upgraded to 19.0 in 73 s with one instance, hashes of all
+user tables identical, `pg_dump` and writes worked). Not tested before the
+merge: replicas and archiving on the lab itself (phase 18, "Prove here").
