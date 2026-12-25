@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.21.0](https://github.com/msavdert/homelab/compare/v0.20.0...v0.21.0) (2026-12-25)
+
+
+### Features
+
+* **infra:** give the lab nodes a higher CPU weight ([#127](https://github.com/msavdert/homelab/issues/127)) ([6c5b0f0](https://github.com/msavdert/homelab/commit/6c5b0f0c1e6feca74d82f2a2aa2f86f5f383ceb3))
+* **observability:** alert when Flux, secrets or certificates stop ([#131](https://github.com/msavdert/homelab/issues/131)) ([644a9ec](https://github.com/msavdert/homelab/commit/644a9ecf0c0f6211176d637239badac39a09c01f))
+
+
+### Bug fixes
+
+* **kubernetes:** make a rebuild from Git possible again ([#129](https://github.com/msavdert/homelab/issues/129)) ([7e5d7af](https://github.com/msavdert/homelab/commit/7e5d7af0346756fbf39698ab966f7a57bfbae3aa))
+
+
+### Documentation
+
+* add the monthly maintenance round ([#130](https://github.com/msavdert/homelab/issues/130)) ([e51d25f](https://github.com/msavdert/homelab/commit/e51d25f3f8e058ffe26cfb3c9c0293771b9e729e))
+* close phase 19, platform alerts ([#132](https://github.com/msavdert/homelab/issues/132)) ([d21fdfe](https://github.com/msavdert/homelab/commit/d21fdfe67cb6556dba91022f2fd00989541b7f77))
+
 ## [0.20.0](https://github.com/msavdert/homelab/compare/v0.19.0...v0.20.0) (2026-12-25)
 
 
