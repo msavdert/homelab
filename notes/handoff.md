@@ -26,9 +26,10 @@ Last updated: 2026-12-25.
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
   January items, guard rails (D62), what `check` proves (D63) and the rules
   (D64) are done. The documentation is in progress: this page, the
-  start page and [Restore a database](../docs/operate/restore-database.md) and
-  [Rebuild the cluster](../docs/operate/rebuild.md) are done; pages for alerts,
-  adding an application and a short reference are next. Task pages go in `docs/operate/` (Standards, "Task
+  start page and [Restore a database](../docs/operate/restore-database.md),
+  [Rebuild the cluster](../docs/operate/rebuild.md) and
+  [When an alert arrives](../docs/operate/alerts.md) are done; pages for adding
+  an application and a short reference are next. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open

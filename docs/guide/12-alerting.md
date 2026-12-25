@@ -260,14 +260,14 @@ memory.
 
 ## Day-two tasks
 
-- **Silence an alert.** Port-forward Alertmanager and use its web page at
-  `http://localhost:9093`, or `amtool --alertmanager.url=http://localhost:9093
-  silence add alertname=<name> --duration=2h --comment=<why>`. Silences
-  live in an `emptyDir` and are lost when the pod restarts (D47).
+- **Silence an alert**, or find out what one means: [When an alert
+  arrives](../operate/alerts.md). Alertmanager also has a web page for it, on
+  port 9093 of the pod, through a port-forward to a free local port.
 - **Add a lab rule.** A rule in
   `victoria-metrics/rules/vmrule.yaml` (or a new `VMRule` in any
   namespace: vmalert selects all). `severity: info` or `none` is never
-  sent.
+  sent. Describe the rule under its name in [When an alert
+  arrives](../operate/alerts.md).
 - **Pause the dead man for maintenance.** Pause the check in the
   healthchecks.io web page, not through the API key, which can change
   every check of the account.
