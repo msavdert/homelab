@@ -85,6 +85,9 @@ resource "proxmox_virtual_environment_vm" "node" {
   scsi_hardware   = "virtio-scsi-pci"
   on_boot         = true
   stop_on_destroy = true
+  # The provider would otherwise restart changed nodes by itself, without a
+  # drain and possibly at the same time (D60).
+  reboot_after_update = false
 
   operating_system {
     type = "l26"
@@ -93,6 +96,7 @@ resource "proxmox_virtual_environment_vm" "node" {
   cpu {
     type  = "host"
     cores = 2
+    units = 300 # D60: CPU weight, three times the default of other guests
   }
 
   memory {
