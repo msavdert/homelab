@@ -5,8 +5,10 @@ the cluster itself still runs. The archive is restored into a temporary
 cluster next to the live one, and the missing data is copied back. The live
 cluster keeps running until you copy.
 
-If the database cluster itself is gone, this is not the page: see
-[Rebuild](../guide/11-rebuild.md).
+If the database cluster itself is gone, this is not the page. How a new
+cluster recovers from the archive is in [Rebuild](../guide/11-rebuild.md),
+"What this adds" and "Day-two tasks". Do not follow its steps for one lost
+database: they destroy all three nodes.
 
 | Last verified | How |
 |---|---|
@@ -57,7 +59,7 @@ kubectl exec -n <namespace> <primary> -c postgres -- \
 ```
 
 Repeat the first command until `Last Archived WAL` shows the segment that the
-second one printed.
+second one printed, or a later one.
 
 ## 2. Restore into a temporary cluster
 
@@ -116,13 +118,20 @@ If the damage is already in the copy, the time was too late: delete the copy
 
 ## 4. Copy the data back
 
-This is the first step that changes the live database. Take a backup first:
+This is the first step that changes the live database. The SQL and the dump
+commands were run between two containers, not yet through `kubectl` on the
+live cluster.
+
+Take a backup first, and write down the time that the last command prints. It
+is the target time for undoing the copy.
 
 ```sh
+name=<cluster>-before-copy-$(date -u +%Y%m%d%H%M%S)
 kubectl cnpg backup -n <namespace> <cluster> --method plugin \
-  --plugin-name barman-cloud.cloudnative-pg.io --backup-name <cluster>-before-copy
-kubectl wait -n <namespace> backup/<cluster>-before-copy \
-  --for=jsonpath='{.status.phase}'=completed --timeout=600s
+  --plugin-name barman-cloud.cloudnative-pg.io --backup-name "$name" &&
+kubectl wait -n <namespace> "backup/$name" \
+  --for=jsonpath='{.status.phase}'=completed --timeout=600s &&
+date -u +%Y-%m-%dT%H:%M:%SZ
 ```
 
 `<primary>` below is the live primary, shown by `kubectl cnpg status`.
@@ -153,9 +162,13 @@ begin;
 insert into orders overriding system value
 select r.* from orders_restored r
 where not exists (select from orders o where o.id = r.id);
--- compare the row count with the select above, then:
-commit;
+```
 
+The transaction is still open. If the number after `INSERT 0` is the number of
+rows the `select` showed, finish it; otherwise type `rollback;`.
+
+```sql
+commit;
 drop table orders_restored;
 ```
 
@@ -165,6 +178,24 @@ drop table orders_restored;
   orders_restored` instead.
 - `overriding system value` is needed when the key is an identity column, and
   does no harm otherwise.
+- A table with a generated column needs its other columns named in the
+  `copy`, in both commands, and in the `insert`.
+
+### A table that was dropped
+
+The live database must not have a table of that name. Everything else stays as
+it is.
+
+```sh
+set -o pipefail
+kubectl exec -n <namespace> <cluster>-restore-1 -c postgres -- \
+  pg_dump -Fc -d app -t public.orders |
+kubectl exec -i -n <namespace> <primary> -c postgres -- \
+  pg_restore -d app --single-transaction
+```
+
+Foreign keys of other tables that pointed at it are not in this dump; add them
+again by hand.
 
 ### The whole database
 
@@ -172,19 +203,32 @@ This throws away everything written since the target time. Stop the
 application first, so that nothing writes or holds a lock.
 
 ```sh
+umask 077
+dump="$(mktemp -d)/app.dump"
 kubectl exec -n <namespace> <cluster>-restore-1 -c postgres -- \
-  pg_dump -Fc -d app > app.dump
+  pg_dump -Fc -d app > "$dump" &&
 kubectl exec -i -n <namespace> <primary> -c postgres -- \
-  pg_restore -d app --clean --if-exists --single-transaction < app.dump
+  pg_restore -d app --clean --if-exists --single-transaction < "$dump"
+echo "$dump"
 ```
 
 - It runs in one transaction: an error leaves the live database as it was.
 - A table created after the target time is not in the dump and stays.
-- `app.dump` holds the data in clear text. Delete it afterwards.
+- The dump holds the data in clear text, for Keycloak also password hashes and
+  keys. Keep it out of the repository, and delete it afterwards.
 
-Stopping Keycloak has not been tried. Its operator owns the pods, so the way
-to try is `flux suspend kustomization keycloak`, then `spec.instances: 0` on
-the `Keycloak` object, and `flux resume` at the end.
+For Keycloak, stop and start look like this. **Not tried**: check that the pod
+`keycloak-0` is gone before you go on.
+
+```sh
+flux suspend kustomization keycloak
+kubectl patch keycloak keycloak -n keycloak --type merge -p '{"spec":{"instances":0}}'
+```
+
+```sh
+kubectl patch keycloak keycloak -n keycloak --type merge -p '{"spec":{"instances":1}}'
+flux resume kustomization keycloak
+```
 
 ## 5. Clean up
 
@@ -199,7 +243,8 @@ the copy running either; with one instance it blocks draining its node.
 
 ## When it goes wrong
 
-- **The copy never becomes Ready.** Read the log of the recovery job:
+- **The copy never becomes Ready.** Read the log of the recovery job (command
+  not tried):
   `kubectl logs -n <namespace> -l cnpg.io/cluster=<cluster>-restore --all-containers --tail=50`.
 - **`recovery ended before configured recovery target was reached`.** Not seen
   here; PostgreSQL stops this way when the archive holds no transaction after
