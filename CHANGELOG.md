@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.2](https://github.com/msavdert/homelab/compare/v0.21.1...v0.21.2) (2026-12-25)
+
+
+### Documentation
+
+* bring the working rules in line with practice ([#136](https://github.com/msavdert/homelab/issues/136)) ([902327c](https://github.com/msavdert/homelab/commit/902327c98dd924b58bbe5f48dda07df411beba29))
+* start page by task, short handoff outside the site ([#138](https://github.com/msavdert/homelab/issues/138)) ([308dffc](https://github.com/msavdert/homelab/commit/308dffc6f78b93c128be42fcf900dce679daa7a0))
+
 ## [0.21.1](https://github.com/msavdert/homelab/compare/v0.21.0...v0.21.1) (2026-12-25)
 
 
