@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/msavdert/homelab/compare/v0.21.0...v0.21.1) (2026-12-25)
+
+
+### Bug fixes
+
+* **kubernetes:** protect volumes, retry failed releases, narrow Secret access ([#133](https://github.com/msavdert/homelab/issues/133)) ([eeea28a](https://github.com/msavdert/homelab/commit/eeea28a1f0394d6a206fcdb6740afda791b58f35))
+
 ## [0.21.0](https://github.com/msavdert/homelab/compare/v0.20.0...v0.21.0) (2026-12-25)
 
 
