@@ -12,7 +12,8 @@ is not the page: that is a phase of its own, with a decision first.
 
 | Last verified | How |
 |---|---|
-| files, route, secret and login in this form | live, in use by Homepage; the login also by Grafana |
+| files, route and secret in this form | live, in use by Homepage |
+| login with Keycloak | live for Homepage and Grafana, but their clients were made another way |
 | the manifests on this page | built and checked against their schemas with a made-up name, 2026-12-25; not deployed |
 | this page from start to finish | not run; the first application of the owner's own will do it |
 
@@ -283,8 +284,8 @@ is in.
 Its documentation names the redirect URI it needs. These steps are written
 from the two clients that exist; done by hand like this they were not tried:
 
-1. In the [administration console](https://keycloak.lab.savdert.com/admin/),
-   realm `lab`, create a client: type OpenID Connect, ID `<app>`, client
+1. In the [administration console](https://keycloak.lab.savdert.com/admin/)
+   (login: item `keycloak`, vault `homelab-cluster`), realm `lab`, create a client: type OpenID Connect, ID `<app>`, client
    authentication on, only the standard flow, the redirect URI from the
    application's documentation, web origin `https://<app>.lab.savdert.com`.
 2. Copy the client secret from its tab "Credentials" straight into item
@@ -305,7 +306,8 @@ from the two clients that exist; done by hand like this they were not tried:
     ```
 
     In `realmimport.yaml` next to it, under `placeholders`, and under `clients`
-    a copy of the entry `homepage` with the new ID and addresses:
+    a copy of the entry `homepage` with the new ID and addresses. `<APP>` is the
+    name in capitals, with `_` for `-`:
 
     ```yaml
         <APP>_CLIENT_SECRET:
@@ -358,7 +360,7 @@ is what `keycloak-db` is. A second one needs answers that do not exist yet:
 - **Shared files or a copy.** D39 wants a shared Flux component when the second
   application needs a database.
 - **Which version.** `keycloak-db` is held on PostgreSQL 18 for Keycloak only
-  (D59). A new cluster would start on another version.
+  (D59). Whether a new cluster starts on 18 or 19 is open.
 - **The pages** for restoring, replacing and rebuilding name two clusters. A
   third has to be in them.
 
@@ -426,8 +428,9 @@ Not tried yet.
    in one pull request. Flux deletes what it created.
 3. What carries `prune: disabled` stays, on purpose. Look at the data once
    more, then delete the claim and the namespace by hand.
-4. Delete the client in Keycloak and its entries in `realm-lab/app/`, then the
-   item in 1Password.
+4. Delete the client in Keycloak, and remove its entries in `realm-lab/app/`
+   with a pull request. Only after that is applied, delete the item in
+   1Password: the Secret of realm `lab` fails as a whole if one item is missing.
 
 This is not for an application with a database: with its directory Flux would
 also remove the key and the settings of its archive while the database still
