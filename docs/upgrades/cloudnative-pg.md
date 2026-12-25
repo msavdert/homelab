@@ -55,11 +55,11 @@ does it support, were metrics or fields renamed, which defaults changed. For
 | one rolling update of every cluster | expected, planned for |
 | Kubernetes 1.35 to 1.37 | 1.36.8 |
 | `cnpg_collector_sync_replicas` counts differently | no alert uses it |
-| `smartShutdownTimeout` defaults to 0 instead of 180 | new clusters only; both clusters keep 180 |
+| `smartShutdownTimeout` defaults to 0 instead of 180 | both clusters keep 180, in Git since D62 |
 | `CONNECT` is revoked from `PUBLIC` | only for clusters created with `initdb` |
 
-The last two matter for a cluster created later. One rebuilt from Git gets
-`smartShutdownTimeout: 0`, so its replicas do not wait for clients. In one
+The last two matter for a cluster created later. One whose manifest does not
+set `smartShutdownTimeout` gets 0, so its replicas do not wait for clients. In one
 created with `initdb`, a role such as `obenhub_monitor` has to be granted
 `CONNECT` first.
 

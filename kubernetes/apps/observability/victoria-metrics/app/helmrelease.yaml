@@ -90,6 +90,10 @@ spec:
     # Flux, External Secrets and cert-manager object, for the group
     # platform.rules (D61): lab_platform_object_info.
     kube-state-metrics:
+      # Without this collector the chart's role cannot read Secrets (D62).
+      # Lost: the Secret count in two of the Kubernetes dashboards.
+      collectorsExclude:
+        - secrets
       rbac:
         extraRules:
           - apiGroups: ["postgresql.cnpg.io"]
@@ -332,6 +336,16 @@ spec:
           access: proxy
           url: http://victoria-logs-single-server.observability.svc:9428
     grafana:
+      # A Role in this namespace instead of a ClusterRole that reads every
+      # Secret of the cluster; the sidecars look for ConfigMaps only, and
+      # all dashboards and datasources are in this namespace (D62).
+      rbac:
+        namespaced: true
+      sidecar:
+        dashboards:
+          resource: configmap
+        datasources:
+          resource: configmap
       # Installed from grafana.com at every start (GF_PLUGINS_PREINSTALL_SYNC);
       # signed, no unsigned-plugin setting.
       plugins:

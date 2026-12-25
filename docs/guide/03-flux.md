@@ -65,7 +65,9 @@ before Flux, and a namespace Flux does not own can never be pruned.
   `--feature-gates=DisableChartDigestTracking=true`. Without it, Flux
   writes the chart version as `1.20.4+<digest>`, and Cilium and
   flux-operator carry that version in their pod labels, so every adoption
-  would restart their pods (D33, "When it goes wrong").
+  would restart their pods (D33, "When it goes wrong"). The second gate,
+  `DefaultToRetryOnFailure=true`, makes helm-controller try a failed
+  install or upgrade again every five minutes (D62).
 
 ### 3. The HelmReleases
 
@@ -90,7 +92,9 @@ $ kubectl kustomize kubernetes/apps/kube-system/cilium/app | grep cilium-values
 The two HelmReleases and the FluxInstance carry
 `kustomize.toolkit.fluxcd.io/prune: disabled`. Removing a line from a
 `kustomization.yaml` then cannot uninstall Cilium or Flux; removing them is
-a deliberate step by hand.
+a deliberate step by hand. The two PostgreSQL `Cluster` objects and the
+namespaces `database`, `keycloak` and `observability` carry it too, because
+their local volumes would go with them (D62).
 
 ### 4. Bootstrap
 

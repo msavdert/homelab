@@ -65,8 +65,9 @@ Flux applies the files when they are merged to `main`.
 ### 1. The stack
 
 `kubernetes/apps/observability/victoria-metrics/`, Flux Kustomization
-`victoria-metrics` (after `external-secrets-stores`,
-`envoy-gateway-gateway` and `keycloak-realm-lab`):
+`victoria-metrics` (after `external-secrets-stores` and
+`envoy-gateway-gateway`; not after Keycloak, so that monitoring can be
+changed while Keycloak is down, D62):
 
 - `ocirepository.yaml`: the chart from
   `oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack`,
@@ -92,6 +93,9 @@ Flux applies the files when they are merged to `main`.
     Grafana's ini parser strips bare single quotes; written as `'Admin'`,
     JMESPath would look up a field `Admin`, find none, and
     `role_attribute_strict` would refuse every login.
+  - Grafana and kube-state-metrics cannot read Secrets outside this
+    namespace (`rbac.namespaced`, `collectorsExclude`, D62). A dashboard
+    ConfigMap has to be in namespace `observability`.
 - `externalsecret.yaml`: Secret `grafana` from item `grafana`.
 - `httproute.yaml`: `grafana.lab.savdert.com`, with the
   `gethomepage.dev/*` annotations that put Grafana on the start page.

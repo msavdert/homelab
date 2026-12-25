@@ -8,5 +8,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: keycloak
+  annotations:
+    # Never pruned: the namespace holds local volumes (D62).
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     pod-security.kubernetes.io/enforce: restricted

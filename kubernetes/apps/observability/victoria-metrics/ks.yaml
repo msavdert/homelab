@@ -11,8 +11,6 @@ spec:
     - name: external-secrets-stores
     # The HTTPRoute CRD and Gateway lab (D34).
     - name: envoy-gateway-gateway
-    # Grafana's login redirects to realm lab (D43).
-    - name: keycloak-realm-lab
   interval: 1h
   retryInterval: 2m
   timeout: 15m
