@@ -209,10 +209,7 @@ because the dependency became Ready first.
   is Ready, then return the operator. If the Flux controllers cannot apply
   that revert themselves, apply the reverted `fluxinstance.yaml` with
   `kubectl apply --server-side --force-conflicts`.
-- **Rebuild from nothing.** The rebuild in [Cluster](02-cluster.md) ends
-  with `mise run bootstrap:secrets` and `mise run bootstrap:flux`, after
-  which Flux takes over. Run end to end on 2026-11-17
-  ([Rebuild](11-rebuild.md)).
+- **Rebuild from nothing**: [Rebuild the cluster](../operate/rebuild.md).
 
 ## When it goes wrong
 

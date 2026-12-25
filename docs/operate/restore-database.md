@@ -5,10 +5,9 @@ the cluster itself still runs. The archive is restored into a temporary
 cluster next to the live one, and the missing data is copied back. The live
 cluster keeps running until you copy.
 
-If the database cluster itself is gone, this is not the page. How a new
-cluster recovers from the archive is in [Rebuild](../guide/11-rebuild.md),
-"What this adds" and "Day-two tasks". Do not follow its steps for one lost
-database: they destroy all three nodes.
+If the nodes are gone, see [Rebuild the cluster](rebuild.md). If only the
+database cluster is gone, see [Replace a lost database
+cluster](replace-database.md).
 
 | Last verified | How |
 |---|---|

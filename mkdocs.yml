@@ -9,6 +9,8 @@ nav:
   - Overview: index.md
   - Operate:
       - Restore a database: operate/restore-database.md
+      - Replace a lost database cluster: operate/replace-database.md
+      - Rebuild the cluster: operate/rebuild.md
       - Monthly maintenance: maintenance.md
   - Architecture: architecture.md
   - Decisions: decisions.md

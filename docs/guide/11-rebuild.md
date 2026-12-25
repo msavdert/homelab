@@ -25,12 +25,14 @@ are the generation in use; a rebuild moves the archive name to the next
 one (D45, "Changed on 2026-12-25"). In the drill below both names moved in
 the same pull request.
 
+This page is the record of that drill. To rebuild the cluster today, follow
+[Rebuild the cluster](../operate/rebuild.md).
+
 ## Before you start
 
 - The owner's go-ahead: the drill destroys VMs 201 to 203.
 - A pull request that moves the archive `serverName` of both clusters to
-  the next generation is open, green and not merged ("Day-two tasks", "The
-  next rebuild"). Merged early, the running clusters would start writing
+  the next generation is open, green and not merged. Merged early, the running clusters would start writing
   to the next generation, and it would no longer be empty for the rebuild.
 - In both `cluster.yaml` files, `externalClusters` names the generation in
   use, and the image has the major version that wrote it.
@@ -87,7 +89,6 @@ pull request with the next archive names (here #56, generation 2), before
 
 ### 3. Rebuild
 
-The same tasks as the Cluster guide, "Rebuild the cluster from nothing".
 Times from the drill (UTC):
 
 | Step | Command | Took |
@@ -183,11 +184,7 @@ With `bootstrap.recovery` still in Git, `flux reconcile ks postgres` and
 
 ## Day-two tasks
 
-- **The next rebuild.** One pull request that changes only
-  `spec.plugins[].parameters.serverName` to the next generation: on
-  2026-12-25 that is `postgres-g4` and `keycloak-db-g3`. Check that
-  `externalClusters` names the generation before it. Merge it after the
-  destroy, never before.
+- **The next rebuild.** [Rebuild the cluster](../operate/rebuild.md).
 - **After a rebuild or a major upgrade**, once the new generation has a
   completed base backup, move `externalClusters[].plugin.parameters.
   serverName` to it. The running cluster is not affected; the field is
