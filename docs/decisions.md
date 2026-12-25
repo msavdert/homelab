@@ -1532,9 +1532,11 @@ first cleanup on k8s-3 took its disk from 75 to 48 percent).
   holds it there.
 - **What is lost.** About five minutes without writes. Once 19 has taken
   writes, going back to 18 means restoring `postgres-g2` and losing them.
-- **A failed attempt** sends a WAL segment to the new name. A retry then
-  needs the next name, and the old generation a new base backup right after
-  the revert.
+- **The last WAL of 18 can land under the new name**, because both fields
+  change while 18 still runs (seen on kind in a failed attempt). So a WAL
+  switch is forced just before the merge, and a restore on 19 starts from
+  the first base backup of 19. After a failed attempt a retry needs the next
+  name, and the old generation a new base backup right after the revert.
 - **Over.** Logical replication into a second cluster, which avoids most
   of the interruption but needs a second set of volumes and a change of
   the name clients use, for a practice database; and dump and restore,
