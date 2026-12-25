@@ -227,8 +227,8 @@ the owner.
   after they had signed in to Grafana; going back to 0.98.1 now loses the metrics.
 
   Left open:
-  - Homepage 2.11.0 (#119) from 2026-12-25 and mise-action 5.7.0 (#120) from
-    2026-12-26: they wait for the three days of D57.
+  - mise-action 5.7.0 (#120) from 2026-12-26 23:46 UTC: it waits for the
+    three days of D57. Homepage 2.11.0 (#119) was merged on 2026-12-25.
   - Talos 1.15 is an upgrade drill. 1.15.0 came out on 2026-12-23 and moves
     the kernel from 6.18 to 7.3; no statement was found that Cilium 1.20.6
     runs on it. The owner agreed on 2026-12-25 to wait for 1.15.1.

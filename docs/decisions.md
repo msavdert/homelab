@@ -1650,3 +1650,45 @@ characters for 40 alerts with long texts; the metric configuration run in
 kube-state-metrics 2.20.0 against the lab, one series for each object; and
 the gate of phase 19 on 2026-12-25. Open: when Telegram delivery itself
 fails, nothing else reports it (the owner does not need that for now).
+
+## D62 Guard rails: volumes are not pruned, failed releases retry, fewer readers of Secrets
+
+Decided 2026-12-25, between phases, from the review of the same day.
+
+- **Pruning.** The two PostgreSQL `Cluster` objects and the namespaces
+  `database`, `keycloak` and `observability` carry
+  `kustomize.toolkit.fluxcd.io/prune: disabled`. A wrong merge that drops
+  one of them, or its Kustomization, leaves it running; without the
+  annotation the local volumes would go with it. Removing one on purpose is
+  a step by hand. The metrics volume belongs to its `VMSingle` and still
+  goes with the HelmRelease; the claim of the logs has no owner and stays.
+- **Retries.** helm-controller runs with `DefaultToRetryOnFailure=true`. By
+  default one failed install or upgrade is final until the chart or the
+  values change. Now it is tried again every five minutes, without rollback
+  or uninstall. One gate instead of a `strategy` in every HelmRelease. A
+  release that keeps failing still reaches `PlatformObjectNotReady` (D61),
+  assumed from its `for` of 20 minutes, not tested.
+- **Monitoring without Keycloak.** Kustomization `victoria-metrics` no
+  longer waits for `keycloak-realm-lab`. The login needs the realm when
+  somebody signs in, not when Grafana starts, and monitoring has to be
+  changeable while Keycloak is down. `local-path-provisioner`, which came
+  through Keycloak, is now named. In a rebuild monitoring starts while the
+  databases still recover, so their alerts may fire meanwhile (assumed).
+- **Secrets.** The chart let Grafana and kube-state-metrics read every
+  Secret in the cluster. Grafana gets a Role in `observability`
+  (`rbac.namespaced`), and its sidecars look for ConfigMaps only. The
+  chart's Role still names Secrets, so Grafana can read those of its own
+  namespace, Alertmanager's among them. kube-state-metrics loses the
+  collector `secrets`, and with it the Secret count in two dashboards.
+- **`smartShutdownTimeout: 180`** on both clusters: the value they already
+  have. CloudNativePG 1.31 made the default 0, so a cluster rebuilt from
+  Git would have behaved differently. Whether 0 is better is for a drill.
+
+Evidence: read (helm-controller v1.7.3: `features.go`, `atomic_release.go`,
+HelmRelease specification; kustomize-controller v1.10.3: Kustomization
+specification and controller; CloudNativePG 1.31.0 release notes and
+source; the Grafana and kube-state-metrics charts inside
+victoria-metrics-k8s-stack 0.101.0). Tested: the chart rendered with the
+old and the new values differs only in these roles, the sidecars' resource
+and the list of collectors; before the change `kubectl auth can-i list
+secrets -A` said yes for both service accounts.

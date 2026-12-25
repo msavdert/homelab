@@ -29,10 +29,12 @@ spec:
       # version in a pod label (helm.sh/chart: Cilium, flux-operator) would
       # then roll every pod when Flux adopts a release installed by
       # bootstrap, and again whenever a tag is pushed anew (D33).
+      # DefaultToRetryOnFailure: a failed install or upgrade is tried again
+      # every five minutes instead of staying failed (D62).
       - target:
           kind: Deployment
           name: helm-controller
         patch: |
           - op: add
             path: /spec/template/spec/containers/0/args/-
-            value: --feature-gates=DisableChartDigestTracking=true
+            value: --feature-gates=DisableChartDigestTracking=true,DefaultToRetryOnFailure=true
