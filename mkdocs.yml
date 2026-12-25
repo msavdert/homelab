@@ -7,12 +7,14 @@ theme:
   name: material
 nav:
   - Overview: index.md
+  - Operate:
+      - Restore a database: operate/restore-database.md
+      - Monthly maintenance: maintenance.md
   - Architecture: architecture.md
   - Decisions: decisions.md
   - Roadmap: roadmap.md
   - Host: host.md
   - Standards: standards.md
-  - Monthly maintenance: maintenance.md
   - Guide:
       - 00 Repository: guide/00-repository.md
       - 01 Nodes: guide/01-nodes.md

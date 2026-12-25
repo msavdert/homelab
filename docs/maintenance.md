@@ -90,12 +90,8 @@ the table.
 ## 4. Database practice
 
 Restore one cluster into a temporary one, alternating between `postgres` and
-`keycloak-db`, with the manifest of [Database](guide/07-database.md),
-"Check", step 3, without `recoveryTarget`. For `keycloak-db` change the
-namespace to `keycloak`, the name to `keycloak-db-restore`, and take
-`imageName`, `storage.size` and `serverName` from
-`kubernetes/apps/keycloak/keycloak/app/cluster.yaml`. That variant has not
-been run yet.
+`keycloak-db`: [Restore a database](operate/restore-database.md), steps 1 to
+3, without `recoveryTarget`. For `keycloak-db` this has not been run yet.
 
 Record how long it took and the last transaction it holds, on the copy:
 

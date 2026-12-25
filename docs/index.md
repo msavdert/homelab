@@ -19,7 +19,7 @@ disposable; the procedures are what matter.
 | put an application on the start page | [Homepage](guide/09-homepage.md#3-put-an-application-on-the-page) |
 | add a secret | [Secrets](guide/04-secrets.md#day-two-tasks), "Add a secret" |
 | connect to a database, or take a backup now | [Database](guide/07-database.md#day-two-tasks) |
-| restore a database to a point in time | [Database](guide/07-database.md#day-two-tasks), "Restore"; take the image and the archive name from the live cluster's `cluster.yaml`. For `keycloak-db`: [Monthly maintenance](maintenance.md#4-database-practice), not run yet |
+| restore a database to a point in time | [Restore a database](operate/restore-database.md) |
 | search the logs | [Logs](guide/15-logs.md#day-two-tasks) |
 | silence an alert, or add a rule | [Alerting](guide/12-alerting.md#day-two-tasks) |
 | upgrade Talos or Kubernetes | [Talos and Kubernetes](upgrades/kubernetes.md) |
