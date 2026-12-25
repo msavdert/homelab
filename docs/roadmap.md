@@ -1407,7 +1407,8 @@ renewing a certificate. Today all three are silent. Opened by the owner on
 - For gate 5 only: permission to create one more check on healthchecks.io.
   The API key can change every check of the account, so the rule of phase 12
   holds: show the call first, create one check, touch no other. Without it
-  the phase closes without gate 5, and the gap stays recorded.
+  the phase closes without gate 5, and the gap stays recorded. The owner
+  decided on 2026-12-25 that it is not needed for now.
 
 **Read first**
 - kube-state-metrics custom resource state for the version the chart ships;

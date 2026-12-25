@@ -58,3 +58,4 @@ under "Guide" in the navigation:
 - [15 Logs](guide/15-logs.md)
 - [16 Control plane metrics](guide/16-control-plane.md)
 - [17 obenhub reader](guide/17-obenhub-reader.md)
+- [19 Platform alerts](guide/19-platform-alerts.md)
