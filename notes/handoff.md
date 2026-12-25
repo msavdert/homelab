@@ -31,7 +31,8 @@ Last updated: 2026-12-25.
   [When an alert arrives](../docs/operate/alerts.md),
   [Add an application](../docs/operate/add-application.md) and
   [Quick reference](../docs/operate/reference.md) are done, and with them item
-  15. Next are items 16 to 18. Task pages go in `docs/operate/` (Standards, "Task
+  15. Item 16 is phase 20 (agent limits), open since 2026-12-25; then items 17
+  and 18. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
