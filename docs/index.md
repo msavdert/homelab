@@ -13,6 +13,7 @@ disposable; the procedures are what matter.
 
 | Task | Where |
 |---|---|
+| find an address, or an everyday command | [Quick reference](operate/reference.md) |
 | check that everything is healthy | [Monthly maintenance](maintenance.md#1-health) |
 | get a `kubeconfig` or `talosconfig` again | [Cluster](guide/02-cluster.md#day-two-tasks), "Lost `talosconfig` or `kubeconfig`" |
 | put an application of my own on the cluster | [Add an application](operate/add-application.md) |

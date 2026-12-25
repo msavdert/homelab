@@ -8,6 +8,7 @@ theme:
 nav:
   - Overview: index.md
   - Operate:
+      - Quick reference: operate/reference.md
       - When an alert arrives: operate/alerts.md
       - Add an application: operate/add-application.md
       - Restore a database: operate/restore-database.md

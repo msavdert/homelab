@@ -25,12 +25,13 @@ Last updated: 2026-12-25.
 - The review of 2026-12-25 sets the order of work. Its report is on the box only
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
   January items, guard rails (D62), what `check` proves (D63) and the rules
-  (D64) are done. The documentation is in progress: this page, the
+  (D64) are done. The documentation is in its new form: this page, the
   start page and [Restore a database](../docs/operate/restore-database.md),
   [Rebuild the cluster](../docs/operate/rebuild.md),
-  [When an alert arrives](../docs/operate/alerts.md) and
-  [Add an application](../docs/operate/add-application.md) are done; a short
-  reference is next. Task pages go in `docs/operate/` (Standards, "Task
+  [When an alert arrives](../docs/operate/alerts.md),
+  [Add an application](../docs/operate/add-application.md) and
+  [Quick reference](../docs/operate/reference.md) are done, and with them item
+  15. Next are items 16 to 18. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
