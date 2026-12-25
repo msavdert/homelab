@@ -4,8 +4,8 @@ Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
 Last updated: 2026-12-25, after phase 18 (below).
-Phases 0 to 13 and 15 to 18 are done; no phase is open; 14 is deferred by
-the owner.
+Phases 0 to 13 and 15 to 18 are done; 19 (platform alerts) is open since
+2026-12-25; 14 is deferred by the owner.
 
 ## How to start a session
 
@@ -395,7 +395,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13 and 15 to 18 are done; none is open; 14 is deferred by
+- Phases 0 to 13 and 15 to 18 are done; 19 is open; 14 is deferred by
   the owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.

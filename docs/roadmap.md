@@ -46,6 +46,7 @@ Each phase lists:
 | 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
+| 19 Platform alerts | open since 2026-12-25 |
 
 ## Phase 0: repository foundation
 
@@ -1394,3 +1395,58 @@ is not part of it (D59).
    `keycloak-db` is healthy on 18.7.
 
 **Guide**: `docs/upgrades/postgresql-major.md`.
+
+## Phase 19: platform alerts
+
+The lab says so when it stops applying Git, stops syncing a secret or stops
+renewing a certificate. Today all three are silent. Opened by the owner on
+2026-12-25, to be finished before the wildcard certificate renews on
+2027-01-16.
+
+**Needs from the owner**
+- For gate 5 only: permission to create one more check on healthchecks.io.
+  The API key can change every check of the account, so the rule of phase 12
+  holds: show the call first, create one check, touch no other. Without it
+  the phase closes without gate 5, and the gap stays recorded.
+
+**Read first**
+- kube-state-metrics custom resource state for the version the chart ships;
+  the Flux monitoring example.
+- When `Ready` changes in Flux, External Secrets and cert-manager.
+- Alertmanager's Telegram receiver: template and length limit.
+
+**Build**
+- The `Ready` condition of Flux, External Secrets and cert-manager objects
+  as series, rules on them, and unit tests.
+- A Telegram message that stays below 4096 characters.
+- With the owner's permission: a report outside Telegram when Telegram
+  delivery fails.
+
+**Decide here**
+- Recorded as D61. The way of the delivery report is added to it.
+
+**Prove here**
+- That the series exist for every object of the eight kinds.
+- That the memory budget of D51 still holds.
+
+**Gate**
+1. The number of `lab_platform_object_info` series equals the number of
+   objects of the eight kinds; vmalert lists `platform.rules` with every rule
+   healthy; `mise run check` passes with the unit tests.
+2. In a temporary namespace: a Kustomization with a path that does not
+   exist, an ExternalSecret whose store does not exist (not a missing item:
+   its retries would use the daily 1Password requests, D49), and a
+   Certificate whose issuer does not exist. Each fires
+   `PlatformObjectNotReady`, and Alertmanager's Telegram counter rises with
+   no failure. A second such Kustomization, suspended after it failed, does
+   not fire. A temporary rule with forty alerts and long descriptions
+   arrives as text, not as the length error. The owner confirms the
+   messages.
+3. The objects and the rule are deleted and the alerts resolve; no other alert fired.
+4. `lab_platform_certificate_renewal_time` equals `status.renewalTime` of
+   all certificates. The overdue rule is proven by unit test only.
+5. With the owner's permission: failing Telegram delivery reaches the owner
+   by another way, and the check recovers.
+6. The memory command of phase 10, gate 5, prints less than 2560 (D51).
+
+**Guide**: `docs/guide/19-platform-alerts.md`.

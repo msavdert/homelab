@@ -18,3 +18,49 @@ spec:
             severity: critical
           annotations:
             summary: No scrape sample has arrived for 5 minutes; vmagent or scraping is down.
+    # Platform objects that stop working without a pod failing (D61). The
+    # series come from kube-state-metrics. max by drops the label ready, so
+    # that an object going between False and Unknown keeps its `for`.
+    - name: platform.rules
+      rules:
+        # 20m: longer than the longest timeout of a Kustomization (15m), so
+        # an ordinary rollout stays quiet. A rebuild, or a slow rollout at the
+        # start of a long dependency chain, can still fire. An object
+        # without a Ready condition has no label ready and counts too.
+        - alert: PlatformObjectNotReady
+          expr: |
+            max by (customresource_kind, object_namespace, object) (
+              lab_platform_object_info{ready!="True", suspended!="true"}
+            ) > 0
+          for: 20m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.customresource_kind }} {{ with $labels.object_namespace }}{{ . }}/{{ end }}{{ $labels.object }} is not Ready"
+        # cert-manager renews at renewalTime. A day later the certificate is
+        # still valid for weeks, and somebody has to look.
+        - alert: CertificateRenewalOverdue
+          expr: |
+            time() - max by (object_namespace, object) (lab_platform_certificate_renewal_time) > 86400
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.object_namespace }}/{{ $labels.object }} should have been renewed more than a day ago"
+        # Without these series the two rules above are silent.
+        - alert: PlatformStateMissing
+          expr: |
+            absent(lab_platform_object_info{customresource_kind="Kustomization"})
+            or absent(lab_platform_object_info{customresource_kind="HelmRelease"})
+            or absent(lab_platform_object_info{customresource_kind="GitRepository"})
+            or absent(lab_platform_object_info{customresource_kind="OCIRepository"})
+            or absent(lab_platform_object_info{customresource_kind="ExternalSecret"})
+            or absent(lab_platform_object_info{customresource_kind="ClusterSecretStore"})
+            or absent(lab_platform_object_info{customresource_kind="Certificate"})
+            or absent(lab_platform_object_info{customresource_kind="ClusterIssuer"})
+            or absent(lab_platform_certificate_renewal_time)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "kube-state-metrics reports no {{ or $labels.customresource_kind \"certificate renewal time\" }}"
