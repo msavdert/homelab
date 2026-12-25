@@ -106,7 +106,9 @@ Times from the drill (UTC):
 The last step is mostly the database recoveries and what waits for them:
 `postgres` was healthy with three instances 6 minutes after Flux, then
 `keycloak-db`, Keycloak, realm `lab` and Homepage; the monitoring stack
-came last. Both the disk image and the installer image of
+came last. Since D62 monitoring no longer waits for Keycloak: expect it
+earlier, and database alerts on Telegram while the recoveries run (assumed,
+not seen yet). Both the disk image and the installer image of
 `talos/patches/cluster.yaml` were Talos v1.14.6 this time. Since then the
 installer image is newer: expect the nodes to run the disk image's version
 and move them with `mise run talos:upgrade k8s-N`, one at a time, after

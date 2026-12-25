@@ -11,6 +11,8 @@ spec:
     - name: external-secrets-stores
     # The HTTPRoute CRD and Gateway lab (D34).
     - name: envoy-gateway-gateway
+    # The metrics volume; victoria-logs inherits it from here.
+    - name: local-path-provisioner
   interval: 1h
   retryInterval: 2m
   timeout: 15m

@@ -1660,8 +1660,8 @@ Decided 2026-12-25, between phases, from the review of the same day.
   `kustomize.toolkit.fluxcd.io/prune: disabled`. A wrong merge that drops
   one of them, or its Kustomization, leaves it running; without the
   annotation the local volumes would go with it. Removing one on purpose is
-  a step by hand. The metrics and logs volumes are protected from the loss
-  of the namespace only, not from the removal of their HelmRelease.
+  a step by hand. The metrics volume belongs to its `VMSingle` and still
+  goes with the HelmRelease; the claim of the logs has no owner and stays.
 - **Retries.** helm-controller runs with `DefaultToRetryOnFailure=true`. By
   default one failed install or upgrade is final until the chart or the
   values change. Now it is tried again every five minutes, without rollback
@@ -1671,7 +1671,9 @@ Decided 2026-12-25, between phases, from the review of the same day.
 - **Monitoring without Keycloak.** Kustomization `victoria-metrics` no
   longer waits for `keycloak-realm-lab`. The login needs the realm when
   somebody signs in, not when Grafana starts, and monitoring has to be
-  changeable while Keycloak is down.
+  changeable while Keycloak is down. `local-path-provisioner`, which came
+  through Keycloak, is now named. In a rebuild monitoring starts while the
+  databases still recover, so their alerts may fire meanwhile (assumed).
 - **Secrets.** The chart let Grafana and kube-state-metrics read every
   Secret in the cluster. Grafana gets a Role in `observability`
   (`rbac.namespaced`), and its sidecars look for ConfigMaps only. The
