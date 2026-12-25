@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.22.0](https://github.com/msavdert/homelab/compare/v0.21.2...v0.22.0) (2026-12-25)
+
+
+### Features
+
+* **kubernetes:** link the lab's alerts to their page ([#145](https://github.com/msavdert/homelab/issues/145)) ([ba7081f](https://github.com/msavdert/homelab/commit/ba7081f54215630b73db8f60f770eb04755b63bf))
+
+
+### Documentation
+
+* add a page for adding an application ([#146](https://github.com/msavdert/homelab/issues/146)) ([39f6874](https://github.com/msavdert/homelab/commit/39f6874f4315492f156beabcc4257253cc77ae6a))
+* add a page for rebuilding the cluster ([#142](https://github.com/msavdert/homelab/issues/142)) ([bc82874](https://github.com/msavdert/homelab/commit/bc82874ff75077751925bbe61e02536faa6f8b2d))
+* add a page for restoring a database ([#139](https://github.com/msavdert/homelab/issues/139)) ([e4296ad](https://github.com/msavdert/homelab/commit/e4296adf883b1653a068fc09d0e9398905814e04))
+* add a page for what to do when an alert arrives ([#143](https://github.com/msavdert/homelab/issues/143)) ([e74a3da](https://github.com/msavdert/homelab/commit/e74a3da4d7e155098c3705e3f3f985d99cf6d6ff))
+* add a quick reference ([#147](https://github.com/msavdert/homelab/issues/147)) ([1658234](https://github.com/msavdert/homelab/commit/1658234c1a43f393f0cb8419c0adda3356096189))
+* record the first restore of keycloak-db ([#141](https://github.com/msavdert/homelab/issues/141)) ([3d10eb6](https://github.com/msavdert/homelab/commit/3d10eb64be5759d8a18a0c79ccf60caa8d0578ab))
+
 ## [0.21.2](https://github.com/msavdert/homelab/compare/v0.21.1...v0.21.2) (2026-12-25)
 
 
