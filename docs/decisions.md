@@ -169,7 +169,7 @@ successor and reads `mkdocs.yml`, so the content stays plain Markdown and
 MkDocs Material remains a drop-in fallback. Evidence: `mise run docs:build`,
 part of `check`.
 
-## D19 Agents: Opus architect, Sonnet implementers, Haiku for mechanical work
+## D19 Agents: Opus architect, Sonnet implementers, Haiku for mechanical work (architect pinned by D65)
 
 Project agents in `.claude/agents/`. Reason and routing rules are in
 `AGENTS.md`. Evidence: docs (Claude Code subagents; Anthropic's model
@@ -1792,3 +1792,35 @@ point and the expressions in `vm-rule-node-exporter`); the review's list of
 releases; pull requests #117 and #121. Judgment: the split of the table.
 Not tested: a firing disk alert, and the labels on a real pull request of the
 hosted Renovate app.
+
+## D65 Agent limits: a hook against plain mistakes, and a pinned architect
+
+Decided 2026-12-25, in phase 20.
+
+**Model.** The architect is `claude-opus-5-6`, by full name, instead of the
+alias `opus` (D19). The alias moves to a new version by itself, so the model
+that makes the decisions could change without a commit. Renovate does not
+track it; a new version is a pull request by hand. A model chosen with
+`/model` still wins over the setting. The subagents keep their aliases: their
+work is specified and checked. The owner's decision.
+
+**Hook.** `.claude/hooks/guard.py` works in a subagent with a list of reading
+commands for the cluster tools (`kubectl`, `talosctl`, `flux`, `helm`,
+`cilium`, `tofu`, `op`) and refuses the rest, because AGENTS.md treats an
+unlisted command that may write as a listed one. For `mise`, `gh`, `aws`,
+`curl`, `wget` and `rclone` it refuses the known forms that write. In every session
+it refuses shell tracing, and the merge of a release, of a pull request that
+is not green, or of one without a passing `Audit:` line. `kubectl exec` is refused in subagents even for reading: its text
+does not show which it is. It is a seat belt, not a boundary: it
+reads the text of a command, so a script file, text piped into a shell or an
+unknown tool passes, and the agent can edit it.
+
+Over: `Bash(...)` deny rules (they apply to the main session as well, and
+cannot look up a pull request).
+
+Evidence: tested on 2026-12-25 in `bypassPermissions` mode: a subagent was
+refused before the command ran, the main session was not, and the Read tool
+was refused `talosconfig`. Documentation (Claude Code, hooks, permissions and
+model configuration): `onFailure: "block"` and the alias. Not tested yet: a
+session started through Remote Control, and a hook that crashes in a live
+session.

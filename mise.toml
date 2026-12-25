@@ -58,6 +58,10 @@ run = [
   "git ls-files -z '*.py' | xargs -0 -r ruff check --force-exclude",
 ]
 
+[tasks."lint:guard"]
+description = "test table of the hook that limits agents (.claude/hooks/guard.py)"
+run = "python3 -B .claude/hooks/guard_test.py"
+
 [tasks."lint:tofu"]
 description = "format check and validate infra/ (no backend, no credentials)"
 dir = "infra"
@@ -174,7 +178,7 @@ done < <(git ls-files 'kubernetes/**vmrule.test.yaml')
 
 [tasks.check]
 description = "everything that can be validated without a cluster, as CI runs it"
-depends = ["docs:build", "lint:alerts", "lint:kubernetes", "lint:python", "lint:schemas", "lint:secrets", "lint:shell", "lint:talos", "lint:tofu"]
+depends = ["docs:build", "lint:alerts", "lint:guard", "lint:kubernetes", "lint:python", "lint:schemas", "lint:secrets", "lint:shell", "lint:talos", "lint:tofu"]
 
 # OpenTofu in infra/. Credentials are references in infra/op.env, resolved
 # per command with the service account of vault homelab.

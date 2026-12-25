@@ -1462,8 +1462,8 @@ belt, not a security boundary. The agent has sudo on the box and can change
 the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
 
 **Needs from the owner**
-- The model of the architect: the alias `opus`, which moves to a new version
-  by itself, or a full model name that changes by pull request.
+- The model of the architect: decided on 2026-12-25, a full model name that
+  changes by pull request (D65).
 - Not part of the gate: a healthchecks.io project for the lab alone. API keys
   are per project, and a check keeps its ping address when it is moved. Until
   then the key of the box can change checks of other projects.

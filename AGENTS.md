@@ -54,8 +54,8 @@ The design was settled before implementation and is recorded in
 
 ## Who does what
 
-The main session is the architect (Opus at medium effort, set in
-`.claude/settings.json` through the `opus` alias). Project subagents are defined in `.claude/agents/`
+The main session is the architect (Opus at medium effort, pinned by its full
+name in `.claude/settings.json`; a new version comes by pull request, D65). Project subagents are defined in `.claude/agents/`
 and replace the machine-wide agents of the same name.
 
 | Agent | Model | Use for |
@@ -102,6 +102,16 @@ Routing rules:
   `grunt` never run them, and their definitions repeat this list; `locate`
   has no shell. A throwaway `kind` cluster with a `KUBECONFIG` of its own is
   not a live system.
+- `.claude/hooks/guard.py` refuses the common forms of these commands in a
+  subagent. In every session it refuses shell tracing (`set -x`) and the merge
+  of a release, of a pull request that is not green, or of one without a
+  passing `Audit:` line. It does not check the age of a release, and it does
+  not see into scripts or SQL clients. It cannot tell a reading `kubectl exec`
+  from a writing one, so it refuses both.
+  A rehearsal passes when `KUBECONFIG` is exported in the same Bash call to
+  a path under `/tmp`. The hook catches mistakes, not intent: when it refuses, stop
+  and report, do not rephrase the command. A new rule needs a case in
+  `guard_test.py`.
 
 ## Changes, releases and updates
 
