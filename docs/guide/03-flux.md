@@ -178,7 +178,8 @@ because the dependency became Ready first.
 
 ## Day-two tasks
 
-- **Add an application.** For a chart:
+- **Add an application.** The whole way, with address, secret and database, is
+  in [Add an application](../operate/add-application.md). For a chart:
   1. Create `kubernetes/apps/<namespace>/<app>/app/` with
      `ocirepository.yaml` (the chart URL and an exact `tag`, which Renovate
      follows), `helmrelease.yaml` (`chartRef` to it) and

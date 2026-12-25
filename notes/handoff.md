@@ -27,9 +27,10 @@ Last updated: 2026-12-25.
   January items, guard rails (D62), what `check` proves (D63) and the rules
   (D64) are done. The documentation is in progress: this page, the
   start page and [Restore a database](../docs/operate/restore-database.md),
-  [Rebuild the cluster](../docs/operate/rebuild.md) and
-  [When an alert arrives](../docs/operate/alerts.md) are done; pages for adding
-  an application and a short reference are next. Task pages go in `docs/operate/` (Standards, "Task
+  [Rebuild the cluster](../docs/operate/rebuild.md),
+  [When an alert arrives](../docs/operate/alerts.md) and
+  [Add an application](../docs/operate/add-application.md) are done; a short
+  reference is next. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
@@ -44,6 +45,8 @@ Last updated: 2026-12-25.
 
 ## Not verified
 
+- The page "Add an application" from start to finish; its manifests were only
+  validated. The first application of the owner's own proves it.
 - The page "Replace a lost database cluster", and what the table at the top of
   "Rebuild the cluster" lists as not run.
 - On the page "Restore a database": copying data back on the live cluster
