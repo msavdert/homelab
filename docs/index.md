@@ -15,6 +15,7 @@ disposable; the procedures are what matter.
 |---|---|
 | check that everything is healthy | [Monthly maintenance](maintenance.md#1-health) |
 | get a `kubeconfig` or `talosconfig` again | [Cluster](guide/02-cluster.md#day-two-tasks), "Lost `talosconfig` or `kubeconfig`" |
+| put an application of my own on the cluster | [Add an application](operate/add-application.md) |
 | expose a service under `lab.savdert.com` | [Ingress](guide/05-ingress.md#day-two-tasks), "Expose a service" |
 | put an application on the start page | [Homepage](guide/09-homepage.md#3-put-an-application-on-the-page) |
 | add a secret | [Secrets](guide/04-secrets.md#day-two-tasks), "Add a secret" |

@@ -27,13 +27,18 @@ Last updated: 2026-12-25.
   January items, guard rails (D62), what `check` proves (D63) and the rules
   (D64) are done. The documentation is in progress: this page, the
   start page and [Restore a database](../docs/operate/restore-database.md),
-  [Rebuild the cluster](../docs/operate/rebuild.md) and
-  [When an alert arrives](../docs/operate/alerts.md) are done; pages for adding
-  an application and a short reference are next. Task pages go in `docs/operate/` (Standards, "Task
+  [Rebuild the cluster](../docs/operate/rebuild.md),
+  [When an alert arrives](../docs/operate/alerts.md) and
+  [Add an application](../docs/operate/add-application.md) are done; a short
+  reference is next. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
 
+- A database for a new application needs a phase first: `initdb` cannot be
+  switched to `recovery` on a running cluster (D45), so it has no way back in a
+  rebuild yet, and D39 asks for a shared component. The page "Add an
+  application" stops there. An application without a login needs a record (D41).
 - mise-action 5.7.0 (#120) may be merged from 2026-12-26 23:46 UTC (D57).
 - Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
   no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
@@ -44,6 +49,8 @@ Last updated: 2026-12-25.
 
 ## Not verified
 
+- The page "Add an application" from start to finish; its manifests were only
+  validated. The first application of the owner's own proves it.
 - The page "Replace a lost database cluster", and what the table at the top of
   "Rebuild the cluster" lists as not run.
 - On the page "Restore a database": copying data back on the live cluster
