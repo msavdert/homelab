@@ -1530,8 +1530,11 @@ first cleanup on k8s-3 took its disk from 75 to 48 percent).
   different images. `postgres-g2` stays as the restore point of 18.
 - **`keycloak-db` stays on 18** until Keycloak supports 19; a Renovate rule
   holds it there.
-- **What is lost.** About five minutes without writes. Once 19 has taken
-  writes, going back to 18 means restoring `postgres-g2` and losing them.
+- **What is lost.** About five minutes in which the whole cluster is down,
+  reads included. Once 19 has taken writes, going back to 18 means
+  restoring `postgres-g2`, which ends at the WAL switch before the merge,
+  and losing everything after it. The plugin also deletes the `Backup`
+  objects of the old generation; its files in the bucket stay.
 - **The last WAL of 18 can land under the new name**, because both fields
   change while 18 still runs (seen on kind in a failed attempt). So a WAL
   switch is forced just before the merge, and a restore on 19 starts from
@@ -1547,3 +1550,9 @@ attempt and the way back; the lab, 2026-12-25: the last backup restored on
 18.7 in 77 s and upgraded to 19.0 in 73 s with one instance, hashes of all
 user tables identical, `pg_dump` and writes worked). Not tested before the
 merge: replicas and archiving on the lab itself (phase 18, "Prove here").
+Read: CloudNativePG 1.31, "PostgreSQL Upgrades" (the plugin does not
+separate archives by itself; replicas are cloned again; no recovery to a
+point in time across major versions); PostgreSQL 19.0 release notes,
+"Migration to Version 19"; Keycloak's database page, which lists
+PostgreSQL 14 to 18. That the alternatives are not worth their cost here is
+judgment.

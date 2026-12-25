@@ -1346,7 +1346,7 @@ is not part of it (D59).
 
 **Needs from the owner**
 - Nothing more. The owner saw the plan, the expected interruption (about
-  five minutes without writes) and what going back costs.
+  five minutes without the database) and what going back costs.
 
 **Read first**
 - PostgreSQL 19 release notes, "Migration to Version 19".
@@ -1374,6 +1374,8 @@ is not part of it (D59).
 - An on-demand backup of `postgres` completes on 18.7, and the hashes of
   all user tables are recorded.
 - The prefix `cnpg/postgres-g3/` is empty, and no node has DiskPressure.
+- Immediately before the merge, `select pg_switch_wal()`; the segment is
+  seen in `pg_stat_archiver`, so `postgres-g2` is complete up to there.
 
 **Gate**
 1. `kubectl get cluster -n database postgres` is healthy with three of
@@ -1386,7 +1388,8 @@ is not part of it (D59).
 4. That backup restores into a temporary cluster on 19.0 with the same
    hashes; the temporary cluster is deleted.
 5. `obenhub_monitor` is reconciled and connected, the CloudNativePG metrics
-   of all three instances are scraped, and no alert is firing.
+   of all three instances are scraped with
+   `cnpg_collector_last_collection_error` at 0, and no alert is firing.
 6. Every Flux Kustomization is Ready on the merged commit, and
    `keycloak-db` is healthy on 18.7.
 

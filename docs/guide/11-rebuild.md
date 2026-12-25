@@ -174,9 +174,11 @@ With `bootstrap.recovery` still in Git, `flux reconcile ks postgres` and
 ## Day-two tasks
 
 - **The next rebuild.** One pull request: `externalClusters[].plugin.
-  parameters.serverName` to the last generation (`postgres-g2`), the
-  archive `serverName` to the next (`postgres-g3`), the same for
-  `keycloak-db`. Merge it after the destroy, never before.
+  parameters.serverName` to the last generation, the archive `serverName`
+  to the next. For `postgres` that is from `postgres-g3` to `postgres-g4`
+  since the upgrade to PostgreSQL 19 (D59), for `keycloak-db` from
+  `keycloak-db-g2` to `keycloak-db-g3`. The image has to be of the major
+  version that wrote the archive. Merge it after the destroy, never before.
 - **Old generations.** The plugin does not prune them: the 6b retention
   run on generation 2 left the generation 1 prefixes unchanged
   (2026-11-19, Database guide). Keep the previous
