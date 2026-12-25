@@ -35,6 +35,10 @@ Last updated: 2026-12-25.
 
 ## Left open
 
+- A database for a new application needs a phase first: `initdb` cannot be
+  switched to `recovery` on a running cluster (D45), so it has no way back in a
+  rebuild yet, and D39 asks for a shared component. The page "Add an
+  application" stops there. An application without a login needs a record (D41).
 - mise-action 5.7.0 (#120) may be merged from 2026-12-26 23:46 UTC (D57).
 - Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
   no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
