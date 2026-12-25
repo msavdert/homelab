@@ -122,9 +122,11 @@ done < <(git ls-files 'kubernetes/**kustomization.yaml')
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
 mkdir -p "$cache"
 # A kind without a schema is an error, not a skip.
+# The catalog comes first: only found schemas are cached, and with `default`
+# first every custom kind would ask there again on each run.
 kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION" \
-  -schema-location default \
   -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS_CATALOG_COMMIT/{% raw %}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{% endraw %}.json" \
+  -schema-location default \
   "$tmp"
 '''
 
