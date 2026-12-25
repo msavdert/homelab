@@ -13,7 +13,7 @@ database cluster is gone, see "The cluster itself is gone" below.
 | restore of `postgres` to a point in time | live, 2026-11-16, on PostgreSQL 18 |
 | restore of `postgres`, latest state | live, 2026-12-25, on PostgreSQL 19: 78 s |
 | copying rows or a whole database back | 2026-12-25, only between two throwaway containers of the 19.0 image |
-| restore of `keycloak-db` to a point in time | live, 2026-12-25, on PostgreSQL 18: 184 s, about ten hours of WAL; realms, clients, users and credentials equal to the live ones |
+| restore of `keycloak-db` to a point in time | live, 2026-12-25, on PostgreSQL 18: 184 s, with five and a half hours of WAL; the same IDs of realms, clients, users and credentials as on the live cluster |
 
 ## Before you start
 

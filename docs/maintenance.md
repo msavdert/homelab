@@ -95,8 +95,9 @@ Restore one cluster into a temporary one, alternating between `postgres` and
 
 - `keycloak-db`: use a target time an hour ago. Step 3 shows where the replay
   stopped.
-- `postgres`: leave out `recoveryTarget`. It is nearly idle, and a target after
-  its last transaction cannot be reached.
+- `postgres`: leave out `recoveryTarget`. It is nearly idle, and PostgreSQL is
+  expected to stop when the target is after its last transaction (not seen
+  here).
 
 Record how long it took. `pg_last_xact_replay_timestamp()` does not help: it
 returns nothing on the copy after the promotion.
