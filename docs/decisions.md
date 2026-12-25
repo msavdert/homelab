@@ -1702,12 +1702,14 @@ passed, and showed up in the cluster after the merge.
 - **kubeconform with the datreeio CRDs-catalog**, over the `flux schema`
   plugin (it also checks CEL rules, but installs outside `mise.toml`) and
   over schemas exported from the cluster (large, and stale after every
-  upgrade). The catalog is pinned to a commit. It follows the newest release
-  of each project, not the version that runs here, so it can accept a field
-  this cluster does not know yet. A kind without a schema fails.
+  upgrade). The catalog is pinned to a commit. Its schemas are not
+  tied to the versions that run here, so it can accept a field this cluster
+  does not know, or refuse a new one. A kind without a schema fails.
 - **Talos**: every node's config is rendered with throwaway secrets and
   passed to `talosctl validate --strict`.
-- **gitleaks on the whole history.** The project gets only security patches
+- **gitleaks on the whole history**, with two rules of our own for Proxmox
+  and Telegram tokens, which the defaults missed. It knows patterns, not
+  secrets: another form passes. The project gets only security patches
   from now on; its author works on Betterleaks. Look again when a rule is
   missed.
 - **`mise.lock`** for linux-x64 and macos-arm64. mise-action installs with
@@ -1721,9 +1723,12 @@ passed, and showed up in the cluster after the merge.
 Not covered: chart values. What a chart upgrade changes is still read from a
 rendered diff by hand.
 
-Evidence: docs (mise lockfile, mise-action, Renovate mise manager and
+Renovate also proposes the catalog commit without a release age, like the
+other sources that give no date (D57).
+
+Evidence: docs (Flux CLI plugin flux-schema, mise lockfile, mise-action, Renovate mise manager and
 config validation, kubeconform README, gitleaks README), 2026-12-25.
 Tested the same day: 136 of 136 resources valid; `instancez:` in a Cluster,
-`kind: Certificat`, `extraArg:` in a Talos patch, a wrong Flux path and a
-generated token in a commit each fail their task; Renovate 45.53.0 run
+`kind: Certificat`, `extraArg:` in a Talos patch, a wrong Flux path and
+generated GitHub, Proxmox and Telegram tokens each fail their task; Renovate 45.53.0 run
 locally extracts both new pins.

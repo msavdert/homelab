@@ -43,11 +43,11 @@ mise run check
 | `lint:schemas` | a built manifest has an unknown field, a wrong type or a kind without a schema (kubeconform; downloads the schemas once) |
 | `lint:talos` | Talos refuses the machine config of a node, rendered with throwaway secrets |
 | `lint:alerts` | a unit test of the alert rules fails ([Backup alerts](13-backup-alerts.md)) |
-| `lint:secrets` | gitleaks finds a secret in any commit |
+| `lint:secrets` | gitleaks recognises a secret in any commit: its default patterns plus the Proxmox and Telegram tokens in `.gitleaks.toml`; a secret of another form passes |
 
-The tasks read tracked files only, and `lint:secrets` reads commits only:
-`git add` a new directory, and commit, before trusting a local run. Values
-of a Helm chart are not checked by any of them.
+The Kubernetes and script tasks look at tracked files, and `lint:secrets`
+reads commits only: `git add` a new directory, and commit, before trusting
+a local run. Values of a Helm chart are not checked by any of them.
 
 `mise run lint:renovate` validates `.renovaterc.json5`. It downloads all of
 Renovate, so it is not part of `check`; CI runs it when that file or

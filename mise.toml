@@ -90,14 +90,16 @@ echo "kustomize: built $n directories, $fail failed"
 [ "$n" -gt 0 ] || { echo "no kustomization.yaml found" >&2; exit 1; }
 # Every Flux Kustomization that reads this repository must name a directory
 # that exists; Flux reports a wrong path only after the merge.
+paths="$(git ls-files 'kubernetes/**ks.yaml' | xargs -r yq -N 'select(.kind == "Kustomization" and .spec.sourceRef.name == "flux-system") | .spec.path')" ||
+  { echo "FAIL yq could not read a ks.yaml" >&2; exit 1; }
 p=0
 while IFS= read -r path; do
   p=$((p + 1))
-  if [ ! -f "$path/kustomization.yaml" ]; then
+  if ! git ls-files --error-unmatch "$path/kustomization.yaml" >/dev/null 2>&1; then
     echo "FAIL Flux path without a kustomization.yaml: $path" >&2
     fail=$((fail + 1))
   fi
-done < <(git ls-files 'kubernetes/**ks.yaml' | xargs -r yq -N 'select(.kind == "Kustomization" and .spec.sourceRef.name == "flux-system") | .spec.path')
+done <<< "$paths"
 echo "flux: checked $p paths"
 [ "$p" -gt 0 ] || { echo "no Flux Kustomization found" >&2; exit 1; }
 [ "$fail" -eq 0 ]
@@ -110,10 +112,13 @@ run = '''
 set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp:?}"' EXIT
+n=0
 while IFS= read -r f; do
   d="$(dirname "$f")"
+  n=$((n + 1))
   kubectl kustomize "$d" > "$tmp/${d//\//_}.yaml"
 done < <(git ls-files 'kubernetes/**kustomization.yaml')
+[ "$n" -gt 0 ] || { echo "no kustomization.yaml found" >&2; exit 1; }
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
 mkdir -p "$cache"
 # A kind without a schema is an error, not a skip.
@@ -124,8 +129,16 @@ kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VE
 '''
 
 [tasks."lint:secrets"]
+shell = "bash -c"
 description = "search the whole git history for secrets with gitleaks (committed files only)"
-run = "gitleaks git --redact --no-banner ."
+run = '''
+set -euo pipefail
+# gitleaks also exits 0 when git fails or the clone holds one commit only.
+[ "$(git rev-parse --is-shallow-repository)" = false ] || { echo "the clone is shallow: fetch the whole history" >&2; exit 1; }
+out="$(gitleaks git --redact --no-banner --no-color . 2>&1)" || { printf '%s\n' "$out"; exit 1; }
+printf '%s\n' "$out"
+if grep -q ' ERR ' <<< "$out"; then exit 1; fi
+'''
 
 [tasks."lint:renovate"]
 description = "validate .renovaterc.json5 (slow: downloads Renovate; CI runs it when that file changes)"

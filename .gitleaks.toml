@@ -1,0 +1,18 @@
+# Rules for lint:secrets: the defaults of gitleaks plus the token forms of
+# this lab that the defaults do not recognise (D63).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "proxmox-api-token"
+description = "Proxmox VE API token (user@realm!name=uuid)"
+regex = '''[A-Za-z0-9._-]+@(?:pam|pve)![A-Za-z0-9._-]+[=:]([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'''
+secretGroup = 1
+keywords = ["@pam!", "@pve!"]
+
+[[rules]]
+id = "telegram-bot-token-bare"
+description = "Telegram bot token without the word telegram near it"
+regex = '''\b([0-9]{8,10}:AA[A-Za-z0-9_-]{33})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+keywords = [":aa"]

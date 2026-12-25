@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-24T17:10:47.139430382Z"
+exclude-newer = "2026-12-24T17:17:12.383468325Z"
 
 [[package]]
 name = "click"
