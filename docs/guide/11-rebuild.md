@@ -7,6 +7,9 @@ cluster is rebuilt from Git and the bucket alone, with both PostgreSQL
 clusters restored from their archives (D45). Run on 2026-11-17; the whole
 rebuild took 20 minutes from `tofu apply` to the last Ready Kustomization.
 
+The bucket after the drill (generations since then: D59 and "Day-two
+tasks"):
+
 ```
 bucket homelab
   cnpg/postgres/        generation 1, read by the recovery, then left alone
@@ -16,17 +19,21 @@ bucket homelab
 ```
 
 Each Cluster carries `bootstrap.recovery` from an `externalClusters` entry
-`previous` (the last generation) and archives under the next generation in
-`spec.plugins[].parameters.serverName`. Bootstrap runs only when a Cluster
-is created.
+`previous` and archives under `spec.plugins[].parameters.serverName`.
+Bootstrap runs only when a Cluster is created. Between rebuilds both names
+are the generation in use; a rebuild moves the archive name to the next
+one (D45, "Changed on 2026-12-25"). In the drill below both names moved in
+the same pull request.
 
 ## Before you start
 
 - The owner's go-ahead: the drill destroys VMs 201 to 203.
-- The recovery change is not merged yet. A running cluster refuses a second
-  bootstrap method, so merged early, Flux's apply fails:
-  `spec.bootstrap: Forbidden: Only one bootstrap method can be specified at
-  a time`.
+- A pull request that moves the archive `serverName` of both clusters to
+  the next generation is open, green and not merged ("Day-two tasks", "The
+  next rebuild"). Merged early, the running clusters would start writing
+  to the next generation, and it would no longer be empty for the rebuild.
+- In both `cluster.yaml` files, `externalClusters` names the generation in
+  use, and the image has the major version that wrote it.
 - Both clusters healthy, `ContinuousArchiving` True.
 
 ## Steps
@@ -75,7 +82,8 @@ Apply complete! Resources: 0 added, 0 changed, 3 destroyed.
 ```
 
 Read the plan: nothing outside the three nodes may appear. Then merge the
-recovery pull request (here #56, generation 2).
+pull request with the next archive names (here #56, generation 2), before
+`bootstrap:flux`.
 
 ### 3. Rebuild
 
@@ -173,12 +181,15 @@ With `bootstrap.recovery` still in Git, `flux reconcile ks postgres` and
 
 ## Day-two tasks
 
-- **The next rebuild.** One pull request: `externalClusters[].plugin.
-  parameters.serverName` to the last generation, the archive `serverName`
-  to the next. For `postgres` that is from `postgres-g3` to `postgres-g4`
-  since the upgrade to PostgreSQL 19 (D59), for `keycloak-db` from
-  `keycloak-db-g2` to `keycloak-db-g3`. The image has to be of the major
-  version that wrote the archive. Merge it after the destroy, never before.
+- **The next rebuild.** One pull request that changes only
+  `spec.plugins[].parameters.serverName` to the next generation: on
+  2026-12-25 that is `postgres-g4` and `keycloak-db-g3`. Check that
+  `externalClusters` names the generation before it. Merge it after the
+  destroy, never before.
+- **After a rebuild or a major upgrade**, once the new generation has a
+  completed base backup, move `externalClusters[].plugin.parameters.
+  serverName` to it. The running cluster is not affected; the field is
+  only read at creation.
 - **Old generations.** The plugin does not prune them: the 6b retention
   run on generation 2 left the generation 1 prefixes unchanged
   (2026-11-19, Database guide). Keep the previous
@@ -190,11 +201,17 @@ With `bootstrap.recovery` still in Git, `flux reconcile ks postgres` and
 
 ## When it goes wrong
 
-- **`spec.bootstrap: Forbidden: Only one bootstrap method`.** The recovery
-  change met a running cluster. Revert it, or finish the destroy first.
+- **`spec.bootstrap: Forbidden: Only one bootstrap method`.** A cluster
+  created with `initdb` met a manifest with `recovery`. Seen before the
+  drill; both clusters have been created by recovery since. Revert the
+  change, or finish the destroy first.
 - **`Expected empty archive`, cluster stays in `Setting up primary`.** The
-  archive `serverName` points at a prefix that holds WAL. Move it to the
-  next generation; do not use `cnpg.io/skipEmptyWalArchiveCheck`.
+  archive `serverName` points at a prefix that holds WAL. First list the
+  bucket and make sure that `externalClusters` names the generation the
+  destroyed cluster wrote last: if the pull request was merged too early,
+  that is the one the archive name points at, and recovering from the one
+  before loses data. Then move the archive name to the next empty
+  generation; do not use `cnpg.io/skipEmptyWalArchiveCheck`.
 - **The recovery job cannot reach the bucket.** It needs the same
   `AWS_ENDPOINT_URL_S3` as the instances; the plugin gives the
   `instanceSidecarConfiguration` of the ObjectStore to the `full-recovery`

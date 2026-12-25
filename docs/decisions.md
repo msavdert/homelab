@@ -784,7 +784,7 @@ Evidence: review of 2026-11-17 (V12, V17 and the accepted risk on D39),
 checked against `.renovaterc.json5` and the HelmReleases under
 `kubernetes/apps/`.
 
-## D45 A rebuilt cluster recovers its databases and archives under a new server name
+## D45 A rebuilt cluster recovers its databases and archives under a new server name (source kept current since 2026-12-25)
 
 On a rebuild both CloudNativePG clusters, `postgres` and `keycloak-db`,
 bootstrap with `bootstrap.recovery` from an `externalClusters` entry that
@@ -826,6 +826,19 @@ proven in phase 11: retention per server name; that a cluster created
 by recovery reconciles cleanly with `bootstrap.recovery` still in Git;
 that the regenerated
 `<cluster>-app` Secret matches the recovered role.
+
+Changed on 2026-12-25. The source in Git no longer waits for the rebuild:
+it names the generation the running cluster writes, and moves with it
+once a new generation has its first completed base backup. A rebuild then
+changes only the archive name. Left at the generation before, as it was
+until this date, a rebuild that forgot the source would have read an
+archive of PostgreSQL 18 with the image of 19, and for `keycloak-db`
+data of November. With source and archive name equal, a forgotten change
+is expected to stop at the empty-archive check instead (documentation,
+not run). The refusal described above no longer protects against an early
+merge: only the archive name changes, a running cluster accepts that and
+starts writing to the next generation. Tested: a server-side dry run of both changes against the
+running clusters is accepted, because `bootstrap` itself does not change.
 
 ## D46 Monitoring is the lab's own; obenhub is a later reader, not a dependency
 

@@ -27,8 +27,10 @@ spec:
     enablePodAntiAffinity: true
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
-  # D45: a rebuilt cluster recovers from the previous archive generation
-  # and archives under the next one. Bootstrap only runs at creation.
+  # D45: a rebuilt cluster recovers from the archive named in
+  # externalClusters and archives under the next generation. The source is
+  # the generation the running cluster writes (spec.plugins below); a
+  # rebuild only moves the archive name. Bootstrap only runs at creation.
   bootstrap:
     recovery:
       source: previous
@@ -40,7 +42,7 @@ spec:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: object-storage
-          serverName: keycloak-db
+          serverName: keycloak-db-g2
   # D55: read-only login for obenhub's Collector, from another namespace.
   # The password Secret is delivered by external-secrets (item
   # obenhub-monitor in vault homelab-cluster).

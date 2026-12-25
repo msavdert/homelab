@@ -202,7 +202,8 @@ because the dependency became Ready first.
   flux-operator chart first when both are pending.
 - **Rebuild from nothing.** The rebuild in [Cluster](02-cluster.md) ends
   with `mise run bootstrap:secrets` and `mise run bootstrap:flux`, after
-  which Flux takes over. This has not been run end to end.
+  which Flux takes over. Run end to end on 2026-11-17
+  ([Rebuild](11-rebuild.md)).
 
 ## When it goes wrong
 

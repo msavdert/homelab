@@ -140,6 +140,13 @@ $ kubectl cnpg backup postgres -n database --backup-name postgres-post-190 \
 Again a temporary cluster, now with the new image and
 `serverName: postgres-g3`. Compare the hashes and delete it.
 
+### 7. Point the rebuild at the new archive
+
+In `cluster.yaml`, move `externalClusters[].plugin.parameters.serverName` to
+the new generation too. It is only read when the cluster is created; left
+behind, a rebuild would read an archive of the old version
+([Rebuild](../guide/11-rebuild.md), "Day-two tasks").
+
 ## Check
 
 2026-12-25, on the merged commit of #125:

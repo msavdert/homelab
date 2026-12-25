@@ -250,7 +250,13 @@ cannot be replayed.
 
 **3. Restore to the target time.** A second cluster bootstrapped from the
 object store. It has no `plugins` section, so it does not archive and
-cannot write into the source's `cnpg/postgres/`:
+cannot write into the source's archive. `imageName` and the `serverName`
+of `origin` have to match what the live cluster runs and writes; read both
+from `kubernetes/apps/database/postgres/app/cluster.yaml` (`imageName`,
+`spec.plugins`). `targetTime` has to be after the first point of
+recoverability of that archive. Image and archive name below are those of
+2026-12-25; the run shown here used 18.6, `serverName: postgres` and
+`targetTime: "2026-11-16T04:32:03.376127Z"`:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
@@ -260,21 +266,21 @@ metadata:
   namespace: database
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
   storage:
     size: 2Gi
   bootstrap:
     recovery:
       source: origin
       recoveryTarget:
-        targetTime: "2026-11-16T04:32:03.376127Z"
+        targetTime: "<time in UTC, e.g. 2026-12-25T12:00:00Z>"
   externalClusters:
     - name: origin
       plugin:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: object-storage
-          serverName: postgres
+          serverName: postgres-g3
 ```
 
 ```
@@ -482,8 +488,10 @@ segment that was never archived.
 - **Take a backup now.** Apply a `Backup` as in step 4.
 - **Look at the bucket.** `barman-cloud-backup-list` as in the delete
   test; the WAL archive state is in `kubectl cnpg status`.
-- **Restore.** Steps 2 to 4 of the check; any time after the first point
-  of recoverability shown by `kubectl cnpg status` works.
+- **Restore.** Step 3 of the check, with the image and archive name the
+  live cluster has now; any time after the first point of recoverability
+  shown by `kubectl cnpg status` works. A time before 2026-12-25 04:21 UTC
+  is in `postgres-g2` and needs image 18.7 (D59).
 - **Switch the primary by hand.** `kubectl cnpg promote postgres <instance>
   -n database`.
 - **Restart all instances** (for example after changing the sidecar's

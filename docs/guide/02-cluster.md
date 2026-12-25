@@ -411,8 +411,10 @@ are how `talosctl` reports the end of a step, not errors.
 - **Lost `talosconfig` or `kubeconfig`**: `mise run talos:config`, then
   `mise run talos:kubeconfig` (from k8s-1; name another node, e.g.
   `mise run talos:kubeconfig k8s-2`, when k8s-1 is down).
-- **Rebuild the cluster from nothing** (not tried yet). The nodes and the
-  stored secrets are independent, so either can be reset:
+- **Rebuild the cluster from nothing** (done on 2026-11-17). Follow
+  [Rebuild](11-rebuild.md): the databases need a pull request prepared
+  before anything is destroyed. The nodes and the stored secrets are
+  independent, so either can be reset:
   1. Recreate the VMs. There is no destroy task; from `infra/`:
 
      ```sh
@@ -431,13 +433,16 @@ are how `talosctl` reports the end of a step, not errors.
      and applies the token External Secrets reads 1Password with; without
      it every Kustomization that needs a Secret from 1Password stays not
      Ready.
-  5. `mise run bootstrap:flux`. It installs flux-operator, applies the
+  5. Merge the pull request with the next archive names
+     ([Rebuild](11-rebuild.md), step 2), if that was not done after the
+     destroy.
+  6. `mise run bootstrap:flux`. It installs flux-operator, applies the
      FluxInstance and returns when Flux has adopted the two bootstrap
      releases (HelmReleases `cilium` and `flux-operator` are Ready). The
      other Kustomizations keep reconciling; watch them with
      `flux get kustomizations -A --watch`. Flux adopts the Cilium and
-     flux-operator releases in place, and with the feature gate of D33 no pod should restart (shown for
-     flux-operator on a test cluster; a full rebuild has not been run).
+     flux-operator releases in place; with the feature gate of D33 no
+     Cilium pod restarted in the rebuild of 2026-11-17.
 
 ## When it goes wrong
 
