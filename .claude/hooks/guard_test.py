@@ -299,8 +299,11 @@ def pr(head="feat/x", body="Audit: standard, internal, pass", author="msavdert",
     return {
         "headRefName": head, "body": body, "author": {"login": author},
         "comments": [{"author": {"login": a}, "body": b} for a, b in comments],
-        "statusCheckRollup": [{"name": "check", "conclusion": c}
-                              for c in checks],
+        # a check is a conclusion, or (name, start, conclusion)
+        "statusCheckRollup": [
+            {"name": c[0], "startedAt": c[1], "conclusion": c[2]}
+            if isinstance(c, tuple) else {"name": f"c{i}", "conclusion": c}
+            for i, c in enumerate(checks)],
     }
 
 
@@ -329,6 +332,12 @@ PULL_REQUESTS = [
     (NO, "red check", pr(checks=("SUCCESS", "FAILURE"))),
     (NO, "running check", pr(checks=("SUCCESS", ""))),
     (NO, "no checks", pr(checks=())),
+    (OK, "cancelled, then green", pr(checks=(
+        ("title", "2026-01-01T00:00:02Z", "SUCCESS"),
+        ("title", "2026-01-01T00:00:01Z", "CANCELLED")))),
+    (NO, "green, then red", pr(checks=(
+        ("title", "2026-01-01T00:00:01Z", "SUCCESS"),
+        ("title", "2026-01-01T00:00:02Z", "FAILURE")))),
 ]
 
 

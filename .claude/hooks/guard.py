@@ -589,7 +589,11 @@ def merge_problem(pr):
     checks = pr.get("statusCheckRollup") or []
     if not checks:
         return "it has no checks yet"
-    bad = [c.get("name") or c.get("context") for c in checks
+    # A check that ran again is listed twice; the last run counts.
+    latest = {}
+    for c in sorted(checks, key=lambda c: c.get("startedAt") or ""):
+        latest[c.get("workflowName"), c.get("name") or c.get("context")] = c
+    bad = [name for (_, name), c in latest.items()
            if (c.get("conclusion") or c.get("state") or "PENDING")
            not in ("SUCCESS", "SKIPPED", "NEUTRAL")]
     if bad:
