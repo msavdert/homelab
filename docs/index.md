@@ -18,13 +18,13 @@ the lab is disposable; the procedures are what matter.
 | see what is built and what comes next | [Roadmap](roadmap.md) |
 | know what the lab owns on the Proxmox host | [Host](host.md) |
 | rebuild a layer step by step | the guides, one per finished phase |
-| upgrade a running part, and learn how that works | [PostgreSQL](upgrades/postgresql.md), [CloudNativePG](upgrades/cloudnative-pg.md), [Talos and Kubernetes](upgrades/kubernetes.md) |
+| upgrade a running part, and learn how that works | [PostgreSQL](upgrades/postgresql.md), [PostgreSQL, major version](upgrades/postgresql-major.md), [CloudNativePG](upgrades/cloudnative-pg.md), [Talos and Kubernetes](upgrades/kubernetes.md) |
 | work on the repository | [Standards](standards.md) and [Handoff](handoff.md) |
 
 ## State
 
-Phases 0 to 13 and 15 to 17 are finished (17 is a read-only role for
-obenhub) and phase 14 is deferred by the owner. The
+Phases 0 to 13 and 15 to 18 are finished (17 is a read-only role for
+obenhub, 18 the upgrade of cluster `postgres` to PostgreSQL 19) and phase 14 is deferred by the owner. The
 nodes, the cluster, Flux, secrets, ingress, storage, the first PostgreSQL cluster, Keycloak, the
 Homepage start page, monitoring and alert delivery to Telegram with a
 dead man's switch outside the host, alerts on backups and WAL

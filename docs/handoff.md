@@ -3,9 +3,9 @@
 Start here in a new session. This page says where things stand and what to
 do next. It is rewritten at the end of every phase.
 
-Last updated: 2026-12-24, after the maintenance of that day (below).
-Phases 0 to 13 and 15 to 17 are done; phase 18 (PostgreSQL 19 for cluster
-`postgres`) is open since 2026-12-25; 14 is deferred by the owner.
+Last updated: 2026-12-25, after phase 18 (below).
+Phases 0 to 13 and 15 to 18 are done; no phase is open; 14 is deferred by
+the owner.
 
 ## How to start a session
 
@@ -231,11 +231,19 @@ Phases 0 to 13 and 15 to 17 are done; phase 18 (PostgreSQL 19 for cluster
     2026-12-26: they wait for the three days of D57.
   - Talos 1.15 is an upgrade drill. 1.15.0 came out on 2026-12-23 and moves
     the kernel from 6.18 to 7.3; no statement was found that Cilium 1.20.6
-    runs on it. Proposed: wait for 1.15.1.
+    runs on it. The owner agreed on 2026-12-25 to wait for 1.15.1.
   - PostgreSQL 19 for `keycloak-db` waits until Keycloak supports it (up to
-    18 on 2026-12-24). For `postgres` it is a drill with a rehearsal first.
+    18 on 2026-12-24); a Renovate rule holds it on 18 (D59).
   - Kubernetes 1.37 waits for a stable Cilium release that lists it; on
     2026-12-24 only the pre-release 1.21.0-pre.5 did.
+
+- **Phase 18 (PostgreSQL 19 for cluster `postgres`): done 2026-12-25.**
+  18.7 to 19.0 in place (#125, D59), about 4 min 50 s without the database.
+  The cluster archives to `postgres-g3`; `postgres-g2` stays as the restore
+  point of 18 and may be deleted only with the owner's approval. The next
+  rebuild of `postgres` goes from generation 3 to 4, of `keycloak-db` from
+  2 to 3. How, and the gate output:
+  [PostgreSQL, major version](upgrades/postgresql-major.md).
 
 ## What was tested during planning
 
@@ -376,7 +384,7 @@ accepted:
 
 ## For the architect
 
-- Phases 0 to 13 and 15 to 17 are done; none is open; 14 is deferred by
+- Phases 0 to 13 and 15 to 18 are done; none is open; 14 is deferred by
   the owner (2026-12-04).
   Between phases, maintenance follows the "Between phases" rule in
   AGENTS.md; work with a live gate of its own opens a new phase.

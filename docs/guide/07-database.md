@@ -83,7 +83,7 @@ Flux Kustomization `postgres`.
 
 - `cluster.yaml`: three instances, required pod anti-affinity on
   `kubernetes.io/hostname`, 10Gi each, image
-  `ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie`, and the plugin
+  `ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie`, and the plugin
   as WAL archiver. The `minimal` image is enough because Barman runs in
   the sidecar, not in the PostgreSQL image. `backup.target: primary`
   makes every backup run on the primary: one taken on an idle replica
@@ -491,7 +491,8 @@ segment that was never archived.
   by itself, D56): `kubectl cnpg restart postgres -n database`.
 - **Upgrade.** Renovate opens upgrade-drill pull requests for the
   operator, the plugin, `kubectl-cnpg` and the PostgreSQL image. A minor
-  version of PostgreSQL: [Upgrade PostgreSQL](../upgrades/postgresql.md).
+  version of PostgreSQL: [Upgrade PostgreSQL](../upgrades/postgresql.md);
+  a new major version: [PostgreSQL, major version](../upgrades/postgresql-major.md).
   The operator: [Upgrade CloudNativePG](../upgrades/cloudnative-pg.md).
   Upgrade operator and plugin together; check the plugin's release notes for the
   operator version it needs.

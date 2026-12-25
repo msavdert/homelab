@@ -1548,8 +1548,10 @@ first cleanup on k8s-3 took its disk from 75 to 48 percent).
 Evidence: tested (kind, 2026-12-24: three instances, forward, a failed
 attempt and the way back; the lab, 2026-12-25: the last backup restored on
 18.7 in 77 s and upgraded to 19.0 in 73 s with one instance, hashes of all
-user tables identical, `pg_dump` and writes worked). Not tested before the
-merge: replicas and archiving on the lab itself (phase 18, "Prove here").
+user tables identical, `pg_dump` and writes worked). Replicas and
+archiving were proven by the upgrade itself on 2026-12-25 (about 4 min 50 s
+without the database; the first backup in `postgres-g3` restored with the
+same hashes).
 Read: CloudNativePG 1.31, "PostgreSQL Upgrades" (the plugin does not
 separate archives by itself; replicas are cloned again; no recovery to a
 point in time across major versions); PostgreSQL 19.0 release notes,
