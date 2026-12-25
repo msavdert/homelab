@@ -47,6 +47,7 @@ Each phase lists:
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
 | 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
+| 20 Agent limits | open since 2026-12-25 |
 
 ## Phase 0: repository foundation
 
@@ -1451,3 +1452,78 @@ renewing a certificate. Today all three are silent. Opened by the owner on
 6. The memory command of phase 10, gate 5, prints less than 2560 (D51).
 
 **Guide**: `docs/guide/19-platform-alerts.md`.
+
+## Phase 20: agent limits
+
+The rules on live systems and merges are only text today, and every command
+runs with administrator credentials. This phase makes the plain mistake fail:
+a hook refuses it, and the default credentials cannot do it. It is a seat
+belt, not a security boundary. The agent has sudo on the box and can change
+the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
+
+**Needs from the owner**
+- The model of the architect: the alias `opus`, which moves to a new version
+  by itself, or a full model name that changes by pull request.
+- Not part of the gate: a healthchecks.io project for the lab alone. API keys
+  are per project, and a check keeps its ping address when it is moved. Until
+  then the key of the box can change checks of other projects.
+
+**Read first** (done 2026-12-25)
+- Claude Code hooks and permissions: project hooks also run inside
+  subagents, with `agent_type` in the input. A hook that crashes or times out
+  lets the call through unless it sets `onFailure: "block"`.
+- Talos roles in the source of 1.14.9: `os:reader` may read health, logs,
+  services and etcd status; it may not fetch a kubeconfig, read files, reboot
+  or see the machine config.
+- The `view` role on the cluster: it leaves out Secrets, nodes, and the
+  objects of CloudNativePG, Barman Cloud, Cilium, Gateway API, Envoy Gateway
+  and Keycloak.
+
+**Build**
+- A project hook with a test table that runs in `mise run check`. It refuses,
+  in a subagent, the commands that AGENTS.md reserves for the architect
+  (local dry runs and a `kind` cluster with its own `KUBECONFIG` pass); and
+  in every session, shell tracing (`set -x`) and the merge of a release pull
+  request, of one whose checks are not green, or of one without an `Audit:`
+  line.
+- `permissions.deny` for reading `kubeconfig`, `talosconfig` and the
+  1Password token file with the file tools.
+- Read-only credentials as the default of `mise.toml`. The administrator
+  files get other names and are chosen per command. The tasks that write
+  use them by themselves.
+- Issue #6 locked, if Renovate can still update it.
+
+**Decide here**
+- How the read-only kubeconfig is issued (service account token or client
+  certificate) and how long it lives. Criteria: it can be revoked, and
+  renewing it is one command.
+- What the reader may do beyond `view`. The proxy to nodes and services is
+  the hard case: the maintenance page reads metrics through it, and a proxy
+  passes more than reads. Prefer leaving it out and using the administrator
+  file for those commands.
+
+**Prove here**
+- That a hook refuses a call in `bypassPermissions` mode, and that the main
+  session has no `agent_type`. The documentation states neither.
+- That a session started through Remote Control loads the project hook.
+- That a rebuild still works with the new names: the tasks that write create
+  or find the administrator files before the reader exists.
+
+**Gate**
+1. `mise run check` passes with the test table: every refused command and
+   every allowed one, printed with its result.
+2. Live, in a session started through Remote Control: a subagent is refused
+   `kubectl delete` on a name that does not exist; the main session is not.
+   A hook that is made to crash blocks the call.
+3. `gh pr merge` on the open release pull request is refused by the hook, and
+   so is a test pull request without an `Audit:` line. Both stay open.
+4. With the default files: `kubectl auth can-i` says no to `get secrets`,
+   `delete pods` and `create pods/exec`; `talosctl reboot` is not run, and
+   `talosctl get machineconfig` and `talosctl kubeconfig` are denied.
+5. With the default files the daily reads work: nodes, `flux get`, database
+   clusters, routes, pod logs, `talosctl health`, `talosctl etcd status`.
+6. The tasks that write still work: `mise run talos:upgrade-k8s --dry-run`.
+7. The Read tool refuses `kubeconfig` and `talosconfig`. If #6 is locked, the
+   next Renovate run updates it.
+
+**Guide**: `docs/guide/20-agent-limits.md`.
