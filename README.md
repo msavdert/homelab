@@ -58,6 +58,7 @@ Exact versions are pinned where they are used and kept current by Renovate.
 | 16 Control plane metrics | done | [Control plane](https://msavdert.github.io/homelab/guide/16-control-plane/) |
 | 17 obenhub reader | done | [obenhub reader](https://msavdert.github.io/homelab/guide/17-obenhub-reader/) |
 | 18 PostgreSQL 19 for cluster `postgres` | done | [PostgreSQL, major version](https://msavdert.github.io/homelab/upgrades/postgresql-major/) |
+| 19 Platform alerts | done | [Platform alerts](https://msavdert.github.io/homelab/guide/19-platform-alerts/) |
 
 The [roadmap](docs/roadmap.md) has the gate of every phase.
 

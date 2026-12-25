@@ -260,6 +260,23 @@ JSON with only the keys `encrypted_data`, `encryption_version`, `lineage`,
   node, shut the VM down and start it, one node at a time. A few changes,
   such as moving a disk to another datastore, are refused while the VM runs
   (read in the provider's source, not tried).
+- **Restart the VMs after a Proxmox update** (done on 2026-12-25). A running
+  VM keeps the QEMU process it was started with, and a reboot from inside
+  does not replace it; a stop and a start do. One node at a time, the node
+  with the virtual IP and the database primaries last, after the
+  preparation in [Upgrade Talos and Kubernetes](../upgrades/kubernetes.md),
+  steps 2 to 4:
+  1. `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data --timeout=300s`
+  2. `talosctl -n <address> shutdown --wait=false`, until Proxmox says
+     `stopped`
+  3. start the VM (`POST .../qemu/<id>/status/start` with the token
+     `homelab@pve!tofu`), until the node is Ready
+  4. `kubectl uncordon <node>`, then all checks of step 2 of that page
+     before the next node
+
+  Each drain took about three minutes, nearly all of it PostgreSQL waiting
+  for obenhub's idle connection; from shutdown to Ready took 47 s to about
+  a minute and a half.
 - **Change the resolvers**: done once (see "When it goes wrong"). The plan
   showed an in-place update; the apply took about 26 seconds per VM, and
   afterwards `talosctl get resolvers --insecure --nodes 10.0.6.11` listed
