@@ -14,8 +14,8 @@ example 18.6 to 18.7. The commands and output below are from the upgrade of
 A *minor* version (the number after the dot) contains fixes only and keeps
 the format of the data files. The new program starts on the old data
 directory, so nothing is dumped, copied or converted. A *major* version (18
-to 19) changes that format and needs a different procedure, which has not
-been done here and is not on this page.
+to 19) changes that format and needs a different procedure, described
+in [Upgrade PostgreSQL (major version)](postgresql-major.md).
 
 18.7 was worth doing soon: its release notes mention 53 different CVE
 numbers.

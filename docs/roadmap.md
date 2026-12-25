@@ -45,7 +45,7 @@ Each phase lists:
 | 15 Logs | done 2026-12-04, see [Logs](guide/15-logs.md) |
 | 16 Control plane metrics | done 2026-12-04, see [Control plane](guide/16-control-plane.md) |
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
-| 18 PostgreSQL 19 for cluster `postgres` | open since 2026-12-25 |
+| 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
 
 ## Phase 0: repository foundation
 

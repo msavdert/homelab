@@ -32,6 +32,7 @@ nav:
       - 16 Control plane metrics: guide/16-control-plane.md
       - 17 obenhub reader: guide/17-obenhub-reader.md
   - Upgrades:
-      - PostgreSQL: upgrades/postgresql.md
+      - PostgreSQL, minor version: upgrades/postgresql.md
+      - PostgreSQL, major version: upgrades/postgresql-major.md
       - CloudNativePG: upgrades/cloudnative-pg.md
       - Talos and Kubernetes: upgrades/kubernetes.md
