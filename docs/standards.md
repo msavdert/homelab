@@ -19,6 +19,7 @@ Pages:
 | `roadmap.md` | phases, gates, state | a phase opens or closes |
 | `host.md` | what exists on the Proxmox host | the host objects change |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
+| `operate/name.md` | one task on the running lab, from start to finish | the task or what it touches changes |
 | `upgrades/name.md` | how a running part is upgraded and why it works that way, written from a real upgrade | that part is upgraded again |
 | `maintenance.md` | the monthly round: checks, updates, calendar | a round is done, or a check changes |
 | `standards.md` | working rules | the rules change |
@@ -51,6 +52,21 @@ order:
 The architect writes guide pages. They are not delegated to a smaller
 model. A new guide page is added to the `nav` list in `mkdocs.yml` in the
 same pull request; a page that is not in `nav` is not linked on the site.
+
+### Task pages
+
+A page in `operate/` is for someone who has the task now, perhaps under
+pressure:
+
+1. One page, one task. It opens with when to use it, and when not.
+2. What was verified, when and how, stands in one table at the top. A step
+   that was never run says so in the step itself.
+3. Prerequisites come before the first step that changes something.
+4. Commands are in blocks without a `$` prompt, so that they can be copied;
+   output goes in a block of its own.
+5. A value that changes over time (image, archive name, version) is read from
+   a named file or command, or carries its date.
+6. How the lab got here belongs in the guides, not on this page.
 
 ### Writing
 

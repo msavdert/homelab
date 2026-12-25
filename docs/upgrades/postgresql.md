@@ -310,8 +310,8 @@ share the data format, and the operator does another rolling update to the
 old image. That brings the fixed bugs and security holes back.
 
 If the data itself is damaged, going back to the old image does not help.
-Restore the backup of step 3 into a new cluster; the procedure is in
-[Database](../guide/07-database.md), "Check", steps 2 to 4.
+Restore the backup of step 3 into a temporary cluster and copy the data back:
+[Restore a database](../operate/restore-database.md).
 
 ## When it goes wrong
 

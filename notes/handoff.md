@@ -25,9 +25,11 @@ Last updated: 2026-12-25.
 - The review of 2026-12-25 sets the order of work. Its report is on the box only
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
   January items, guard rails (D62), what `check` proves (D63) and the rules
-  (D64) are done. The documentation is in progress: this page and the start
-  page are done; pages for restoring a database, rebuilding, alerts, adding an
-  application and a short reference are next.
+  (D64) are done. The documentation is in progress: this page, the
+  start page and [Restore a database](../docs/operate/restore-database.md) are
+  done; pages for rebuilding, alerts, adding an application and a short
+  reference are next. Task pages go in `docs/operate/` (Standards, "Task
+  pages").
 
 ## Left open
 
@@ -41,6 +43,9 @@ Last updated: 2026-12-25.
 
 ## Not verified
 
+- On the page "Restore a database": copying data back on the live cluster
+  (only between two containers), a point in time on PostgreSQL 19, and any
+  restore of `keycloak-db`. January item 18 is meant to prove them.
 - The 1Password request budget (D49) on External Secrets 3.0.0; it was measured
   on 2.15.0.
 - The labels of D64 on a pull request of the hosted Renovate app: Talos and
