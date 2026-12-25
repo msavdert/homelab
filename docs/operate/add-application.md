@@ -4,17 +4,23 @@ Use this to put an application of your own on the cluster: from an empty
 directory to an address under `lab.savdert.com`. Steps 1 to 3 are always
 needed; steps 4 to 8 only if the application needs what they add.
 
+**If it needs PostgreSQL, or has no login of its own, read step 7 or step 5
+first.** Both need a decision before you build.
+
 For a new part of the platform itself (an operator, a network component) this
 is not the page: that is a phase of its own, with a decision first.
 
 | Last verified | How |
 |---|---|
-| the pattern: files, route, secret, login, database | live, in use by Homepage, Grafana and Keycloak |
+| files, route, secret and login in this form | live, in use by Homepage; the login also by Grafana |
 | the manifests on this page | built and checked against their schemas with a made-up name, 2026-12-25; not deployed |
 | this page from start to finish | not run; the first application of the owner's own will do it |
 
 ## Before you start
 
+- `KUBECONFIG` for the lab and the tools of `mise.toml`
+  ([Cluster](../guide/02-cluster.md#day-two-tasks)), a device in the
+  tailnet, and 1Password if there is a secret.
 - An image for `linux/amd64` with a fixed version tag, not `latest`.
 - Room on the nodes. Compare the requests with what is free:
 
@@ -26,7 +32,13 @@ is not the page: that is a phase of its own, with a decision first.
     down, the other two have to carry its pods.
 
 - A name. It is used for the namespace, the directory and the address:
-  lowercase, with hyphens. `<app>` stands for it below.
+  lowercase, with hyphens. `<app>` stands for it below. It must be new in all
+  of these, or it takes over something that runs:
+
+    ```sh
+    kubectl get namespaces
+    kubectl get kustomizations.kustomize.toolkit.fluxcd.io,httproutes -A
+    ```
 
 ## 1. The namespace and the Flux entry
 
@@ -172,7 +184,7 @@ spec:
 
 If the application has a Helm chart, use `ocirepository.yaml` and
 `helmrelease.yaml` in place of these two files ([Flux](../guide/03-flux.md#day-two-tasks),
-"Add an application").
+"Add an application"). If the chart stores files, read step 6 first.
 
 ## 3. The address
 
@@ -205,8 +217,8 @@ spec:
 
 DNS and the certificate are there already: both cover every
 `<name>.lab.savdert.com`. The address answers in the tailnet, not on the
-internet. **It has no login of its own**: everyone in the tailnet can open it
-unless the application asks for one (step 5).
+internet. **The route does not ask for a login**: everyone in the tailnet can
+open the application, unless it asks for one itself (step 5).
 
 `<app>/app/kustomization.yaml` lists the files. Add each file of the steps
 below here too:
@@ -226,7 +238,8 @@ If this is all the application needs, go on with [step 9](#9-check-and-merge).
 ## 4. If it needs a secret
 
 1. Put an item named `<app>` into vault `homelab-cluster`. Never put the value
-   into a file.
+   into a file. Add the item to the table in
+   [Architecture](../architecture.md), "Secrets".
 2. `<app>/app/externalsecret.yaml`:
 
     ```yaml
@@ -260,28 +273,65 @@ If this is all the application needs, go on with [step 9](#9-check-and-merge).
 Keep the 24 hours: 1Password allows 1,000 requests a day for everything
 together (D49).
 
-## 5. If people log in with Keycloak
+## 5. The login
 
-The application needs OpenID Connect support. The issuer is
-`https://keycloak.lab.savdert.com/realms/lab`.
+**An application without a login of its own:** stop here. Putting one in front
+of it has not been decided yet (D41), and without it everyone in the tailnet
+is in.
 
-1. Create the client in the running realm. How it was done for Grafana, with
-   the secret kept out of the shell, is in
-   [Monitoring](../guide/10-monitoring.md#before-you-start).
-2. Put the client secret into item `<app>`, and deliver it as in step 4.
-3. Write the same client into
-   `kubernetes/apps/keycloak/realm-lab/app/realmimport.yaml`. This changes
-   nothing now: the import only creates a realm that does not exist. It is
-   there so that a new realm would have the client.
-4. In `ks.yaml` add `- name: keycloak-realm-lab` under `dependsOn` if the
-   application does not start without Keycloak.
+**An application with OpenID Connect** signs in with Keycloak, realm `lab`.
+Its documentation names the redirect URI it needs. These steps are written
+from the two clients that exist; done by hand like this they were not tried:
+
+1. In the [administration console](https://keycloak.lab.savdert.com/admin/),
+   realm `lab`, create a client: type OpenID Connect, ID `<app>`, client
+   authentication on, only the standard flow, the redirect URI from the
+   application's documentation, web origin `https://<app>.lab.savdert.com`.
+2. Copy the client secret from its tab "Credentials" straight into item
+   `<app>` in 1Password, field `oidc-client-secret`. Deliver it to the
+   application as in step 4.
+3. Configure the application: issuer
+   `https://keycloak.lab.savdert.com/realms/lab`, client ID `<app>`, the secret
+   from its Secret.
+4. Write the client down for a new realm. This changes nothing now, because
+   the import only creates a realm that does not exist. **The secret itself
+   never goes into these files**, only the name of a placeholder. In
+   `kubernetes/apps/keycloak/realm-lab/app/externalsecrets.yaml`, under `data`:
+
+    ```yaml
+        - secretKey: <app>-client-secret
+          remoteRef:
+            key: <app>/oidc-client-secret
+    ```
+
+    In `realmimport.yaml` next to it, under `placeholders`, and under `clients`
+    a copy of the entry `homepage` with the new ID and addresses:
+
+    ```yaml
+        <APP>_CLIENT_SECRET:
+          secret:
+            name: realm-lab
+            key: <app>-client-secret
+    ```
+
+    ```yaml
+          - clientId: <app>
+            secret: "${<APP>_CLIENT_SECRET}"
+    ```
+
+5. If the application does not start without Keycloak, add
+   `- name: keycloak-realm-lab` under `dependsOn` in `ks.yaml`.
+
+Everyone with a user in realm `lab` can then sign in; on 2026-12-25 that is
+the owner.
 
 ## 6. If it stores files
 
 Add a `PersistentVolumeClaim` with `accessModes: [ReadWriteOnce]` and no
 storage class, mount it, and set `strategy: {type: Recreate}` in the
 Deployment. In `ks.yaml` add `- name: local-path-provisioner` under
-`dependsOn`. Know what you get:
+`dependsOn`. No application here does this yet, so the step was not tried.
+Know what you get:
 
 - The data is on **one node's disk and is not backed up** (D16). If that node
   is lost, so is the data. Data that matters belongs in PostgreSQL.
@@ -291,56 +341,34 @@ Deployment. In `ks.yaml` add `- name: local-path-provisioner` under
 - Deleting the claim deletes the data. Add the annotation
   `kustomize.toolkit.fluxcd.io/prune: disabled` to the claim and to the
   namespace, so that a wrong merge does not (D62).
+- That annotation does nothing for a claim that a Helm chart creates: removing
+  the release removes it. Write the claim yourself, and give the chart its name
+  (most call it `existingClaim`).
 
 ## 7. If it needs PostgreSQL
 
-Every application gets a cluster of its own, `<app>-db`, in its own namespace
-(D39). Copy these from `kubernetes/apps/keycloak/keycloak/app/`, and change
-`keycloak-db` to `<app>-db` everywhere:
+**Stop here: this is a phase of its own, not a step.** Every application gets a
+database cluster of its own, `<app>-db`, in its own namespace (D39), and that
+is what `keycloak-db` is. A second one needs answers that do not exist yet:
 
-| File | What else to change |
-|---|---|
-| `cluster.yaml` | the two points below; leave out `managed`, which is obenhub's login |
-| `objectstore.yaml` | only the comments |
-| `scheduledbackup.yaml` | a time that no other cluster uses |
-| `externalsecrets.yaml` | keep only `object-storage` |
+- **How it is rebuilt.** A cluster that starts empty (`initdb`) cannot be
+  switched to `recovery` while it runs: the operator refuses it (D45). Until
+  that is solved, a rebuild of the lab could bring the database up empty,
+  without an error.
+- **Shared files or a copy.** D39 wants a shared Flux component when the second
+  application needs a database.
+- **Which version.** `keycloak-db` is held on PostgreSQL 18 for Keycloak only
+  (D59). A new cluster would start on another version.
+- **The pages** for restoring, replacing and rebuilding name two clusters. A
+  third has to be in them.
 
-In `cluster.yaml`:
-
-- **Start empty.** Replace the whole `bootstrap` and `externalClusters` with:
-
-    ```yaml
-      bootstrap:
-        initdb:
-          database: app
-          owner: app
-    ```
-
-- **An archive name of its own.** `serverName` under `plugins` has to be
-  `<app>-db`. If it still says `keycloak-db-...`, the new cluster is pointed at
-  Keycloak's archive.
-
-In `ks.yaml` add `external-secrets-stores`, `local-path-provisioner` and
-`plugin-barman-cloud` under `dependsOn`, raise `timeout` to `15m`, and add a
-`healthCheckExprs` entry for `postgresql.cnpg.io/v1`, `Cluster`, as in
-`kubernetes/apps/keycloak/keycloak/ks.yaml`. Add the annotation
-`kustomize.toolkit.fluxcd.io/prune: disabled` to the namespace.
-
-The application reads user, password and address from Secret `<app>-db-app`
-(keys `username`, `password`, `uri`), which the operator creates. Backups,
-metrics and alerts work without a further step.
-
-Once the first backup is completed, prepare the rebuild with a second pull
-request: replace `bootstrap` with the `recovery` form and add
-`externalClusters`, as in Keycloak's file, both with the archive name
-`<app>-db`. The running cluster is expected to ignore it; for a cluster that
-was created with `initdb`, the operator once refused the change
-([Rebuild drill](../guide/11-rebuild.md#when-it-goes-wrong)). If it does,
-revert, and write into the handoff that a rebuild needs this first.
+Do not use cluster `postgres` for it: that one is for drills. A database costs
+two pods with 100m CPU and 512 MiB each, on two nodes.
 
 ## 8. If it has metrics
 
-Name the port in the Service, and add `<app>/app/vmservicescrape.yaml`:
+No application here has one yet, so this step was not tried. Name the port in
+the Service, and add `<app>/app/vmservicescrape.yaml`:
 
 ```yaml
 apiVersion: operator.victoriametrics.com/v1beta1
@@ -368,7 +396,7 @@ mise run check
 kubectl kustomize kubernetes/apps/<app>/<app>/app
 ```
 
-Open a pull request. After the merge:
+Open a pull request with a title like `feat(<app>): add <app>`. After the merge:
 
 ```sh
 flux get kustomizations -A | grep -E 'NAME|<app>'
@@ -382,17 +410,28 @@ curl -sSI https://<app>.lab.savdert.com/
 
 ## 10. Afterwards
 
-- Renovate proposes new versions of the image by itself.
+- Renovate proposes new versions of the image by itself. Read the release notes
+  before a major one.
 - Write down what the owner has to know: a line in the task table of the
   [start page](../index.md), if there is a task that comes back.
 - After a day, compare the memory with the limit in Grafana.
 
 ## Remove an application
 
-Remove its line from `kubernetes/apps/kustomization.yaml` and its directory, in
-one pull request. Flux deletes what it created. What carries
-`prune: disabled` stays, on purpose: look at the data once more, then delete it
-by hand. The archive in the bucket and the items in 1Password stay as well.
+Not tried yet.
+
+1. If it stores files, copy what you still need: after this nothing uses the
+   volume any more.
+2. Remove its line from `kubernetes/apps/kustomization.yaml` and its directory,
+   in one pull request. Flux deletes what it created.
+3. What carries `prune: disabled` stays, on purpose. Look at the data once
+   more, then delete the claim and the namespace by hand.
+4. Delete the client in Keycloak and its entries in `realm-lab/app/`, then the
+   item in 1Password.
+
+This is not for an application with a database: with its directory Flux would
+also remove the key and the settings of its archive while the database still
+runs, and WAL would fill the disk.
 
 ## When it goes wrong
 
@@ -412,4 +451,4 @@ by hand. The archive in the bucket and the items in 1Password stay as well.
 - The files in use: `kubernetes/apps/homepage/` and `kubernetes/apps/keycloak/`.
 - [Flux](../guide/03-flux.md), [Secrets](../guide/04-secrets.md),
   [Ingress](../guide/05-ingress.md), [Homepage](../guide/09-homepage.md).
-- D16, D39, D42, D49, D56 and D62 in [Decisions](../decisions.md).
+- D16, D39, D41, D42, D45, D49, D56, D59 and D62 in [Decisions](../decisions.md).
