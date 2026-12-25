@@ -12,7 +12,6 @@ nav:
   - Roadmap: roadmap.md
   - Host: host.md
   - Standards: standards.md
-  - Handoff: handoff.md
   - Monthly maintenance: maintenance.md
   - Guide:
       - 00 Repository: guide/00-repository.md

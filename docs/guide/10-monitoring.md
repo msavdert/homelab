@@ -231,6 +231,8 @@ maintenance](../maintenance.md), step 1).
   replaced by Flux (`upgrade.crds: CreateReplace`). Read the VictoriaMetrics
   changelog for a downgrade warning; if there is one, take a
   backup first (below).
+- **A default dashboard that 0.101.0 removed** (`k8s-resources-*`, `nodes` and
+  others) comes back with `defaultDashboards.dashboards.<name>.enabled: true`.
 - **Scrape something new.** A `VMServiceScrape` or `VMPodScrape` next to
   the application; the operator picks it up in any namespace. A chart's own
   `ServiceMonitor` option does not work here (no Prometheus Operator CRDs,
@@ -320,7 +322,9 @@ While VMSingle is stopped no alert is evaluated, `Watchdog` included: after
 about ten minutes healthchecks.io reports the lab as silent
 ([Alerting](12-alerting.md)).
 
-Delete both pods and the claim once the upgrade is accepted.
+Delete both pods and the claim once the upgrade is accepted. The backup taken
+before 0.101.0 was deleted on 2026-12-24, so going back to 0.98.1 now loses
+the metrics.
 
 ## When it goes wrong
 

@@ -13,7 +13,7 @@ Pages:
 
 | Page | Content | Changes when |
 |---|---|---|
-| `index.md` | what the lab is, where to start | rarely |
+| `index.md` | what the lab is, and where each task is described | a task or page is added |
 | `architecture.md` | the parts and how they connect | the design changes |
 | `decisions.md` | choices, alternatives, evidence | a decision is made |
 | `roadmap.md` | phases, gates, state | a phase opens or closes |
@@ -21,7 +21,11 @@ Pages:
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
 | `upgrades/name.md` | how a running part is upgraded and why it works that way, written from a real upgrade | that part is upgraded again |
 | `maintenance.md` | the monthly round: checks, updates, calendar | a round is done, or a check changes |
-| `standards.md`, `handoff.md` | working rules, session start | the rules change |
+| `standards.md` | working rules | the rules change |
+
+The state of the phases is kept in `roadmap.md` only; other pages link to it.
+`notes/` holds what an agent needs between sessions (`handoff.md`) and its
+history; it is not on the site.
 
 ### Guide pages
 
@@ -118,4 +122,4 @@ The flow is described in `AGENTS.md`, "Changes, releases and updates".
   into the pull request as the line `Audit:` (`AGENTS.md`, "Changes, releases
   and updates").
 - A phase is usually several pull requests. The last one updates the
-  roadmap state, adds the guide page and rewrites `docs/handoff.md`.
+  roadmap state, adds the guide page and rewrites `notes/handoff.md`.

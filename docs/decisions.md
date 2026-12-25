@@ -166,8 +166,8 @@ Published to GitHub Pages by a workflow. Over: MkDocs Material (maintenance
 mode until 2027-05), Astro Starlight (needs a Node project and front matter
 on every page), Docusaurus, mdBook. Zensical is the Material team's
 successor and reads `mkdocs.yml`, so the content stays plain Markdown and
-MkDocs Material remains a drop-in fallback. Evidence: see `docs/handoff.md`
-for the local build result.
+MkDocs Material remains a drop-in fallback. Evidence: `mise run docs:build`,
+part of `check`.
 
 ## D19 Agents: Opus architect, Sonnet implementers, Haiku for mechanical work
 

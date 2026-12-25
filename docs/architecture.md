@@ -176,6 +176,7 @@ the same two statements for bucket `homelab`); with it on 2026-12-04,
 ```
 AGENTS.md            rules for agents
 docs/                this documentation (published to GitHub Pages)
+notes/               handoff between sessions and its history, not published
 infra/host/          one-time host preparation (administrator token)
 infra/dns/           the wildcard DNS record in Cloudflare (dns:apply)    phase 5
 infra/               OpenTofu: the three VMs                        phase 1

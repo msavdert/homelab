@@ -110,7 +110,7 @@ Drills that break a running part belong to a phase.
 
 ## 5. Open ends
 
-Read "Not verified" and "Left open" in [Handoff](handoff.md). Close what can
+Read "Not verified" and "Left open" in [Handoff](https://github.com/msavdert/homelab/blob/main/notes/handoff.md). Close what can
 be closed, and delete what no longer matters.
 
 ## 6. Report
