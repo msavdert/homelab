@@ -177,7 +177,8 @@ Both lines are the same as before the drills. While `drill-3` was fenced,
 ## Day-two tasks
 
 - **After an upgrade of CloudNativePG or PostgreSQL**: run `control` and one of
-  each failure again, and compare with the table above.
+  each failure again, and compare with the table above. For a deleted pod the
+  row with `smartShutdownTimeout` 0 is the one to compare with (D68).
 - **An instance is fenced as diverged** (alerts `CNPGInstancesNotReady` and
   `CNPGReplicasNotStreaming`, event `ReplicaDiverged`). The cluster works on with
   one replica less. Rebuild the instance; it took 48 s here:

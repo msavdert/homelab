@@ -90,7 +90,8 @@ The gate of phase 17, run by the architect on 2026-12-06.
   guide). The label `cnpg.io/reload` is set on the Secrets so CloudNativePG
   applies the change promptly (D55). Rotating was not tested.
 - **See what the role is.** `pg_monitor` shows no table data but does show
-  other roles' query text in `pg_stat_activity` (D55).
+  other roles' query text in `pg_stat_activity` (D55) and, on `postgres` since D68,
+  in `pg_stat_statements`. Do not type a password into a SQL statement.
 
 ## What obenhub owns and what the lab owns
 

@@ -275,7 +275,7 @@ JSON with only the keys `encrypted_data`, `encryption_version`, `lineage`,
      before the next node
 
   Each drain took about three minutes, nearly all of it PostgreSQL waiting
-  for obenhub's idle connection; from shutdown to Ready took 47 s to about
+  for obenhub's idle connection (that wait is 0 since D68); from shutdown to Ready took 47 s to about
   a minute and a half.
 - **Change the resolvers**: done once (see "When it goes wrong"). The plan
   showed an in-place update; the apply took about 26 seconds per VM, and

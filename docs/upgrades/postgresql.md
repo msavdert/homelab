@@ -222,11 +222,12 @@ After the merge, watch it with
 | 21:19:32 | `postgres-3` is created again with 18.7 |
 | 21:20:03 | cluster healthy, three of three |
 
-The three-minute waits are normal. A replica is first asked for a *smart
-shutdown*, in which PostgreSQL waits for clients to disconnect by
+The three-minute waits come from the setting of that day; since D68
+`smartShutdownTimeout` is 0 and they should not appear. A replica was first
+asked for a *smart shutdown*, in which PostgreSQL waits for clients to disconnect by
 themselves. obenhub's collector keeps five connections open all the time and
-does not leave, so the wait runs to its limit
-(`smartShutdownTimeout`, 180 seconds) and a *fast shutdown* cuts them. The
+does not leave, so the wait ran to its limit
+(`smartShutdownTimeout`, then 180 seconds) and a *fast shutdown* cut them. The
 primary was stopped fast at once, which keeps the interruption short.
 
 ### 6. Check the result
@@ -329,7 +330,7 @@ Restore the backup of step 3 into a temporary cluster and copy the data back:
   progress. It is harmless if `Working WAL archiving` is `OK` and
   `Last Archived WAL` is newer.
 - **Nothing seems to happen for three minutes.** The smart shutdown of
-  step 5.
+  step 5. Not expected since D68; check that `smartShutdownTimeout` is still 0.
 
 ## Sources
 

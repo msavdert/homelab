@@ -88,6 +88,9 @@ Flux Kustomization `postgres`.
   the sidecar, not in the PostgreSQL image. `backup.target: primary`
   makes every backup run on the primary: one taken on an idle replica
   ends in a WAL segment that is never archived (D48).
+  `smartShutdownTimeout: 0` stops an instance without waiting for its
+  clients, and `pg_stat_statements.max` makes the operator load
+  `pg_stat_statements` for query statistics (D68).
 - `scheduledbackup.yaml`: `"0 0 3 * * *"` (six fields, the first is
   seconds) is daily at 03:00 UTC; `immediate: true` takes the first backup
   at once.

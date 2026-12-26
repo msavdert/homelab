@@ -20,9 +20,9 @@ spec:
   # maintenance work. Pod QoS is Burstable: no container sets a CPU
   # limit. Replicas restart first, then the primary by switchover.
   primaryUpdateMethod: switchover
-  # The operator's default until 1.31, which made it 0. Written down so that
-  # a cluster rebuilt from Git behaves like the running one (D62).
-  smartShutdownTimeout: 180
+  # With 180 a deleted primary refused new connections for 200 s while it
+  # served the open ones (D68).
+  smartShutdownTimeout: 0
   resources:
     requests:
       cpu: 100m
@@ -34,6 +34,11 @@ spec:
     enablePodAntiAffinity: true
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
+  postgresql:
+    parameters:
+      # Makes the operator load pg_stat_statements and create the extension
+      # (D68).
+      pg_stat_statements.max: "1000"
   # D45: a rebuilt cluster recovers from the archive named in
   # externalClusters and archives under the next generation. The source is
   # the generation the running cluster writes (spec.plugins below); a
