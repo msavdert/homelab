@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.23.0](https://github.com/msavdert/homelab/compare/v0.22.0...v0.23.0) (2026-12-26)
+
+
+### Features
+
+* give agents read-only cluster credentials ([#151](https://github.com/msavdert/homelab/issues/151)) ([b0449f1](https://github.com/msavdert/homelab/commit/b0449f16aac4462ae084f66d874b8f0349968659))
+* refuse live commands in subagents and unaudited merges ([#150](https://github.com/msavdert/homelab/issues/150)) ([df7499b](https://github.com/msavdert/homelab/commit/df7499b4f92bad080dad3310ab348a771a9a26b8))
+
+
+### Documentation
+
+* close phase 20, agent limits ([#152](https://github.com/msavdert/homelab/issues/152)) ([6ff5467](https://github.com/msavdert/homelab/commit/6ff5467e24c9845be7690c70259c76f00d7ff17e))
+* open phase 20, agent limits ([#148](https://github.com/msavdert/homelab/issues/148)) ([a446632](https://github.com/msavdert/homelab/commit/a44663245cb4998209dffe2b0e65b71ad215df42))
+
 ## [0.22.0](https://github.com/msavdert/homelab/compare/v0.21.2...v0.22.0) (2026-12-25)
 
 
