@@ -91,7 +91,8 @@ The gate of phase 20, on 2026-12-26 (UTC) after pull request 151.
    and `talosctl etcd status` answered.
 6. `mise run talos:upgrade-k8s --dry-run` worked from an agent's session.
 7. The Read tool refused `kubeconfig`, `talosconfig` and `kubeconfig.reader`.
-   Issue #6 is locked; LOCK_TEXT
+   Issue #6 is locked; a Renovate run asked for through its checkbox updated it
+   43 seconds later.
 
 ## Day-two tasks
 
