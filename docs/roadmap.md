@@ -48,6 +48,7 @@ Each phase lists:
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
 | 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
 | 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
+| 21 Losing a primary and losing data | open since 2026-12-26 |
 
 ## Phase 0: repository foundation
 
@@ -1531,3 +1532,104 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
    next Renovate run updates it.
 
 **Guide**: `docs/guide/20-agent-limits.md`.
+
+## Phase 21: losing a primary and losing data
+
+The planned work on the databases has been practised: backup, restore,
+switchover, upgrades. An unplanned failure has not. This phase measures what
+the lab loses when a primary dies, and restores deleted rows into a running
+cluster, which the page "Restore a database" describes but nobody has done
+through `kubectl`. It is the first of the reliability phases from the review
+of 2026-12-25; losing a node, a network split and synchronous replication
+are not part of it.
+
+Everything destructive happens in a temporary cluster `drill` in a namespace
+of its own, with the same image, instance count and failover settings as
+`postgres`. `postgres` and `keycloak-db` are not touched, apart from the one
+decision on query statistics below.
+
+**Needs from the owner**
+- Nothing. The drills may send CloudNativePG alerts for namespace `drill` to
+  Telegram; the architect says when they start and end.
+
+**Read first** (done 2026-12-26)
+- CloudNativePG 1.31, "Automated failover" and "Instance manager": failover
+  starts at once (`failoverDelay` 0). The old primary gets a fast shutdown,
+  or an immediate one if it does not answer, and returns as a replica. An
+  immediate shutdown may lose commits; no number is given for asynchronous
+  replication.
+- The instance manager at 1.31 does not restart a killed `postgres` in place;
+  it exits and the kubelet restarts the container. Whether a failover comes
+  first is not documented.
+- CloudNativePG, "PostgreSQL configuration": setting a `pg_stat_statements.*`
+  or `auto_explain.*` parameter makes the operator load the library, and it
+  creates the extension `pg_stat_statements` in every database.
+- `pgbench` of PostgreSQL 19: a client whose connection is lost aborts and
+  does not reconnect, also with `--continue-on-error`. It measures
+  throughput, not an outage.
+- libpq: `connect_timeout` is unlimited by default, so a client can hang on a
+  dead address. The writer sets it.
+- Recovery to a time fails when the archive holds no transaction after that
+  time, so writes go on after the `DELETE`.
+- The image `19.0-minimal-trixie` contains `pgbench`, `psql`, `perl`,
+  `pg_stat_statements` and `auto_explain`, and no Python (seen in the image).
+
+**Build**
+- The manifests of `drill`: namespace, cluster of three instances with query
+  statistics on, and an archive under a `serverName` of its own.
+- A writer that runs inside the cluster. It commits numbered rows through
+  `drill-rw`, one after the other, and records outside the database the
+  number and time of every commit that was acknowledged, and separately of
+  every commit whose result it never learned. A check compares the record
+  with the table.
+- One script that runs a failure while the writer runs and prints the
+  outage, the lost commits and the new primary. The namespace is fixed in it.
+
+**Decide here**
+- Where the drill files live and how they are applied. Criteria: nothing of
+  `drill` stays in the cluster between drills, and Flux does not repair what
+  a drill breaks. Proposal: a directory outside `kubernetes/`, applied by the
+  architect.
+- How `drill` gets the key of the bucket. That key also reaches the archives
+  of the live databases, so the criterion is that no script of this phase
+  uses it directly; only the Barman Cloud plugin does.
+- The first service levels for `postgres`: longest write outage and commits
+  lost for an unplanned loss, time to restore. Set after the measurements,
+  from the measurements.
+- Whether `postgres` gets query statistics too. Criteria: the memory and
+  throughput they cost on `drill`, and what a rolling restart interrupts.
+
+**Prove here**
+- That the writer is right. With no failure it reports no outage and no loss;
+  and when a row that it recorded is deleted by hand, the check finds it.
+- That a killed `postgres` process leads to a failover, or that it does not.
+- That the outage can be told from the noise of the busy host: each failure
+  is run at least three times and every result is shown, not only the mean.
+
+**Gate**
+1. The control run of the writer: no outage, no lost commit, and the deleted
+   row is found.
+2. Baseline with `pgbench`, three runs: transactions per second and 95th
+   percentile latency, and the same with query statistics off.
+   `pg_stat_statements` shows the statements of the run.
+3. A table with three runs each of a planned switchover, `kubectl delete pod`,
+   the same with `--grace-period=0 --force`, and `kill -9` of the postmaster:
+   seconds without an acknowledged write, acknowledged commits lost, commits
+   with an unknown result, whether the primary changed. After every run the
+   cluster is back to three ready instances with two streaming replicas.
+4. Rows are deleted from `drill` while the writer goes on. The page "Restore
+   a database" is followed as written, steps 1 to 5, with "Some rows of one
+   table": the deleted rows are back, no row written after the target time is
+   missing, and the time from the `DELETE` to the last row is measured.
+5. "A table that was dropped" and "The whole database" of the same page, once
+   each, on `drill`.
+6. Namespace `drill` and its volumes are gone. Every Flux Kustomization is
+   Ready, `postgres` and `keycloak-db` are healthy with the same primary and
+   the same archive as before, and no alert is firing.
+
+The archive of `drill` stays in the bucket when the cluster is deleted; the
+listing of its prefix is shown to the owner before it is removed.
+
+**Guide**: `docs/guide/21-database-drills.md`; the page [Restore a
+database](operate/restore-database.md) is corrected where the drill differs
+from it, and its table gets the new dates.
