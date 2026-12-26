@@ -32,8 +32,9 @@ Last updated: 2026-12-26.
   [Add an application](../docs/operate/add-application.md) and
   [Quick reference](../docs/operate/reference.md) are done, and with them item
   15. Item 16, phase 20 (agent limits), closed on 2026-12-26
-  ([Agent limits](../docs/guide/20-agent-limits.md)). Next are items 17 (Talos
-  1.15.1, when it is out) and 18 (phase 21). Task pages go in `docs/operate/` (Standards, "Task
+  ([Agent limits](../docs/guide/20-agent-limits.md)). Item 18, phase 21
+  (losing a primary and losing data), is open since 2026-12-26; nothing is built
+  yet. Item 17 (Talos 1.15.1) waits for the release. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
@@ -57,8 +58,8 @@ Last updated: 2026-12-26.
 - The page "Replace a lost database cluster", and what the table at the top of
   "Rebuild the cluster" lists as not run.
 - On the page "Restore a database": copying data back on the live cluster
-  (only between two containers), and a point in time on PostgreSQL 19. January
-  item 18 is meant to prove them.
+  (only between two containers), and a point in time on PostgreSQL 19. Phase 21
+  is meant to prove them, on a temporary cluster.
 - The 1Password request budget (D49) on External Secrets 3.0.0; it was measured
   on 2.15.0.
 - The labels of D64 on a pull request of the hosted Renovate app: Talos and
