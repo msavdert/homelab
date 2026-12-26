@@ -1,0 +1,47 @@
+---
+# Image, instance count, resources and shutdown settings as in
+# kubernetes/apps/database/postgres/app/cluster.yaml. Without its priority
+# class: a drill must not push anything off a node.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: drill
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
+  storage:
+    size: 10Gi
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 180
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  postgresql:
+    parameters:
+      # Any pg_stat_statements parameter makes the operator load the library
+      # and create the extension.
+      pg_stat_statements.max: "1000"
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+      postInitApplicationSQL:
+        - create table writes (id bigint primary key, at timestamptz not null default clock_timestamp())
+        - alter table writes owner to app
+  backup:
+    target: primary
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: object-storage
+        # Has to be an empty folder of the bucket: count up for every new
+        # cluster while the folder of the last one still exists.
+        serverName: drill-1

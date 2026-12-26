@@ -1,0 +1,17 @@
+---
+# A temporary PostgreSQL cluster to break on purpose (D67). Flux does not
+# read this directory; drills/run.py works only in namespace drill.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: drill
+resources:
+  - ./namespace.yaml
+  - ./object-storage.yaml
+  - ./cluster.yaml
+  - ./writer.yaml
+configMapGenerator:
+  - name: writer
+    files:
+      - writer.pl
+generatorOptions:
+  disableNameSuffixHash: true

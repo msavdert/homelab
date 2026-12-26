@@ -23,9 +23,9 @@
   flux: {
     managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
   },
-  // Container images in plain manifests under kubernetes/ (Homepage).
+  // Container images in plain manifests under kubernetes/ (Homepage) and drills/.
   kubernetes: {
-    managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
+    managerFilePatterns: ["/^(drills|kubernetes)/.+\\.ya?ml$/"],
   },
   customManagers: [
     {
@@ -57,7 +57,7 @@
     {
       description: "PostgreSQL images of CloudNativePG clusters (imageName is not an image: field)",
       customType: "regex",
-      managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
+      managerFilePatterns: ["/^(drills|kubernetes)/.+\\.ya?ml$/"],
       matchStrings: [
         "imageName: \"?(?<depName>[^:\"\\s]+):(?<currentValue>[^\"\\s]+)\"?",
       ],
