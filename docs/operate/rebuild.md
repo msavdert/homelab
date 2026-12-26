@@ -38,7 +38,9 @@ This is not the page when:
     ```
 
 - `KUBECONFIG` and `TALOSCONFIG` point at the files in the clone. mise does
-  that in an interactive shell.
+  that in an interactive shell. An agent that does the rebuild gets the
+  read-only files instead (D66), which do not work on a new cluster: it puts
+  `LAB_ADMIN=1 mise exec --` before each command that is not a mise task.
 - Proxmox (`mise run infra:pool`) and GitHub are reachable.
 
 ## 1. Check where the databases come back from
@@ -260,7 +262,9 @@ kubectl get clusters.postgresql.cnpg.io,backups.postgresql.cnpg.io -A
    version of the disk image. If they do, move them one at a time with
    `mise run talos:upgrade k8s-N` ([Talos and Kubernetes](../upgrades/kubernetes.md)).
 3. Let obenhub install its Collector again.
-4. Leave the previous archive as a restore point. Delete older ones only with
+4. Write the read-only files of the agents again with `mise run talos:reader`
+   (not run in a rebuild yet). The old token belongs to the old cluster.
+5. Leave the previous archive as a restore point. Delete older ones only with
    the owner's approval.
 
 ## When it goes wrong

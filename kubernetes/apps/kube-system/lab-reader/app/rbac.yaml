@@ -1,0 +1,90 @@
+---
+# `mise run talos:reader` issues a token for this account. Deleting the
+# account revokes every token; Flux then creates it again.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-reader
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: lab-reader
+automountServiceAccountToken: false
+---
+# The built-in role: no Secrets, no exec, no proxy.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-reader-view
+  labels:
+    app.kubernetes.io/name: lab-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: lab-reader
+    namespace: kube-system
+---
+# What `view` leaves out and the daily reads need. No Secrets, and no
+# subresource that passes more than a read (nodes/proxy, services/proxy,
+# pods/exec).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lab-reader
+  labels:
+    app.kubernetes.io/name: lab-reader
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+      - persistentvolumes
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - admissionregistration.k8s.io
+      - apiextensions.k8s.io
+      - apiregistration.k8s.io
+      - barmancloud.cnpg.io
+      - cilium.io
+      - coordination.k8s.io
+      - fluxcd.controlplane.io
+      - gateway.envoyproxy.io
+      - gateway.networking.k8s.io
+      - k8s.keycloak.org
+      - postgresql.cnpg.io
+      - rbac.authorization.k8s.io
+      - storage.k8s.io
+    resources:
+      - "*"
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - clusterissuers
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-reader
+  labels:
+    app.kubernetes.io/name: lab-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lab-reader
+subjects:
+  - kind: ServiceAccount
+    name: lab-reader
+    namespace: kube-system

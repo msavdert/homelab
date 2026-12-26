@@ -327,7 +327,8 @@ Decided in phase 2 as the roadmap asked. `talosconfig` is derived from the
 cluster secrets (`mise run talos:config`) and `kubeconfig` is fetched from
 the cluster with it (`mise run talos:kubeconfig`). Both are written to the
 repository root, which `.gitignore` excludes, and `mise.toml` points
-`TALOSCONFIG` and `KUBECONFIG` at them. Nothing else holds them, so a box
+`TALOSCONFIG` and `KUBECONFIG` at them (in an agent's session at read-only
+files, D66). Nothing else holds them, so a box
 rebuild loses nothing that cannot be recreated in two commands.
 
 The secrets are one concealed field `secrets` in item `talos`, holding the
@@ -1824,3 +1825,47 @@ was refused `talosconfig`. Documentation (Claude Code, hooks, permissions and
 model configuration): `onFailure: "block"` and the alias. Not tested yet: a
 session started through Remote Control, and a hook that crashes in a live
 session.
+
+## D66 Agents read with their own credentials; the owner keeps the administrator files
+
+Decided 2026-12-25, in phase 20. The owner's decision: the read-only files are
+the default for agents only. The phase first planned them for everyone, with
+other names for the administrator files.
+
+**Which file.** Claude Code sets `CLAUDECODE=1` in the commands it runs. With
+it, `mise.toml` points `KUBECONFIG` and `TALOSCONFIG` at `kubeconfig.reader`
+and `talosconfig.reader`. A `SessionStart` hook exports the same paths for
+commands that run without mise. `LAB_ADMIN=1 mise exec -- <command>` chooses
+the administrator files for one command. `talos/talos.sh` and the `bootstrap:*`
+tasks choose them by themselves, so a rebuild does not need the reader first.
+A missing or expired file fails; nothing falls back to the administrator.
+
+**What it may do.** On Talos the role `os:reader`. On Kubernetes the service
+account `lab-reader` with the role `view` and a role of its own for what `view`
+leaves out: nodes, volumes, storage, leases, RBAC, CRDs, API services,
+admission rules, ClusterIssuers, and the objects of CloudNativePG, Barman
+Cloud, Cilium, Gateway API, Envoy Gateway, Keycloak and Flux Operator. A secret
+value written straight into such an object, or into one that `view` covers
+(VictoriaMetrics and External Secrets have fields for it), would be readable;
+the manifests hold references only. No Secrets, no `exec`, and no proxy to nodes or services, because a proxy passes
+more than reads. So metrics, `kubectl cnpg status` and `talosctl health` need
+`LAB_ADMIN=1`. The last one was expected to work: the call is allowed, but its
+etcd step is denied.
+
+**Life.** 90 days for both; `mise run talos:reader` renews them. A token,
+because deleting the account revokes it; a client certificate of Kubernetes
+cannot be revoked. The Talos certificate cannot be revoked alone either, so the
+90 days are its limit.
+
+Over: read-only files for everyone (the owner would choose the administrator
+file for every change, and the order of the rebuild would change), and
+`os:operator` for `talosctl health` (it may also reboot).
+
+This too is a seat belt: the administrator files stay on the box, and an agent
+that names them is administrator.
+
+Evidence: tests on 2026-12-25 in a scratch project: a Claude session, its
+subagent, `mise exec` and the mise shims got the read-only path, and without
+`CLAUDECODE` the administrator path; `talosctl` with a one-hour `os:reader`
+certificate; the token lifetime that the API server grants (8760 h was not
+shortened).

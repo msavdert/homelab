@@ -1472,7 +1472,7 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
 - Claude Code hooks and permissions: project hooks also run inside
   subagents, with `agent_type` in the input. A hook that crashes or times out
   lets the call through unless it sets `onFailure: "block"`.
-- Talos roles in the source of 1.14.9: `os:reader` may read health, logs,
+- Talos roles in the source of 1.14.9: `os:reader` may read logs,
   services and etcd status; it may not fetch a kubeconfig, read files, reboot
   or see the machine config.
 - The `view` role on the cluster: it leaves out Secrets, nodes, and the
@@ -1488,12 +1488,12 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
   line.
 - `permissions.deny` for reading `kubeconfig`, `talosconfig` and the
   1Password token file with the file tools.
-- Read-only credentials as the default of `mise.toml`. The administrator
-  files get other names and are chosen per command. The tasks that write
-  use them by themselves.
+- Read-only credentials as the default of a Claude Code session, for agents
+  only (the owner's decision, D66). The administrator files keep their names
+  and are chosen per command. The tasks that write use them by themselves.
 - Issue #6 locked, if Renovate can still update it.
 
-**Decide here**
+**Decide here** (decided in D66)
 - How the read-only kubeconfig is issued (service account token or client
   certificate) and how long it lives. Criteria: it can be revoked, and
   renewing it is one command.
@@ -1506,8 +1506,8 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
 - That a hook refuses a call in `bypassPermissions` mode, and that the main
   session has no `agent_type`. The documentation states neither.
 - That a session started through Remote Control loads the project hook.
-- That a rebuild still works with the new names: the tasks that write create
-  or find the administrator files before the reader exists.
+- That the tasks that write find the administrator files in an agent's
+  session, so that a rebuild does not need the reader first.
 
 **Gate**
 1. `mise run check` passes with the test table: every refused command and
@@ -1517,11 +1517,13 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
    A hook that is made to crash blocks the call.
 3. `gh pr merge` on the open release pull request is refused by the hook, and
    so is a test pull request without an `Audit:` line. Both stay open.
-4. With the default files: `kubectl auth can-i` says no to `get secrets`,
+4. With the files an agent gets: `kubectl auth can-i` says no to `get secrets`,
    `delete pods` and `create pods/exec`; `talosctl reboot` is not run, and
    `talosctl get machineconfig` and `talosctl kubeconfig` are denied.
-5. With the default files the daily reads work: nodes, `flux get`, database
-   clusters, routes, pod logs, `talosctl health`, `talosctl etcd status`.
+5. With the same files the daily reads work: nodes, `flux get`, database
+   clusters, routes, pod logs, `talosctl services`, `talosctl etcd status`.
+   `talosctl health` was on this list; Talos denies its etcd step to
+   `os:reader` (D66), so it runs with `LAB_ADMIN=1`.
 6. The tasks that write still work: `mise run talos:upgrade-k8s --dry-run`.
 7. The Read tool refuses `kubeconfig` and `talosconfig`. If #6 is locked, the
    next Renovate run updates it.

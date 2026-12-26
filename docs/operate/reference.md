@@ -33,6 +33,17 @@ mise run talos:config
 mise run talos:kubeconfig
 ```
 
+An agent works with two read-only files instead, which end after 90 days (D66).
+This writes them again:
+
+```sh
+mise run talos:reader
+```
+
+With them `kubectl cnpg status` and everything that writes, runs `exec` or uses
+a proxy is denied; the agent puts `LAB_ADMIN=1 mise exec --` before such a
+command.
+
 A shell without mise's environment needs this first, in the clone:
 
 ```sh
