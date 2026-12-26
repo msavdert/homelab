@@ -170,7 +170,8 @@ def compare_one(record, found, began):
     if not ids["ack"]:
         raise Failed("no acknowledged commit in the record")
     gaps = [(b - a, a) for a, b in itertools.pairwise(times)]
-    since = [gap for gap in gaps if began is None or sum(gap) > began]
+    before = [length for length, at in gaps if began is not None and at + length <= began]
+    since = [(length, at) for length, at in gaps if began is None or at + length > began]
     since.sort(reverse=True)
     outage, at = since[0]
     result = {
@@ -185,7 +186,7 @@ def compare_one(record, found, began):
     }
     if began is not None:
         result["outage began s"] = round(at - began, 3)
-        result["longest gap before s"] = round(max((g[0] for g in gaps if g not in since), default=0), 3)
+        result["longest gap before s"] = round(max(before, default=0), 3)
     return result
 
 

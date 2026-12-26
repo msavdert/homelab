@@ -40,6 +40,7 @@ nav:
       - 17 obenhub reader: guide/17-obenhub-reader.md
       - 19 Platform alerts: guide/19-platform-alerts.md
       - 20 Agent limits: guide/20-agent-limits.md
+      - 21 Database drills: guide/21-database-drills.md
   - Upgrades:
       - PostgreSQL, minor version: upgrades/postgresql.md
       - PostgreSQL, major version: upgrades/postgresql-major.md

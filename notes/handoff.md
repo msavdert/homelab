@@ -33,12 +33,24 @@ Last updated: 2026-12-26.
   [Quick reference](../docs/operate/reference.md) are done, and with them item
   15. Item 16, phase 20 (agent limits), closed on 2026-12-26
   ([Agent limits](../docs/guide/20-agent-limits.md)). Item 18, phase 21
-  (losing a primary and losing data), is open since 2026-12-26; nothing is built
-  yet. Item 17 (Talos 1.15.1) waits for the release. Task pages go in `docs/operate/` (Standards, "Task
+  (losing a primary and losing data), closed the same day
+  ([Database drills](../docs/guide/21-database-drills.md), D68). Item 17 (Talos
+  1.15.1) waits for the release. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
 
+- D68 is decided but not applied: `smartShutdownTimeout: 0` on `postgres` and
+  `keycloak-db`, and query statistics on `postgres`, in one pull request that
+  waits for the owner's word, because it restarts the instances of `postgres`.
+- The bucket still holds `cnpg/drill-1/`, the archive of the drill cluster. Show
+  its listing to the owner before deleting it. Until then the next drill needs
+  another `serverName` in `drills/cluster.yaml`.
+- What was probably a false alarm that fenced a replica (guide 21, "When it goes wrong") is not
+  reported upstream. The logs are on the box only, in
+  `research/_work/phase-21/`.
+- The baseline of `pgbench` was measured while the host was busy. Repeat it in a
+  quiet hour before using it as a capacity figure.
 - A database for a new application needs a phase first: `initdb` cannot be
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
@@ -57,9 +69,8 @@ Last updated: 2026-12-26.
   validated. The first application of the owner's own proves it.
 - The page "Replace a lost database cluster", and what the table at the top of
   "Rebuild the cluster" lists as not run.
-- On the page "Restore a database": copying data back on the live cluster
-  (only between two containers), and a point in time on PostgreSQL 19. Phase 21
-  is meant to prove them, on a temporary cluster.
+- On the page "Restore a database": stopping and starting Keycloak around a
+  restore of its whole database.
 - The 1Password request budget (D49) on External Secrets 3.0.0; it was measured
   on 2.15.0.
 - The labels of D64 on a pull request of the hosted Renovate app: Talos and
