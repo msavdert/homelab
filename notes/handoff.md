@@ -40,9 +40,6 @@ Last updated: 2026-12-26.
 
 ## Left open
 
-- D68 is decided but not applied: `smartShutdownTimeout: 0` on `postgres` and
-  `keycloak-db`, and query statistics on `postgres`, in one pull request that
-  waits for the owner's word, because it restarts the instances of `postgres`.
 - The bucket still holds `cnpg/drill-1/`, the archive of the drill cluster. Show
   its listing to the owner before deleting it. Until then the next drill needs
   another `serverName` in `drills/cluster.yaml`.
@@ -65,6 +62,8 @@ Last updated: 2026-12-26.
 
 ## Not verified
 
+- The memory `pg_stat_statements` costs on `postgres`, and a rebuild
+  (`bootstrap.recovery`) with that parameter in the manifest (D68).
 - The page "Add an application" from start to finish; its manifests were only
   validated. The first application of the owner's own proves it.
 - The page "Replace a lost database cluster", and what the table at the top of

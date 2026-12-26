@@ -55,13 +55,11 @@ does it support, were metrics or fields renamed, which defaults changed. For
 | one rolling update of every cluster | expected, planned for |
 | Kubernetes 1.35 to 1.37 | 1.36.8 |
 | `cnpg_collector_sync_replicas` counts differently | no alert uses it |
-| `smartShutdownTimeout` defaults to 0 instead of 180 | both clusters keep 180, in Git since D62 |
+| `smartShutdownTimeout` defaults to 0 instead of 180 | both clusters kept 180 (D62); 0 since D68 |
 | `CONNECT` is revoked from `PUBLIC` | only for clusters created with `initdb` |
 
-The last two matter for a cluster created later. One whose manifest does not
-set `smartShutdownTimeout` gets 0, so its replicas do not wait for clients. In one
-created with `initdb`, a role such as `obenhub_monitor` has to be granted
-`CONNECT` first.
+The last one matters for a cluster created later: in one created with
+`initdb`, a role such as `obenhub_monitor` has to be granted `CONNECT` first.
 
 The Barman Cloud plugin has its own version. Its documentation asks for
 operator 1.30 or newer and does not name 1.31, so backups were tested.
@@ -121,9 +119,9 @@ After the merge, watch both clusters with
 | 00:27:17 | healthy, three of three | |
 
 Three pods took three minutes to stop. That is the smart shutdown explained
-in [Upgrade PostgreSQL](postgresql.md): PostgreSQL waits up to 180 seconds
+in [Upgrade PostgreSQL](postgresql.md): PostgreSQL waited up to 180 seconds
 for clients to leave, and obenhub's collector does not leave. Another
-instance is the primary during that wait. Without a primary were only the two
+instance was the primary during that wait. Since D68 the limit is 0. Without a primary were only the two
 switchovers: about 11 seconds for `keycloak-db` and about 18 for `postgres`,
 read from a check every few seconds.
 

@@ -28,7 +28,8 @@ NAMESPACE = "drill"
 CLUSTER = "drill"
 MODES = ("session", "fresh")
 STOP = "/work/stop"
-# A deleted pod may keep its sessions for smartShutdownTimeout (180 s).
+# Leaves room for a smartShutdownTimeout of 180 s, which keeps the sessions of a
+# deleted pod open that long (cluster.yaml sets 0).
 RECOVERY_LIMIT = 900
 
 
