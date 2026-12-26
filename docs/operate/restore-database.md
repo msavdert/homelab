@@ -13,7 +13,8 @@ cluster](replace-database.md).
 |---|---|
 | restore of `postgres` to a point in time | live, 2026-11-16, on PostgreSQL 18 |
 | restore of `postgres`, latest state | live, 2026-12-25, on PostgreSQL 19: 78 s |
-| copying rows or a whole database back | 2026-12-25, only between two throwaway containers of the 19.0 image |
+| copying back rows, a dropped table, a whole database | 2026-12-26, with the commands of this page on a running cluster of its own (`drill`, PostgreSQL 19), not on `postgres` or `keycloak-db` |
+| restore of a point in time on PostgreSQL 19 | 2026-12-26, on `drill`: 87 s from a fresh backup, 6 min with an hour of WAL to replay |
 | restore of `keycloak-db` to a point in time | live, 2026-12-25, on PostgreSQL 18: 184 s, with five and a half hours of WAL; the same IDs of realms, clients, users and credentials as on the live cluster |
 
 ## Before you start
@@ -100,6 +101,14 @@ kubectl apply -f restore.yaml
 kubectl wait -n <namespace> cluster/<cluster>-restore --for=condition=Ready --timeout=600s
 ```
 
+The time depends on the WAL written since the base backup: an hour of it, about
+34 segments of 16 MB, took six minutes on 2026-12-26. If the wait ends first, look whether the
+recovery still moves, and wait again:
+
+```sh
+kubectl logs -n <namespace> <cluster>-restore-1 -c plugin-barman-cloud --tail=3
+```
+
 The alert `CNPGBackupMissing` fires for the copy after about ten minutes. It
 is expected, because the copy has no backups, and ends when the copy is
 deleted.
@@ -116,14 +125,14 @@ Where the replay stopped is in the newest timeline history file:
 
 ```sh
 kubectl exec -n <namespace> <cluster>-restore-1 -c postgres -- \
-  sh -c 'tail -n 1 "$(ls "$PGDATA"/pg_wal/*.history | tail -n 1)"'
+  sh -c 'grep . "$(ls "$PGDATA"/pg_wal/*.history | tail -n 1)" | tail -n 1'
 ```
 
-With target 12:00:00 it printed this on 2026-12-25: the first transaction that
-was not replayed is the one of 12:00:23.
+With target 06:14:33 it printed this on 2026-12-26: the first transaction that
+was not replayed is the one of 06:14:33.013.
 
 ```
-11	2B/6E00DC78	before 2026-12-25 12:00:23.982567+00
+23	0/3B1498B0	before 2026-12-26 06:14:33.013473+00
 ```
 
 If the damage is already in the copy, the time was too late: delete the copy
@@ -131,9 +140,7 @@ If the damage is already in the copy, the time was too late: delete the copy
 
 ## 4. Copy the data back
 
-This is the first step that changes the live database. The SQL and the dump
-commands were run between two containers, not yet through `kubectl` on the
-live cluster.
+This is the first step that changes the live database.
 
 Take a backup first, and write down the time that the last command prints. It
 is the target time for undoing the copy.
@@ -256,7 +263,7 @@ the copy running either; with one instance it blocks draining its node.
 
 ## When it goes wrong
 
-- **The copy never becomes Ready.** Read the log of the recovery job:
+- **The copy never becomes Ready.** Read the log of the recovery:
   `kubectl logs -n <namespace> -l cnpg.io/cluster=<cluster>-restore --all-containers --tail=50`.
 - **`recovery ended before configured recovery target was reached`.** Not seen
   here; PostgreSQL stops this way when the archive holds no transaction after
@@ -267,6 +274,7 @@ the copy running either; with one instance it blocks draining its node.
 ## Sources
 
 - The runs behind this page: [Database](../guide/07-database.md#check), steps
-  2 to 4, and [PostgreSQL, major version](../upgrades/postgresql-major.md).
+  2 to 4, [PostgreSQL, major version](../upgrades/postgresql-major.md) and
+  [Database drills](../guide/21-database-drills.md#check), steps 4 and 5.
 - CloudNativePG 1.30 documentation, "Recovery": the choice of the base backup.
 - PostgreSQL documentation, `recovery_target_time` and `COPY`.

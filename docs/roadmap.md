@@ -48,7 +48,7 @@ Each phase lists:
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
 | 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
 | 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
-| 21 Losing a primary and losing data | open since 2026-12-26 |
+| 21 Losing a primary and losing data | done 2026-12-26, one run of gate 3 ended with a replica rebuilt by hand, see [Database drills](guide/21-database-drills.md) |
 
 ## Phase 0: repository foundation
 

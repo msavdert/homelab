@@ -1906,3 +1906,40 @@ the same day against such a container behind a stand-in for `kubectl`, not yet
 against a cluster: in a smart shutdown of 12 s the open session was interrupted
 for 3.2 s and new connections for 15.3 s. PostgreSQL 19 documentation,
 `pgbench`. That Flux would repair a drill is judgment.
+
+## D68 What the first failure drills decided for the databases
+
+Decided 2026-12-26, at the end of phase 21. The measurements are in
+[Database drills](guide/21-database-drills.md).
+
+- **`smartShutdownTimeout` should be 0, not 180** (D62 left this to a drill).
+  With 180, a primary whose pod is deleted serves its open sessions for three
+  minutes and refuses every new one: about 200 s in three of three runs. With 0
+  it was 17 to 22 s for both, in three of three, and no acknowledged commit
+  was lost either way. The change to `postgres` and `keycloak-db` is a pull
+  request of its own, because this phase does not touch them.
+- **Service levels for `postgres`**, first version, for a primary
+  whose pod or process is lost (losing a node was not measured): no write for at most 60 s (measured: 17 to 32 s with
+  `smartShutdownTimeout` 0 or a crash), and as target no more than the
+  acknowledged commits of the last second lost (measured: one commit in one run of twelve crashes and deletions;
+  replication is asynchronous). A planned switchover is not faster: 15 to 24 s.
+  Deleted rows back within 15 minutes of knowing the time (measured: 8 min
+  12 s with an hour of WAL). A base backup of the same day can mean more WAL,
+  so this holds only while `postgres` writes little.
+- **Query statistics on `postgres`: yes**, with the pull request above. On
+  `drill` their cost in throughput was smaller than the noise of the
+  host (memory was not measured), and without them
+  a slow query cannot be found afterwards. Loading the library restarts every
+  instance, so one interruption serves both changes.
+- **A replica that the operator fences as diverged is rebuilt**, not repaired:
+  `kubectl cnpg destroy <cluster> <instance>` took 48 s. In the one case seen,
+  the replica had already followed the new primary, so the fence was probably
+  a false alarm; lifting it does not help, because the operator fences again.
+
+Over: synchronous replication, which would remove the loss, stays with the
+phase that measures its cost.
+
+Evidence: tested (2026-12-26 on cluster `drill`, CloudNativePG 1.31.0,
+PostgreSQL 19.0). Read: the source of release 1.31 for the detection of
+diverged replicas (`pkg/postgres/wal.go`, `diverged_replicas.go`). The limits
+of 60 s, one second and 15 minutes are judgment on top of the measurements.
