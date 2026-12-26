@@ -12,8 +12,10 @@ ENDPOINT=https://10.0.6.10:6443
 NODES=(k8s-1 k8s-2 k8s-3)
 SECRETS_REF=op://homelab/talos/secrets
 : "${KUBERNETES_VERSION:?set in mise.toml}"
-: "${TALOSCONFIG:?set in mise.toml}"
-: "${KUBECONFIG:?set in mise.toml}"
+# Always the administrator files, also in an agent's session, where mise.toml
+# points at the read-only ones (D66).
+export TALOSCONFIG="$PWD/talosconfig" KUBECONFIG="$PWD/kubeconfig"
+READER_TTL=2160h
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
 
@@ -138,6 +140,28 @@ cmd_kubeconfig() {
   echo "wrote $KUBECONFIG"
 }
 
+# Write the read-only files of the agents (D66): a Talos certificate with role
+# os:reader and a token of the service account lab-reader. Both end after
+# READER_TTL. The new files replace the old ones only when both worked.
+cmd_reader() {
+  make_tmp
+  talosctl config new "$tmp/talosconfig" --roles os:reader --crt-ttl "$READER_TTL"
+  # The new file has the endpoints of the administrator, but no node.
+  talosctl --talosconfig "$tmp/talosconfig" config node 10.0.6.11
+  talosctl --talosconfig "$tmp/talosconfig" version >/dev/null
+  # The token goes through a file, never through an argument.
+  kubectl -n kube-system create token lab-reader --duration "$READER_TTL" >"$tmp/token"
+  kubectl config view --minify --flatten -o json --raw |
+    jq --rawfile token "$tmp/token" '{apiVersion, kind, clusters,
+      users: [{name: "lab-reader", user: {token: ($token | rtrimstr("\n"))}}],
+      contexts: [{name: "lab-reader", context: {cluster: .clusters[0].name, user: "lab-reader"}}],
+      "current-context": "lab-reader"}' >"$tmp/kubeconfig"
+  kubectl --kubeconfig "$tmp/kubeconfig" get nodes >/dev/null
+  install -m 600 "$tmp/talosconfig" "$TALOSCONFIG.reader"
+  install -m 600 "$tmp/kubeconfig" "$KUBECONFIG.reader"
+  echo "wrote $TALOSCONFIG.reader and $KUBECONFIG.reader, valid for $READER_TTL"
+}
+
 # Upgrade one node to the installer image in patches/cluster.yaml.
 cmd_upgrade() {
   local node="${1:?node}"
@@ -161,7 +185,7 @@ cmd_schematic() {
 }
 
 cmd="${1:-}"
-[ -n "$cmd" ] || die "usage: talos.sh secrets|render|check|apply|config|bootstrap|kubeconfig|upgrade|upgrade-k8s|schematic [args]"
+[ -n "$cmd" ] || die "usage: talos.sh secrets|render|check|apply|config|bootstrap|kubeconfig|reader|upgrade|upgrade-k8s|schematic [args]"
 shift
 case "$cmd" in
   secrets) cmd_secrets "$@" ;;
@@ -171,6 +195,7 @@ case "$cmd" in
   config) cmd_config "$@" ;;
   bootstrap) cmd_bootstrap "$@" ;;
   kubeconfig) cmd_kubeconfig "$@" ;;
+  reader) cmd_reader "$@" ;;
   upgrade) cmd_upgrade "$@" ;;
   upgrade-k8s) cmd_upgrade_k8s "$@" ;;
   schematic) cmd_schematic "$@" ;;

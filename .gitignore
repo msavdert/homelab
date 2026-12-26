@@ -6,8 +6,8 @@
 crash.log
 
 # Cluster credentials and rendered configuration
-talosconfig
-kubeconfig
+talosconfig*
+kubeconfig*
 *.rendered.yaml
 secrets.yaml
 

@@ -25,9 +25,11 @@ yq = "4.55.1"
 "github:VictoriaMetrics/VictoriaMetrics" = { version = "1.159.0", asset_pattern = "vmutils-linux-amd64-v*[0-9].tar.gz", bin = "vmalert-tool-prod" }
 
 [env]
-# Cluster credentials, regenerated on demand and kept out of git (D30).
-TALOSCONFIG = "{{config_root}}/talosconfig"
-KUBECONFIG = "{{config_root}}/kubeconfig"
+# Cluster credentials, regenerated on demand and kept out of git (D30). A
+# command started by Claude Code gets the read-only files, unless it sets
+# LAB_ADMIN=1 (D66). .claude/settings.json does the same without mise.
+TALOSCONFIG = "{{config_root}}/talosconfig{% if env.CLAUDECODE is defined and env.LAB_ADMIN | default(value='') != '1' %}.reader{% endif %}"
+KUBECONFIG = "{{config_root}}/kubeconfig{% if env.CLAUDECODE is defined and env.LAB_ADMIN | default(value='') != '1' %}.reader{% endif %}"
 # The Kubernetes version of the cluster (D29); Renovate tracks the kubelet
 # image of the same version.
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
@@ -260,6 +262,10 @@ run = "talos/talos.sh bootstrap"
 description = "write the admin kubeconfig from the cluster"
 run = "talos/talos.sh kubeconfig"
 
+[tasks."talos:reader"]
+description = "write the read-only kubeconfig.reader and talosconfig.reader of the agents, valid for 90 days"
+run = "talos/talos.sh reader"
+
 [tasks."talos:upgrade"]
 description = "upgrade one node to the installer image in talos/patches/cluster.yaml"
 run = "talos/talos.sh upgrade"
@@ -284,6 +290,7 @@ run = "talos/talos.sh schematic"
 [tasks."bootstrap:cilium"]
 shell = "bash -c"
 description = "install or upgrade Cilium with Helm from kubernetes/apps/kube-system/cilium/app"
+env = { KUBECONFIG = "{{config_root}}/kubeconfig" }
 dir = "kubernetes/apps/kube-system/cilium/app"
 run = '''
 set -euo pipefail
@@ -296,6 +303,7 @@ helm upgrade --install cilium "$url" --version "$tag" \
 [tasks."bootstrap:secrets"]
 shell = "bash -c"
 description = "create namespace external-secrets and apply the 1Password token External Secrets reads vault homelab-cluster with"
+env = { KUBECONFIG = "{{config_root}}/kubeconfig" }
 run = '''
 set -euo pipefail
 token="$(op read op://dotfiles/homelab-op-service-account/credential)"
@@ -310,6 +318,7 @@ op inject -i bootstrap/external-secrets/secret.yaml | kubectl apply --server-sid
 [tasks."bootstrap:flux"]
 shell = "bash -c"
 description = "install flux-operator with Helm, then apply the FluxInstance and wait until Flux has adopted the releases"
+env = { KUBECONFIG = "{{config_root}}/kubeconfig" }
 dir = "kubernetes/apps/flux-system"
 run = '''
 set -euo pipefail

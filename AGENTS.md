@@ -112,6 +112,14 @@ Routing rules:
   a path under `/tmp`. The hook catches mistakes, not intent: when it refuses, stop
   and report, do not rephrase the command. A new rule needs a case in
   `guard_test.py`.
+- Every command in a Claude Code session gets read-only credentials:
+  `kubeconfig.reader` and `talosconfig.reader` (D66). They cannot read
+  Secrets, and `exec`, the proxy to nodes and services, `kubectl cnpg status`
+  and `talosctl health` do not work with them. For a command that needs more,
+  the architect writes `LAB_ADMIN=1 mise exec -- <command>`, for that one
+  command. Never export it, and never name the administrator files by hand.
+  Subagents do not use it. The mise tasks that write choose the administrator
+  files themselves.
 
 ## Changes, releases and updates
 

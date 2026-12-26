@@ -46,7 +46,9 @@ for n in k8s-1 k8s-2 k8s-3; do
 done
 ```
 
-Metrics, through the API server and not through a local port:
+Metrics, through the API server and not through a local port. Like the disk
+use above, this needs the administrator files; an agent puts
+`LAB_ADMIN=1 mise exec --` before `kubectl` (D66):
 
 ```sh
 q() {
@@ -85,6 +87,7 @@ the table.
 | Kubernetes 1.36: maintenance mode, end of support | 2027-04-28, 2027-06-28 |
 | Envoy Gateway 1.10: end of support | 2027-05-05 |
 | Administrator `kubeconfig` and `talosconfig` expire | 2027-11-17 |
+| Read-only files of the agents expire; `mise run talos:reader` renews them | 2027-03-26 |
 | Next review of the whole project | December 2027 |
 
 ## 4. Database practice

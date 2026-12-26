@@ -105,17 +105,19 @@ Last updated: 2026-12-25.
   nodes; 10.0.6.10 is the API virtual IP (D07).
 - Cluster access: `mise run talos:config` and `mise run talos:kubeconfig`
   write `talosconfig` and `kubeconfig` into the clone (gitignored, D30);
-  `mise.toml` points `TALOSCONFIG` and `KUBECONFIG` at them. A shell
-  without mise's environment (such as the agent's Bash tool) has to
-  export them.
+  `mise.toml` points `TALOSCONFIG` and `KUBECONFIG` at them. An agent's
+  session gets `talosconfig.reader` and `kubeconfig.reader` instead
+  (`mise run talos:reader`, D66); a command that needs more is
+  `LAB_ADMIN=1 mise exec -- <command>`, see AGENTS.md. A shell
+  of the owner without mise's environment has to export them.
 - The machine-wide mise task `kube:homelab` (from the workbench, "pull
   kubeconfig + talosconfig from 1Password into ~/.kube and ~/.talos") is
   not part of this repository and is not used; D30 regenerates instead.
 - OpenTofu: `mise run infra:plan`, `infra:apply`, `infra:pool`. The token
   cannot set Proxmox tags at VM creation (D28).
-- The Bash tool has no mise environment: export `KUBECONFIG` and put the
-  tools on `PATH` (`export PATH="$(dirname "$(mise which flux)"):$PATH"`).
-  `mise exec` always uses the clone's `kubeconfig`, whatever is exported.
+- The Bash tool may lack mise's environment: use `mise exec -- <command>`, or
+  put the tools on `PATH` (`export PATH="$(dirname "$(mise which flux)"):$PATH"`).
+  `mise exec` sets `KUBECONFIG` itself, whatever is exported.
 - From phase 3 on, the cluster changes through merged pull requests. Do
   not `helm upgrade` a Flux-owned release by hand; it fails on field
   conflicts (Flux guide, "When it goes wrong").

@@ -411,6 +411,12 @@ are how `talosctl` reports the end of a step, not errors.
 - **Lost `talosconfig` or `kubeconfig`**: `mise run talos:config`, then
   `mise run talos:kubeconfig` (from k8s-1; name another node, e.g.
   `mise run talos:kubeconfig k8s-2`, when k8s-1 is down).
+- **The read-only files of the agents** (D66) are missing, or a command says
+  `Unauthorized` or reports an expired certificate: `mise run talos:reader`. It
+  needs the two administrator files and, from Flux, the service account
+  `lab-reader`. To revoke the Kubernetes token before it ends, delete that
+  account; Flux creates it again within the hour, and the old token stays
+  invalid. The Talos certificate cannot be revoked alone.
 - **Rebuild the cluster from nothing**: [Rebuild the
   cluster](../operate/rebuild.md).
 

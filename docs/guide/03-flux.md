@@ -230,7 +230,8 @@ because the dependency became Ready first.
   files instead.
 - **`mise exec` uses the lab cluster even with another `KUBECONFIG`
   exported.** `mise.toml` sets `KUBECONFIG` for every command run through
-  mise. For a test cluster, call the tools directly, not through mise.
+  mise. For a test cluster, call the tools directly, not through mise. In an
+  agent's session it is the read-only `kubeconfig.reader` (D66).
 
 ## Sources
 
