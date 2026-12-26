@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.24.0](https://github.com/msavdert/homelab/compare/v0.23.0...v0.24.0) (2026-12-26)
+
+
+### Features
+
+* add the failure drill cluster and its measuring tools ([#155](https://github.com/msavdert/homelab/issues/155)) ([1392747](https://github.com/msavdert/homelab/commit/1392747758741bda2cb33dec23643f32775a8fb1))
+
+
+### Documentation
+
+* close phase 21, losing a primary and losing data ([#156](https://github.com/msavdert/homelab/issues/156)) ([949108d](https://github.com/msavdert/homelab/commit/949108d9c9b1dac7359bc5aa7c50b6400b8bbfc6))
+* open phase 21, losing a primary and losing data ([#153](https://github.com/msavdert/homelab/issues/153)) ([734fceb](https://github.com/msavdert/homelab/commit/734fceb12ef2f8e38f78ab351faa56dadc469e34))
+
 ## [0.23.0](https://github.com/msavdert/homelab/compare/v0.22.0...v0.23.0) (2026-12-26)
 
 
