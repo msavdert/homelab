@@ -1822,9 +1822,9 @@ cannot look up a pull request).
 Evidence: tested on 2026-12-25 in `bypassPermissions` mode: a subagent was
 refused before the command ran, the main session was not, and the Read tool
 was refused `talosconfig`. Documentation (Claude Code, hooks, permissions and
-model configuration): `onFailure: "block"` and the alias. Not tested yet: a
-session started through Remote Control, and a hook that crashes in a live
-session.
+model configuration): `onFailure: "block"` and the alias. Tested on 2026-12-26:
+a session started through Remote Control, and a hook that crashes in a live
+session (both in the [guide](guide/20-agent-limits.md)).
 
 ## D66 Agents read with their own credentials; the owner keeps the administrator files
 

@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 ## How to start a session
 
@@ -31,8 +31,9 @@ Last updated: 2026-12-25.
   [When an alert arrives](../docs/operate/alerts.md),
   [Add an application](../docs/operate/add-application.md) and
   [Quick reference](../docs/operate/reference.md) are done, and with them item
-  15. Item 16 is phase 20 (agent limits), open since 2026-12-25; then items 17
-  and 18. Task pages go in `docs/operate/` (Standards, "Task
+  15. Item 16, phase 20 (agent limits), closed on 2026-12-26
+  ([Agent limits](../docs/guide/20-agent-limits.md)). Next are items 17 (Talos
+  1.15.1, when it is out) and 18 (phase 21). Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open

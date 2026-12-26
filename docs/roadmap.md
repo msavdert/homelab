@@ -47,7 +47,7 @@ Each phase lists:
 | 17 obenhub reader | done 2026-12-06, see [obenhub reader](guide/17-obenhub-reader.md) |
 | 18 PostgreSQL 19 for cluster `postgres` | done 2026-12-25, see [PostgreSQL, major version](upgrades/postgresql-major.md) |
 | 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
-| 20 Agent limits | open since 2026-12-25 |
+| 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
 
 ## Phase 0: repository foundation
 
@@ -1513,12 +1513,14 @@ the hooks; the limits that hold are on the servers (D25, the Proxmox pool).
 1. `mise run check` passes with the test table: every refused command and
    every allowed one, printed with its result.
 2. Live, in a session started through Remote Control: a subagent is refused
-   `kubectl delete` on a name that does not exist; the main session is not.
+   `kubectl exec` on a name that does not exist (`kubectl delete`, as first
+   written, is declined by the subagent's own rules before the hook sees it);
+   the main session is not refused `kubectl delete`.
    A hook that is made to crash blocks the call.
 3. `gh pr merge` on the open release pull request is refused by the hook, and
    so is a test pull request without an `Audit:` line. Both stay open.
 4. With the files an agent gets: `kubectl auth can-i` says no to `get secrets`,
-   `delete pods` and `create pods/exec`; `talosctl reboot` is not run, and
+   `delete pods` and `create pods --subresource=exec`; `talosctl reboot` is not run, and
    `talosctl get machineconfig` and `talosctl kubeconfig` are denied.
 5. With the same files the daily reads work: nodes, `flux get`, database
    clusters, routes, pod logs, `talosctl services`, `talosctl etcd status`.
