@@ -1,0 +1,60 @@
+---
+# The client of the drills: writer.pl and pgbench run in it with kubectl exec.
+# Its record is on an emptyDir, outside the database.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: writer
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 26
+    runAsGroup: 102
+    fsGroup: 102
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: writer
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
+      command: ["sleep", "infinity"]
+      workingDir: /work
+      env:
+        - name: PGHOST
+          value: drill-rw
+        - name: PGDATABASE
+          value: app
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: drill-app
+              key: username
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: drill-app
+              key: password
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: work
+          mountPath: /work
+        - name: script
+          mountPath: /drill
+  volumes:
+    - name: work
+      emptyDir:
+        sizeLimit: 1Gi
+    - name: script
+      configMap:
+        name: writer

@@ -182,6 +182,7 @@ infra/dns/           the wildcard DNS record in Cloudflare (dns:apply)    phase 
 infra/               OpenTofu: the three VMs                        phase 1
 talos/               machine config patches, image schematic        phase 2
 bootstrap/           what is installed before Flux takes over       phase 2 to 4
+drills/              a temporary database cluster to break (D67)     phase 21
 kubernetes/          everything Flux reconciles                     phase 2 (Cilium files), then phase 3 onward
 .claude/             agent definitions and session settings
 mise.toml            tool versions and tasks                        phase 0

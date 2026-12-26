@@ -1869,3 +1869,40 @@ subagent, `mise exec` and the mise shims got the read-only path, and without
 `CLAUDECODE` the administrator path; `talosctl` with a one-hour `os:reader`
 certificate; the token lifetime that the API server grants (8760 h was not
 shortened).
+
+## D67 Failure drills run in a temporary cluster outside Flux
+
+Decided 2026-12-26, in phase 21.
+
+- **Choice.** The files of the drills are in `drills/`, a directory that Flux
+  does not read. The architect applies them with `kubectl apply -k drills`
+  and deletes the namespace afterwards. This is an exception to "the cluster
+  changes through merged pull requests", for namespace `drill` only: Flux
+  would repair what a drill breaks, and between drills nothing should run.
+- **The files are checked and kept current** like those under `kubernetes/`:
+  the same lint tasks build and validate them, and Renovate moves the image in
+  the same pull request as that of cluster `postgres`.
+- **`drills/run.py` has the namespace fixed in it.** It takes no argument that
+  could name another cluster.
+- **The bucket key.** `drill` gets the Secret `object-storage` through its own
+  `ExternalSecret`, the same key as the live clusters (D25). It can also
+  reach their archives. Only the Barman Cloud plugin uses it, under a
+  `serverName` that starts with `drill-`; no script reads it. A key of its own
+  would reach as far, because access is granted per bucket (D54).
+- **A client of its own.** `drills/writer.pl` records what the client was told
+  on a volume outside the database. `pgbench` cannot do this: a client that
+  loses its connection stops. Two of them run at once, because a server that is
+  shutting down refuses new connections while it still serves the open ones:
+  one keeps its session, the other connects again for every row.
+- **Over.** The cluster in namespace `database`, which needs no second Secret
+  but puts commands that kill pods next to the live cluster; and a `kind`
+  cluster on the box, which has no local volumes on three machines and no
+  CloudNativePG setup like that of the lab.
+
+Evidence: `writer.pl` was tested on 2026-12-26 against a container of the
+19.0 image that was killed, made read-only and frozen: 2111 acknowledged rows,
+none missing, and the interruptions were in the record. `run.py` was tested
+the same day against such a container behind a stand-in for `kubectl`, not yet
+against a cluster: in a smart shutdown of 12 s the open session was interrupted
+for 3.2 s and new connections for 15.3 s. PostgreSQL 19 documentation,
+`pgbench`. That Flux would repair a drill is judgment.
