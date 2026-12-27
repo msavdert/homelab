@@ -39,6 +39,9 @@ Last updated: 2026-12-27.
   cluster), closed on 2026-12-27
   ([Cluster limits](../docs/guide/22-cluster-limits.md), D69 to D72). Task pages go in `docs/operate/` (Standards, "Task
   pages").
+- Phase 23 (losing a node, a network split, synchronous replication) is open since
+  2026-12-27. The owner allowed nine hard stops of `k8s-1`; destroying it needs
+  a second word.
 
 ## Left open
 
