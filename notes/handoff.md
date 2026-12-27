@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-27.
 
 ## How to start a session
 
@@ -35,14 +35,12 @@ Last updated: 2026-12-26.
   ([Agent limits](../docs/guide/20-agent-limits.md)). Item 18, phase 21
   (losing a primary and losing data), closed the same day
   ([Database drills](../docs/guide/21-database-drills.md), D68). Item 17 (Talos
-  1.15.1) waits for the release. Task pages go in `docs/operate/` (Standards, "Task
+  1.15.1) waits for the release. Item 22, phase 22 (limits inside the
+  cluster), is open since 2026-12-27. Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
 
-- The bucket still holds `cnpg/drill-1/`, the archive of the drill cluster. Show
-  its listing to the owner before deleting it. Until then the next drill needs
-  another `serverName` in `drills/cluster.yaml`.
 - What was probably a false alarm that fenced a replica (guide 21, "When it goes wrong") is not
   reported upstream. The logs are on the box only, in
   `research/_work/phase-21/`.
@@ -52,7 +50,8 @@ Last updated: 2026-12-26.
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
   application" stops there. An application without a login needs a record (D41).
-- mise-action 5.7.0 (#120) may be merged from 2026-12-26 23:46 UTC (D57).
+- mise-action (#120): Renovate moves it to 5.7.1, which may be merged from
+  2026-12-29 15:59 UTC (D57).
 - Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
   no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
   2026-12-25 to wait for 1.15.1.
