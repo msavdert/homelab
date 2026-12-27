@@ -1,0 +1,53 @@
+---
+# Pods do not open connections to the other guests and the host
+# (10.0.0.0/24), the gateway of the node network (the same Proxmox host) or
+# the tailnet. A deny wins over every allow in Cilium, so the exception of
+# obenhub is in the selectors, not in an allow rule.
+# enableDefaultDeny: without it a policy that only denies would close
+# everything else too. Host-network pods are not selected.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: deny-host-egress
+specs:
+  - description: Pods do not reach the host's guests, the gateway or the tailnet
+    endpointSelector:
+      matchExpressions:
+        - key: k8s:io.kubernetes.pod.namespace
+          operator: NotIn
+          values: [obenhub]
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egressDeny:
+      - toCIDR:
+          - 10.0.0.0/24
+          - 10.0.6.1/32
+          - 100.64.0.0/10
+  - description: The collectors keep TCP 64318 on the agent box (D55), no other TCP or UDP port
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: obenhub
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egressDeny:
+      - toCIDRSet:
+          - cidr: 10.0.0.0/24
+            except:
+              - 10.0.0.11/32
+          - cidr: 10.0.6.1/32
+          - cidr: 100.64.0.0/10
+      - toCIDR:
+          - 10.0.0.11/32
+        toPorts:
+          - ports:
+              - port: "1"
+                endPort: 64317
+                protocol: TCP
+              - port: "64319"
+                endPort: 65535
+                protocol: TCP
+              - port: "1"
+                endPort: 65535
+                protocol: UDP

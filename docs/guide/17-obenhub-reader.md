@@ -100,9 +100,10 @@ The gate of phase 17, run by the architect on 2026-12-06.
 | namespace `obenhub`, the role on both clusters, the three ExternalSecrets, item `obenhub-monitor` | the Collector releases `agent` and `cluster` and the script that installs them |
 | the clusters and their other behaviour | the gateway on `10.0.0.11:64318` and what is done with the metrics |
 
-No network policy is enforced for these pods (D55); if one is added, it
-must admit 5432 and 9187 on the cluster pods and TCP 64318 to
-`10.0.0.11`.
+The policy `deny-host-egress` (D69) leaves these pods one TCP port on
+the private network of the host, 64318 on `10.0.0.11`, and no UDP port. If obenhub's gateway
+moves to another port or address, change the policy first. 5432 and 9187 on
+the cluster pods are not limited.
 
 ## When it goes wrong
 
