@@ -23,9 +23,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # lint:secrets reads the whole history
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-      # Fewer downloads from raw.githubusercontent.com, which failed once
-      # (2026-12-25). The built-in kinds are still looked up in the catalog on
-      # every run, so a failed download can still fail this job.
+      # Downloads from raw.githubusercontent.com failed on 2026-12-25 and on
+      # 2026-12-27. With a full cache lint:schemas downloads nothing.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/kubeconform

@@ -127,15 +127,21 @@ done < <(git ls-files 'drills/**kustomization.yaml' 'kubernetes/**kustomization.
 [ "$n" -gt 0 ] || { echo "no kustomization.yaml found" >&2; exit 1; }
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
 mkdir -p "$cache"
+# Each kind asks only the source that has it, so that a full cache needs no
+# network: a schema that is not found is never cached, and one failed lookup
+# fails the run. A built-in group missing from this list fails as a kind
+# without a schema: add it here. `// ""` keeps a document without apiVersion,
+# which would otherwise be in neither half.
+builtin='(.apiVersion // "") | test("^([a-z]+/)?v[0-9][a-z0-9]*$|^(rbac\\.authorization|scheduling|networking|storage)\\.k8s\\.io/")'
+mkdir "$tmp/split"
+yq "select($builtin)" "$tmp"/*.yaml > "$tmp/split/builtin.yaml"
+yq "select($builtin | not)" "$tmp"/*.yaml > "$tmp/split/custom.yaml"
 # A kind without a schema is an error, not a skip.
-# The catalog comes first: only found schemas are cached, and with `default`
-# first every custom kind would ask there again on each run.
-# The catalog holds no built-in group (seen at this commit, 2026-12-25); if an
-# update brings one, its schema would silently replace the built-in one.
-kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION" \
-  -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS_CATALOG_COMMIT/{% raw %}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{% endraw %}.json" \
-  -schema-location default \
-  "$tmp"
+validate() { kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION" "$@"; }
+fail=0
+validate -schema-location default "$tmp/split/builtin.yaml" || fail=1
+validate -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS_CATALOG_COMMIT/{% raw %}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{% endraw %}.json" "$tmp/split/custom.yaml" || fail=1
+exit "$fail"
 '''
 
 [tasks."lint:secrets"]
