@@ -1985,3 +1985,36 @@ policy map of a collector, which leaves TCP 64318 as the only TCP or UDP port
 to `10.0.0.11`. Neither probed nor read: the tailnet range on a real address.
 Also read: Cilium 1.20 documentation and source on deny rules and
 `enableDefaultDeny`; the connection tables of the three nodes.
+
+## D70 Charts are pinned by digest, next to the tag
+
+Decided 2026-12-27, in phase 22.
+
+- **Why.** A tag can be moved. With D33 a moved chart tag starts no upgrade by
+  itself, but the new content arrives unseen with the next upgrade, with a
+  changed value, or in a rebuild.
+- **How.** `ref.digest` next to `ref.tag` in the `OCIRepository`. Flux fetches
+  the digest and does not look at the tag; the tag stays for people and for
+  Renovate, whose flux manager moves both together. It started with the chart
+  of the CloudNativePG dashboards; the others follow when that one has shown
+  that the pin starts no upgrade.
+- **A digest update without a new version means that a tag was moved.** It is
+  not routine: find out why before merging it. Merging it does not deploy
+  the new content by itself either (D33).
+- **What it does not cover.** The container images inside a chart keep the
+  tags or digests the chart gives them.
+- **The Keycloak Operator is not pinned by commit.** The phase planned
+  `ref.commit`, and it cannot work: the commits of its releases (26.7.0 to
+  26.8.4 were checked) are on no branch of the upstream repository, only on
+  their tags, and source-controller looks for a commit on the branches. The
+  source would fail, and a rebuild would not get the operator. It stays on its
+  tag until the owner decides (phase 22, gate 3).
+- **Over.** Signature checks with cosign for every source: more to configure and
+  to keep current per publisher, and a digest that a person merged closes the
+  same gap.
+
+Evidence, 2026-12-27. Read: the Flux documentation, source-controller 1.10.3
+and helm-controller 1.7.3. Tested: a clone with the Git library of
+source-controller 1.10.3 finds tag 26.8.4 and fails with its commit; a local dry
+run of Renovate 45.53.0 on a copy with an older chart proposed 0.0.5 to 0.0.6
+with the matching digest, and a digest update for a wrong digest of 0.0.5.
