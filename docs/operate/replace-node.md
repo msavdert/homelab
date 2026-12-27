@@ -21,20 +21,38 @@ API.** Do not restart the host or another node until the last check has passed.
 The examples replace `k8s-1` and ask `k8s-2` (10.0.6.12). For another node,
 change the name everywhere and ask a node that stays.
 
+## Before you start
+
+- The owner has agreed to the destruction of this one VM.
+- A clone on an up-to-date `main`: `git switch main && git pull`.
+- The tools of the repository (`mise install`), and a 1Password login that
+  reads the vault `dotfiles`. This has to print `ok`:
+  `op read op://dotfiles/homelab-op-service-account/credential >/dev/null && echo ok`.
+- The administrator files `kubeconfig` and `talosconfig`. In a fresh clone,
+  write them with `mise run talos:config` and `mise run talos:kubeconfig k8s-2`;
+  name a node that stays, because the default is `k8s-1`. An agent's session
+  has read-only ones, so an agent puts `LAB_ADMIN=1 mise exec --` before every
+  `kubectl` and `talosctl` command here that writes, and before the snapshot.
+
 ## 1. Check that the rest can carry it
 
 ```sh
 kubectl get nodes
 talosctl -n 10.0.6.12 etcd members
 kubectl get clusters.postgresql.cnpg.io -A
-kubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,NODE:.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[0]
+kubectl get pods -A -o wide -l cnpg.io/podRole=instance
+kubectl get pv -o 'custom-columns=NAMESPACE:.spec.claimRef.namespace,CLAIM:.spec.claimRef.name,NODE:.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[0]'
 ```
 
 - The other two nodes are `Ready`.
 - Write down the etcd ID of the node you replace. Step 4 needs it.
-- `PRIMARY` of every database cluster is on another node. If it is not, and
-  the node still works, move it with `kubectl cnpg promote <cluster>
-  <instance> -n <namespace>`.
+- `PRIMARY` of every database cluster is an instance that is ready and runs on
+  another node. If it is on this node and the node still works, move it with
+  `kubectl cnpg promote <cluster> <instance> -n <namespace>` (used on
+  `postgres` on 2026-12-27, not as part of this replacement). **If a cluster
+  has no ready primary on another node, stop:** this node may hold the only
+  good copy.
+- Write down which database instances are on the node. Step 6 needs them.
 - The volumes listed for the node are lost with it. For an instance of a
   database cluster that is fine. The volumes `vmsingle-vm` (metrics) and
   `server-volume-victoria-logs-single-server-0` (logs) have no second copy:
@@ -63,6 +81,7 @@ Go on when both are `completed`; it took less than a minute.
 ## 3. Replace the VM
 
 ```sh
+rm -f "$XDG_RUNTIME_DIR/replace.plan"
 (
   cd infra
   export OP_SERVICE_ACCOUNT_TOKEN="$(op read op://dotfiles/homelab-op-service-account/credential)"
@@ -72,7 +91,8 @@ Go on when both are `completed`; it took less than a minute.
 )
 ```
 
-Read the plan. It has to name this one VM and nothing else, and end with:
+The first line removes a plan left by an earlier attempt. Read the new plan. It
+has to name this one VM and nothing else, and end with:
 
 ```text
 Plan: 1 to add, 0 to change, 1 to destroy.
@@ -93,8 +113,8 @@ configuration.
 
 ## 4. Remove the old member, then let the new node join
 
-The order matters: with the dead member still listed, etcd would count four
-members and need three of them.
+The old member goes first, so that etcd never lists a dead member beside the
+new one. The other order was not tried.
 
 ```sh
 talosctl -n 10.0.6.12 etcd remove-member <ID from step 1>
@@ -115,14 +135,25 @@ new one with a new ID.
 
 ## 5. Bring Talos to the version of the others
 
-The VM starts from the disk image named in `infra/main.tf`, which is older than
-the installer image in `talos/patches/cluster.yaml`. Compare the column
-`OS-IMAGE`:
+The VM starts from the disk image named in `infra/main.tf`; the version the
+nodes should run is the installer image in `talos/patches/cluster.yaml`.
+Compare the column `OS-IMAGE`:
 
 ```sh
 kubectl get nodes -o wide
+```
+
+If the new node is older than the others, and the others run the version in
+`cluster.yaml`:
+
+```sh
 mise run talos:upgrade k8s-1
 ```
+
+If the others are older than `cluster.yaml`, an upgrade of the cluster was not
+finished. Upgrade the new node all the same, finish this page, and then
+upgrade the others one at a time ([Talos and
+Kubernetes](../upgrades/kubernetes.md)). This case was not run.
 
 The upgrade took two minutes. On 2026-12-27 it went from 1.14.6 to 1.14.9.
 
@@ -133,17 +164,29 @@ still exist, and the kubelet creates the missing directories empty. The
 instances then stay in `CrashLoopBackOff`, while the cluster shows
 `Waiting for the instances to become active`.
 
-For every instance that was on the node:
+List the instances and the primaries again:
 
 ```sh
-kubectl get pods -A -o wide --field-selector spec.nodeName=k8s-1
-kubectl cnpg destroy postgres 2 -n database
+kubectl get pods -A -o wide -l cnpg.io/podRole=instance
+kubectl get clusters.postgresql.cnpg.io -A
 ```
 
-**`destroy` deletes the instance and its volume.** Check first that it is
-not the primary, and that its volume was on the replaced node. The operator
-then copies a new instance from the primary. Both lost instances were back
-in 99 seconds; a larger database takes longer.
+Which instances were lost depends on the node. **The next command deletes the
+instance and its volume**, so name only an instance that
+
+- is on the replaced node, in the list above and in your notes from step 1;
+- is not ready;
+- is not the `PRIMARY` of its cluster.
+
+For each of them, with the number at the end of the pod name:
+
+```sh
+kubectl cnpg destroy <cluster> <number> -n <namespace>
+```
+
+The operator then copies a new instance from the primary. On 2026-12-27 the
+lost ones were `postgres-2` and one of a temporary drill cluster; both were
+back in 99 seconds. A larger database takes longer.
 
 ## 7. Check and clean up
 
@@ -154,7 +197,6 @@ kubectl get clusters.postgresql.cnpg.io -A
 kubectl get kustomizations.kustomize.toolkit.fluxcd.io -A
 mise run talos:apply k8s-1 --dry-run
 mise run infra:plan
-rm "$XDG_RUNTIME_DIR/etcd.snapshot" "$XDG_RUNTIME_DIR/replace.plan"
 ```
 
 - etcd has three members without an entry under `ERRORS`, and every node runs
@@ -163,6 +205,12 @@ rm "$XDG_RUNTIME_DIR/etcd.snapshot" "$XDG_RUNTIME_DIR/replace.plan"
   state`.
 - Every Kustomization is `True`.
 - The two last checks print `No changes`.
+
+When all of this holds, delete the snapshot and the plan:
+
+```sh
+rm "$XDG_RUNTIME_DIR/etcd.snapshot" "$XDG_RUNTIME_DIR/replace.plan"
+```
 
 `KubeClientCertificateExpiration` can fire for some minutes after a node
 started; see [When an alert arrives](alerts.md).
