@@ -10,4 +10,5 @@ spec:
     operation: copy
   ref:
     tag: 0.101.0
+    digest: sha256:d6eeeaef1f698280df98530f3c4fa146f3f92b9e6ddcf5f8bd405558af940c9f
   url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack

@@ -181,8 +181,8 @@ because the dependency became Ready first.
 - **Add an application.** The whole way, with address, secret and database, is
   in [Add an application](../operate/add-application.md). For a chart:
   1. Create `kubernetes/apps/<namespace>/<app>/app/` with
-     `ocirepository.yaml` (the chart URL and an exact `tag`, which Renovate
-     follows), `helmrelease.yaml` (`chartRef` to it) and
+     `ocirepository.yaml` (the chart URL, an exact `tag` and its `digest`,
+     which Renovate moves together, D70), `helmrelease.yaml` (`chartRef` to it) and
      `kustomization.yaml` listing both. Put values in `values.yaml` with
      the same `configMapGenerator` and `kustomizeconfig.yaml` as Cilium,
      or inline under `spec.values` if they are few.
@@ -196,7 +196,10 @@ because the dependency became Ready first.
      Open a pull request; after the merge, `flux get kustomizations -A`
      shows the new revision within a minute or two.
 - **Change a value or a chart version.** Edit the file, merge. Flux
-  applies it; nothing is run by hand.
+  applies it; nothing is run by hand. A chart version is the `tag` and the
+  `digest`: with a new tag and the old digest Flux keeps the old chart and
+  reports no error (D70). To read a digest:
+  `docker buildx imagetools inspect <url without oci://>:<tag>`.
 - **See what Flux is doing.** `flux get kustomizations -A`,
   `flux get helmreleases -A`, `flux events -A`. `flux reconcile
   kustomization flux-system --with-source` skips the wait for the next

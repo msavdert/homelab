@@ -1992,14 +1992,16 @@ Decided 2026-12-27, in phase 22.
 
 - **Why.** A tag can be moved. With D33 a moved chart tag starts no upgrade by
   itself, but the new content arrives unseen with the next upgrade, with a
-  changed value, or in a rebuild.
+  changed value, or in a rebuild. It has happened: tag 0.0.5 of the dashboards
+  chart gave another digest and another dashboard file on 2026-12-27 than when
+  it was installed on 2026-11-17.
 - **How.** `ref.digest` next to `ref.tag` in the `OCIRepository`. Flux fetches
   the digest and does not look at the tag; the tag stays for people and for
-  Renovate, whose flux manager moves both together. It started with the chart
-  of the CloudNativePG dashboards; the others follow when that one has shown
-  that the pin starts no upgrade.
+  Renovate, whose flux manager moves both together. All twelve are pinned, and the two
+  tasks that install Cilium and flux-operator before Flux exists use the digest
+  too.
 - **A digest update without a new version means that a tag was moved.** It is
-  not routine: find out why before merging it. Merging it does not deploy
+  not routine: find out why before merging it. Renovate labels it `moved-tag`. Merging it does not deploy
   the new content by itself either (D33).
 - **What it does not cover.** The container images inside a chart keep the
   tags or digests the chart gives them.
@@ -2018,3 +2020,5 @@ and helm-controller 1.7.3. Tested: a clone with the Git library of
 source-controller 1.10.3 finds tag 26.8.4 and fails with its commit; a local dry
 run of Renovate 45.53.0 on a copy with an older chart proposed 0.0.5 to 0.0.6
 with the matching digest, and a digest update for a wrong digest of 0.0.5.
+Live: the chart of the CloudNativePG dashboards was pinned first; its source
+reported the digest and the Helm revision did not change.

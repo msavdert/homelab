@@ -10,4 +10,5 @@ spec:
     operation: copy
   ref:
     tag: v1.22.0
+    digest: sha256:dbc23aaa355e78f3c7e0d4d0fdeb677935bcd5d999b02675d05ee57a7c134016
   url: oci://quay.io/jetstack/charts/cert-manager
