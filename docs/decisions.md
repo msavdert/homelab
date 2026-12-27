@@ -2022,3 +2022,25 @@ run of Renovate 45.53.0 on a copy with an older chart proposed 0.0.5 to 0.0.6
 with the matching digest, and a digest update for a wrong digest of 0.0.5.
 Live: the chart of the CloudNativePG dashboards was pinned first; its source
 reported the digest and the Helm revision did not change.
+
+## D71 The secret store serves a list of namespaces
+
+Decided 2026-12-27, in phase 22.
+
+- **`conditions.namespaces` on `ClusterSecretStore` `onepassword`**: the six
+  namespaces that have an ExternalSecret, and `drill`, which exists only during
+  a failure drill (D67). Before, a manifest in any namespace could read every
+  item of vault `homelab-cluster`.
+- **What it does not do.** A listed namespace still reads the whole vault. The
+  limit is against a namespace that has no business with secrets, for example
+  that of a chart written by others.
+- **The price.** A new application with a secret needs one more line. The page
+  "Add an application" has the step.
+- **Over.** A label on the namespaces: whoever writes the manifest of a
+  namespace could give it the label, and the list would be in no single place. One
+  store and one vault per namespace: a service account each, for one operator.
+
+Evidence, 2026-12-27. Read: `kubectl explain`, the External Secrets
+documentation and the source of 3.0.0 (a refused ExternalSecret reports an error
+and its Secret stays). Tested: a server-side dry run. The refusal itself is
+gate 5 of phase 22.

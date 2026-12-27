@@ -240,7 +240,10 @@ If this is all the application needs, go on with [step 9](#9-check-and-merge).
 
 1. Put an item named `<app>` into vault `homelab-cluster`. Never put the value
    into a file. Add the item to the table in
-   [Architecture](../architecture.md), "Secrets".
+   [Architecture](../architecture.md), "Secrets". If the namespace is new, add it
+   under `conditions` in
+   `kubernetes/apps/external-secrets/external-secrets/stores/onepassword.yaml`;
+   without it the store refuses the namespace (D71).
 2. `<app>/app/externalsecret.yaml`:
 
     ```yaml
@@ -447,7 +450,8 @@ runs, and WAL would fill the disk.
   ready, or the Service selects nothing:
   `kubectl get endpointslices -n <app>`.
 - **The ExternalSecret shows `SecretSyncedError`.** The name of the item or the
-  field is wrong ([Secrets](../guide/04-secrets.md#when-it-goes-wrong)).
+  field is wrong, or the namespace is not in the list of the store (step 4);
+  the log of the operator says which ([Secrets](../guide/04-secrets.md#when-it-goes-wrong)).
 
 ## Sources
 

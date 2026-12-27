@@ -80,6 +80,8 @@ kind: ClusterSecretStore
 metadata:
   name: onepassword
 spec:
+  conditions:
+    - namespaces: [...]   # the namespaces that may use the store
   provider:
     onepasswordSDK:
       vault: homelab-cluster
@@ -90,9 +92,10 @@ spec:
           key: token
 ```
 
-A `ClusterSecretStore` can be used from every namespace. That is safe
-here only because the vault behind it holds nothing but what workloads
-are meant to have (D25). `kubectl get clustersecretstore` shows
+Only the namespaces under `conditions` can use the store (D71, since
+2026-12-27; before that every namespace could). Each of them can read every
+item of the vault, so the vault holds nothing but what workloads are meant to
+have (D25). `kubectl get clustersecretstore` shows
 `CAPABILITIES ReadWrite`: that is what the provider supports, not what
 the account may do. The account was refused a write (above).
 
@@ -169,7 +172,8 @@ cluster is the value in 1Password, and it was never printed.
 - **Add a secret.**
   1. Put the item in vault `homelab-cluster`, and only there if the
      workstation does not need it. Anything in this vault can be read by
-     any namespace that can create an ExternalSecret.
+     every namespace listed in `stores/onepassword.yaml`. A new namespace is
+     added there first (D71).
   2. Next to the application that uses it, add an ExternalSecret:
 
      ```yaml
@@ -224,10 +228,22 @@ cluster is the value in 1Password, and it was never printed.
   onepassword-service-account` must exist; run `mise run
   bootstrap:secrets` again.
 - **An ExternalSecret reports `SecretSyncedError`.** The item or field
-  name is wrong, or the item is not in `homelab-cluster`. `kubectl
-  describe externalsecret <name>` shows the provider's message. Item and
+  name is wrong, or the item is not in `homelab-cluster`. The
+  provider's message is in the log of the operator (next entry). Item and
   field names are matched as written; duplicate field labels in one item
   are an error.
+- **`SecretSyncedError`, and item and field are right.** The namespace may be
+  missing under `conditions` in `stores/onepassword.yaml` (D71). The
+  ExternalSecret only says `could not get secret data from provider`; the reason
+  is in the log of the operator:
+
+  ```
+  kubectl -n external-secrets logs deploy/external-secrets | grep 'is not allowed from namespace'
+  ```
+
+  A Secret that was already there stays, but is no longer refreshed. The
+  operator does not check the existing ones when the list changes, only at their
+  next refresh, up to 24 hours later.
 - **A token was printed.** During this phase a gate run with `set -x`
   printed the read-write token of vault `homelab` into a session log; the
   owner rotated it the same day. Show gate commands by writing them out,
