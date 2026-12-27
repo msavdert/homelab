@@ -1805,12 +1805,13 @@ Each change to a live component is a pull request of its own.
 
 **Gate**
 1. Network cuts on the primary of `drill`, three runs each: from everything but
-   the direct writer, and from the other instances only. Seconds without an
+   the direct writer, and from the other instances only. A third cut, in
+   which the primary still reaches the API server, twice. Seconds without an
    acknowledged write, acknowledged commits lost, and seconds in which both
    primaries acknowledged writes.
 2. `pgbench`, three runs each without synchronous replication, with `preferred`
-   and with `required`, in a quiet hour, with the load of the host beside each
-   number. The deleted pod (`force`) and the full cut are repeated with
+   and with `required`, in a quiet hour, with the CPU steal of the
+   primary's node beside each number. The deleted pod (`force`) and the full cut are repeated with
    `required`, three runs each: no acknowledged commit is lost. With both
    replicas gone, `required` stops the writes and `preferred` does not.
 3. `k8s-1` is stopped hard while it holds the primary of `drill`: three runs with

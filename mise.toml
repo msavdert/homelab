@@ -228,6 +228,19 @@ printf 'header = "Authorization: PVEAPIToken=%s=%s"\n' "$id" "$secret" |
   jq -r '.data.members[] | [.type, (.vmid // .storage), (.name // "")] | @tsv'
 '''
 
+# The failure drills (drills/run.py). The other runs need no secret and are
+# started without a task.
+[tasks."drill:node"]
+shell = "bash -c"
+description = "stop VM 201 (k8s-1) hard while cluster drill works on it, and start it again"
+run = '''
+set -euo pipefail
+export KUBECONFIG="$PWD/kubeconfig" TALOSCONFIG="$PWD/talosconfig"
+token="$(op read op://dotfiles/homelab-op-service-account/credential)"
+export OP_SERVICE_ACCOUNT_TOKEN="$token"
+exec op run --env-file drills/op.env -- python3 -I drills/run.py node
+'''
+
 # The wildcard DNS record for the lab in Cloudflare (infra/dns/apply.py).
 # Add --check to only report; the token is a reference in infra/dns/op.env.
 [tasks."dns:apply"]
