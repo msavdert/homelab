@@ -5,7 +5,95 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: writer
+  labels:
+    drill: writer
 spec:
+  # drills/run.py stops node k8s-1; the client and its record have to survive.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["k8s-1"]
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 26
+    runAsGroup: 102
+    fsGroup: 102
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: writer
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
+      command: ["sleep", "infinity"]
+      workingDir: /work
+      env:
+        - name: PGHOST
+          value: drill-rw
+        - name: PGDATABASE
+          value: app
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: drill-app
+              key: username
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: drill-app
+              key: password
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: work
+          mountPath: /work
+        - name: script
+          mountPath: /drill
+  volumes:
+    - name: work
+      emptyDir:
+        sizeLimit: 1Gi
+    - name: script
+      configMap:
+        name: writer
+---
+# A second client, which a network cut leaves connected to the old primary: it
+# shows how long that one goes on accepting writes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: direct
+  labels:
+    drill: direct
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["k8s-1"]
+    # One clock for both clients: their times are compared.
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              drill: writer
   automountServiceAccountToken: false
   terminationGracePeriodSeconds: 1
   securityContext:

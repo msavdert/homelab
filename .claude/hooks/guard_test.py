@@ -102,6 +102,7 @@ SUBAGENT = [
     (NO, "aws s3 rm s3://b/k"),
     (NO, "infra/host/prepare.py --apply"),
     (NO, "mise run infra:apply"),
+    (NO, "mise run drill:node"),
     (NO, "mise run talos:upgrade k8s-1"),
     (NO, "mise run bootstrap:flux"),
     (NO, "talos/talos.sh apply k8s-1"),
