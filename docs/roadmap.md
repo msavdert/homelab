@@ -1687,7 +1687,7 @@ deny between namespaces is not part of it.
   `master`, by `kcadm.sh`; the values of `lab` also in `realmimport.yaml`.
 - `conditions` on the `ClusterSecretStore` with the namespaces that use it:
   `cert-manager`, `database`, `homepage`, `keycloak`, `obenhub` and
-  `observability`. The page "Add an application" gets the step.
+  `observability`, and `drill` for the drills (D67). The page "Add an application" gets the step.
 
 **Decide here**
 - The lockout values. Criteria: guessing is slow, a few typing errors do not
