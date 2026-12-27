@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.26.0](https://github.com/msavdert/homelab/compare/v0.25.0...v0.26.0) (2026-12-27)
+
+
+### Features
+
+* deny pods the ports of the host on every address ([#162](https://github.com/msavdert/homelab/issues/162)) ([7b75a04](https://github.com/msavdert/homelab/commit/7b75a04e5b7179b51d9d91de717d8ea190557604))
+* deny pods the private network of the host and the tailnet ([#161](https://github.com/msavdert/homelab/issues/161)) ([6e42b48](https://github.com/msavdert/homelab/commit/6e42b489c57c47d572cc8e20221ae86ff4fd731c))
+* limit the secret store to the namespaces that use it ([#165](https://github.com/msavdert/homelab/issues/165)) ([50eeda3](https://github.com/msavdert/homelab/commit/50eeda309c3ecbec4224be62d046e14160156b9a))
+* lock a Keycloak user after ten wrong passwords ([#166](https://github.com/msavdert/homelab/issues/166)) ([f869175](https://github.com/msavdert/homelab/commit/f86917591582b790bc18161a28cb0604fd27e5fa))
+* pin every chart by digest, also in the bootstrap tasks ([#164](https://github.com/msavdert/homelab/issues/164)) ([af40ff8](https://github.com/msavdert/homelab/commit/af40ff892e2179d23c5c257fc6b8120a0366aad9))
+* pin the dashboards chart by digest ([#163](https://github.com/msavdert/homelab/issues/163)) ([8b6e219](https://github.com/msavdert/homelab/commit/8b6e219c63421e17d788cbdd32f4ba819f01e0fe))
+
+
+### Documentation
+
+* close phase 22, cluster limits guide ([#167](https://github.com/msavdert/homelab/issues/167)) ([5cc55e0](https://github.com/msavdert/homelab/commit/5cc55e0d29582e7e5ad0cc61ae327151b652067e))
+* open phase 22, limits inside the cluster ([#159](https://github.com/msavdert/homelab/issues/159)) ([94ccdd8](https://github.com/msavdert/homelab/commit/94ccdd8fb303c43bcb9f69769fc574318f0fd0d3))
+
 ## [0.25.0](https://github.com/msavdert/homelab/compare/v0.24.0...v0.25.0) (2026-12-26)
 
 
