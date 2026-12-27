@@ -50,6 +50,7 @@ Each phase lists:
 | 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
 | 21 Losing a primary and losing data | done 2026-12-26, one run of gate 3 ended with a replica rebuilt by hand, see [Database drills](guide/21-database-drills.md) |
 | 22 Limits inside the cluster | done 2026-12-27, see [Cluster limits](guide/22-cluster-limits.md) |
+| 23 Losing a node, a network split, synchronous replication | open since 2026-12-27 |
 
 ## Phase 0: repository foundation
 
@@ -1730,3 +1731,102 @@ owner accepted (D70). A default deny between namespaces is not part of it.
    and no alert is firing.
 
 **Guide**: `docs/guide/22-cluster-limits.md`.
+
+## Phase 23: losing a node, a network split, synchronous replication
+
+Phase 21 measured the loss of a primary's pod or process. This phase measures
+what is left: the node under the primary dies, or the network cuts the
+primary off, and what synchronous replication costs and saves in these cases.
+At the end one node is destroyed and built again. It is the second of the
+reliability phases from the review of 2026-12-25.
+
+The databases that are broken are again those of the temporary cluster `drill`
+(D67). The node is a real one, `k8s-1`: of the live data it holds only a
+replica of `postgres`. The settings of `postgres` and `keycloak-db` do not
+change in this phase.
+
+**Needs from the owner**
+- Permission to stop VM 201 (`k8s-1`) hard, nine times: given 2026-12-27.
+- A second permission before the node is destroyed (gate 5), after the plan of
+  OpenTofu was shown.
+- Not to restart the Proxmox host or another lab node while `k8s-1` is down.
+  The login through Keycloak can stop for some minutes in each run, and
+  alerts arrive.
+
+**Read first** (done 2026-12-27)
+- CloudNativePG 1.31.0, "Automated failover" and "Instance manager": the
+  operator promotes when the primary's pod is no longer Ready, about 40 to
+  55 s after its node is unreachable, and the new primary waits for the lease
+  of the old one (15 s).
+- The same pages, primary isolation: on by default. A primary shuts itself
+  down 10 to 13 s after its last lease renewal, but only if it reaches
+  neither the API server nor the other instances. A cut of the replication
+  alone does not trigger it.
+- "Replication": with `dataDurability: required` writes pause while too few
+  standbys are there; with `preferred` they go on. `failoverQuorum` promotes
+  only if no acknowledged commit can be missing.
+- CloudNativePG issue 12286, open: after a primary's node froze, a replica can
+  follow the old timeline and be fenced as `ReplicaDiverged`. To compare with
+  the fence of phase 21.
+- Kubernetes 1.36: a silent node is `NotReady` after 50 s; its pods are evicted
+  300 s later. The operator of CloudNativePG runs once, now on `k8s-1`. If it
+  dies with the primary, nothing should fail over until it is evicted:
+  an inference, to be measured.
+- Talos 1.14: a failed control plane node is removed from etcd first, by member
+  ID, then replaced. In the source a joining node also removes an old member
+  of the same name. Kubernetes asks for the old Node object to be deleted.
+- Cilium 1.20: the address of the gateway moves in 10 to 20 s. Whether a deny
+  policy also stops the probes of the kubelet was not found.
+- bpg/proxmox: what a plan says about a VM that was stopped outside OpenTofu
+  was not confirmed, so nothing is applied while the node is down.
+
+**Build**
+- `drills/run.py` gets the network cuts and the node stop. The VM number is
+  fixed in it, and it refuses to stop the node unless etcd has three
+  members, all nodes are Ready, the live databases are healthy and
+  neither of their primaries is on `k8s-1`.
+- A second writer that talks to the old primary directly, so that the time in
+  which two primaries accept writes can be measured.
+- The variants of `drill` with synchronous replication.
+
+**Decide here**, from the measurements
+- Whether the operator of CloudNativePG runs with two replicas.
+- Whether `postgres` replicates synchronously, and with which durability.
+  `keycloak-db` has two instances, so `required` would stop its writes whenever
+  the replica is away.
+- The service level for the loss of a node, which D68 left open.
+
+Each change to a live component is a pull request of its own.
+
+**Prove here**
+- That a cut really cuts: open connections included, and what it does to the
+  probes. Tested before the first measured run.
+- That every run ends as it began, or what was needed by hand.
+
+**Gate**
+1. Network cuts on the primary of `drill`, three runs each: from everything but
+   the direct writer, and from the other instances only. Seconds without an
+   acknowledged write, acknowledged commits lost, and seconds in which both
+   primaries acknowledged writes.
+2. `pgbench`, three runs each without synchronous replication, with `preferred`
+   and with `required`, in a quiet hour, with the load of the host beside each
+   number. The deleted pod (`force`) and the full cut are repeated with
+   `required`, three runs each: no acknowledged commit is lost. With both
+   replicas gone, `required` stops the writes and `preferred` does not.
+3. `k8s-1` is stopped hard while it holds the primary of `drill`: three runs with
+   the operator on another node, three with it on `k8s-1`. Outage, lost commits,
+   time until the node and all three instances are back.
+4. The same three times with `required` and the operator on another node: no
+   acknowledged commit is lost.
+5. `k8s-1` is destroyed and built again under its name, after a snapshot of etcd
+   and a fresh backup of both live databases. The plan names one VM only.
+   Afterwards etcd has three healthy members, the node runs the Talos version
+   of the others, and `postgres` has three instances again.
+6. `drill` and its volumes are gone. Three nodes are Ready, every Flux
+   Kustomization is Ready, both live databases are healthy and archive a WAL
+   file, and only `Watchdog` fires.
+
+Every run is shown, not only the mean.
+
+**Guide**: `docs/guide/23-node-loss.md`, and a task page "Replace a node" in
+`docs/operate/`.
