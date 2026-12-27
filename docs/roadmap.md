@@ -49,7 +49,7 @@ Each phase lists:
 | 19 Platform alerts | done 2026-12-25 without gate 5 (owner), see [Platform alerts](guide/19-platform-alerts.md) |
 | 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
 | 21 Losing a primary and losing data | done 2026-12-26, one run of gate 3 ended with a replica rebuilt by hand, see [Database drills](guide/21-database-drills.md) |
-| 22 Limits inside the cluster | open since 2026-12-27 |
+| 22 Limits inside the cluster | done 2026-12-27, see [Cluster limits](guide/22-cluster-limits.md) |
 
 ## Phase 0: repository foundation
 

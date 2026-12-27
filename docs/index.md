@@ -19,6 +19,7 @@ disposable; the procedures are what matter.
 | put an application of my own on the cluster | [Add an application](operate/add-application.md) |
 | expose a service under `lab.savdert.com` | [Ingress](guide/05-ingress.md#day-two-tasks), "Expose a service" |
 | put an application on the start page | [Homepage](guide/09-homepage.md#3-put-an-application-on-the-page) |
+| let an application reach the Proxmox host, a guest or the tailnet | [Cluster limits](guide/22-cluster-limits.md#day-two-tasks) |
 | add a secret | [Secrets](guide/04-secrets.md#day-two-tasks), "Add a secret" |
 | connect to a database, or take a backup now | [Database](guide/07-database.md#day-two-tasks) |
 | restore a database to a point in time | [Restore a database](operate/restore-database.md) |

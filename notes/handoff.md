@@ -36,7 +36,8 @@ Last updated: 2026-12-27.
   (losing a primary and losing data), closed the same day
   ([Database drills](../docs/guide/21-database-drills.md), D68). Item 17 (Talos
   1.15.1) waits for the release. Item 22, phase 22 (limits inside the
-  cluster), is open since 2026-12-27. Task pages go in `docs/operate/` (Standards, "Task
+  cluster), closed on 2026-12-27
+  ([Cluster limits](../docs/guide/22-cluster-limits.md), D69 to D72). Task pages go in `docs/operate/` (Standards, "Task
   pages").
 
 ## Left open
@@ -61,6 +62,9 @@ Last updated: 2026-12-27.
 
 ## Not verified
 
+- Phase 22: a rebuild with the network policy and with charts installed by
+  digest; the range of the tailnet from a pod; the label `moved-tag` on a real
+  pull request; a Keycloak lockout in `master`.
 - The memory `pg_stat_statements` costs on `postgres`, and a rebuild
   (`bootstrap.recovery`) with that parameter in the manifest (D68).
 - The page "Add an application" from start to finish; its manifests were only
@@ -139,6 +143,11 @@ Last updated: 2026-12-27.
   (check step 3) and `kcadm.sh` commands into
   `kubectl -n keycloak exec -i keycloak-0 -- sh`; the credentials come from
   the pod's environment, not from the box.
+- A pod reaches neither the Proxmox host, its guests nor the tailnet, and no
+  address outside the cluster on TCP 22, 111, 3128 or 8006 (D69). A namespace
+  gets secrets only when it is listed in the `ClusterSecretStore` (D71).
+- Ten wrong passwords lock a Keycloak user for a minute, the admin that
+  `kcadm.sh` uses too (D72). Realm `master` has this setting only in its database.
 - A new application goes on the start page through `gethomepage.dev/*`
   annotations on its `HTTPRoute` (Homepage guide, step 3); a realm or
   client for it goes into a `KeycloakRealmImport` (D41).
