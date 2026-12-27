@@ -283,11 +283,7 @@ JSON with only the keys `encrypted_data`, `encryption_version`, `lineage`,
   1.1.1.1 and 9.9.9.9 with a creation time at the apply, so the provider
   restarted the VMs. Since D60 it does not, so a new value waits for a
   restart by hand. Changing the address has not been tried.
-- **Recreate a node** (not tried yet): from `infra/`, with the token of
-  vault `homelab` exported as in the tasks,
-  `op run --env-file op.env -- tofu apply -replace='proxmox_virtual_environment_vm.node["k8s-2"]'`.
-  After phase 2 the node also has to be removed from and rejoined to the
-  cluster.
+- **Recreate a node**: [Replace a node](../operate/replace-node.md).
 - **New Talos image** (not tried yet): download it to `local:import/` (a
   host task, see [Host](../host.md)) and change `import_from`; expect the
   plan to replace the VMs. Once the cluster runs, nodes are upgraded with

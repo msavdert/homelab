@@ -6,8 +6,7 @@ archives in the bucket. It takes about 20 minutes.
 
 This is not the page when:
 
-- one node is broken: the other two carry the cluster ([Nodes](../guide/01-nodes.md#day-two-tasks),
-  "Recreate a node", which was not tried yet);
+- one node is broken: the other two carry the cluster ([Replace a node](replace-node.md));
 - one database cluster is gone: [Replace a lost database cluster](replace-database.md);
 - data in a database is damaged: [Restore a database](restore-database.md);
 - the Proxmox host itself was reinstalled: first bring back what the lab needs
