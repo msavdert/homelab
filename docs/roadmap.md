@@ -1641,8 +1641,9 @@ A pod can open a connection to the Proxmox host and to the agent box, a
 moved tag changes what runs without a pull request, Keycloak accepts any
 number of wrong passwords, and every namespace can read the vault of the
 cluster. This phase closes these four, findings G2, G3, G4 and G6 of the
-review of 2026-12-25, with the smallest configuration for each. A default
-deny between namespaces is not part of it.
+review of 2026-12-25, with the smallest configuration for each. For moved tags
+that holds for the charts; the Keycloak Operator stays on its tag, a risk the
+owner accepted (D70). A default deny between namespaces is not part of it.
 
 **Needs from the owner**
 - Nothing before the start. The architect shows the network policy and the
@@ -1666,7 +1667,7 @@ deny between namespaces is not part of it.
 - Flux: `commit` wins over `tag` in a `GitRepository`, `digest` over `tag` in
   an `OCIRepository`. Renovate updates tag and digest together. With a
   `commit` it does not read the tag, and by its source it would follow the
-  default branch, so the Keycloak Operator needs a rule of its own.
+  default branch, so the Keycloak Operator would need a rule of its own.
 - Keycloak 26.8: brute force detection is off by default. Someone who knows a
   user name can lock that user out. A `KeycloakRealmImport` does not change
   an existing realm.
@@ -1680,9 +1681,9 @@ deny between namespaces is not part of it.
   namespace `obenhub` keep TCP 64318 on `10.0.0.11` and no other TCP or UDP
   port there. Pods are also denied the ports 22, 111, 3128 and 8006 on every
   address outside the cluster (D69).
-- `ref.commit` next to the tag of the Keycloak Operator, `ref.digest` next to
-  the tag of every `OCIRepository`, and the Renovate rules that keep each
-  pair together.
+- `ref.digest` next to the tag of every `OCIRepository`, and a Renovate label
+  for a digest that changes without a new version. The Keycloak Operator stays
+  on its tag: a pin by commit was planned and cannot work (D70).
 - Brute force detection with a temporary lockout in the realms `lab` and
   `master`, by `kcadm.sh`; the values of `lab` also in `realmimport.yaml`.
 - `conditions` on the `ClusterSecretStore` with the namespaces that use it:
@@ -1699,8 +1700,8 @@ deny between namespaces is not part of it.
 - That a deny rule by port range leaves exactly TCP 64318 open. No example of
   it was found in the documentation. If it fails, the exception becomes the
   whole address `10.0.0.11`, and the owner is told first.
-- That Renovate moves tag and commit of the Keycloak Operator together. A
-  local dry run against an older tag shows it.
+- That Renovate moves the tag and the digest of a chart together. A local dry
+  run against an older tag shows it.
 - That a rebuild works with the policy: `cilium-config` comes before
   everything that needs the network. Read the order; the next rebuild proves
   it.
@@ -1715,9 +1716,9 @@ deny between namespaces is not part of it.
    and the Kubernetes API. From a pod with the labels of namespace `obenhub`,
    `10.0.0.11:64318` answers and `10.0.0.11:22` does not. The collectors log
    no new export errors for ten minutes.
-3. Every source shows the pinned commit or digest in its status, and no
+3. Every `OCIRepository` shows the pinned digest in its status, and no
    HelmRelease was upgraded by the pin. The Renovate dry run proposes tag and
-   commit, and tag and digest, in one update.
+   digest in one update.
 4. `kcadm.sh get` shows the detection on in both realms. A temporary user in
    `lab` is locked after the chosen number of wrong passwords, and can log in
    again after the wait. The user is deleted; the owner logs in to Homepage

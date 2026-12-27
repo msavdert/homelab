@@ -318,6 +318,12 @@ and 536 MiB about seven minutes after start.
   removes every `Keycloak` resource and with it the StatefulSet; the data
   stays in `keycloak-db`. Flux does not prune them (step 2); a manual
   `kubectl delete -k` of the upstream directory would.
+- **A user is locked out.** After ten wrong passwords, or two within one
+  second, Keycloak refuses the right one too, with the same message, for a minute and at most 15 (D72).
+  Wait. This also holds for the admin, and for `kcadm.sh`, which logs in as
+  the admin. The state of a user of realm `lab`, with the id from
+  `$K get users -r lab -q username=<name> --fields id`:
+  `$K get attack-detection/brute-force/users/<id> -r lab`.
 - **Change the admin password** in the console or with `kcadm.sh`.
   Changing item `keycloak` alone updates Secret `keycloak-admin` but not
   the user in the database, because the bootstrap admin is created only
