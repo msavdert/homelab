@@ -40,8 +40,15 @@ Last updated: 2026-12-27.
   ([Cluster limits](../docs/guide/22-cluster-limits.md), D69 to D72). Task pages go in `docs/operate/` (Standards, "Task
   pages").
 - Phase 23 (losing a node, a network split, synchronous replication) is open since
-  2026-12-27. The owner allowed nine hard stops of `k8s-1`; destroying it needs
-  a second word.
+  2026-12-27. Gates 1, 3, 4 and 5 have their runs: the nine hard stops
+  are used up, and `k8s-1` was replaced on 2026-12-27 with the owner's word
+  ([Replace a node](../docs/operate/replace-node.md)). Left: `pgbench` of gate
+  2, which waits for a quiet hour on the box; then gate 6 (delete the cluster
+  `drill` before its namespace, and show the owner the listing of
+  `cnpg/drill-1/` before removing it), the decisions and guide 23. Results are
+  in `research/_work/phase-23/`, outside Git. For the guide: cordoning `k8s-2`
+  and `k8s-3` made CloudNativePG switch the live `postgres`; only `k8s-1` may
+  be cordoned in this drill.
 
 ## Left open
 

@@ -264,7 +264,7 @@ These have fired:
 | `NodeSystemSaturation` | the Proxmox host gave CPU time to other guests; most days until 2026-12-25. Whether the change of that day (D60) ended it is not known yet | nothing, if the services answer |
 | `etcdHighCommitDurations` | slow writes to the disk for some minutes; a busy host is the assumed cause | nothing, if it ends by itself; for an hour or more, look at the host |
 | `etcdHighNumberOfLeaderChanges` | node restarts | nothing after planned work; otherwise look for a node that restarts |
-| `KubeClientCertificateExpiration`, `warning` and `critical` | once, for about a minute, right after the cold restart of 2026-12-25; the cause was not looked into | if it stays, some client's certificate is about to expire: find out which one, starting with the administrator files, whose date is in [Monthly maintenance](../maintenance.md) |
+| `KubeClientCertificateExpiration`, `warning` and `critical` | some minutes after a node started: the cold restart of 2026-12-25, and the hard stops and the replacement of `k8s-1` on 2026-12-27. Each time a few requests came with a client certificate valid for less than 30 minutes; which client sends them is not known | nothing if a node started in the last 10 minutes. If it stays, some client's certificate is about to expire: find out which one, starting with the administrator files, whose date is in [Monthly maintenance](../maintenance.md) |
 | `ServiceDown` (`critical`), `TooManyScrapeErrors`, `TooManyLogs` | the monitoring itself during an upgrade or a restart | nothing if it ends with the work; otherwise look now, at the log of the pod it names |
 
 ## Sources
