@@ -42,6 +42,7 @@ kubernetes/apps/
   kube-system/cilium/
     app/values.yaml          l2announcements.enabled: true
     config/                  Kustomization cilium-config
+      deny-host-egress.yaml  what pods may not reach (D69)
       ippool.yaml            CiliumLoadBalancerIPPool lab, 10.0.6.20-29
       l2policy.yaml          CiliumL2AnnouncementPolicy lab, eth0
   cert-manager/cert-manager/

@@ -1370,7 +1370,7 @@ takes the lock file); `get-bucket-versioning` returns `Enabled`; both
 CloudNativePG clusters report `ContinuousArchiving` true afterwards. Not
 tested: a second `tofu` run refused by a held lock with versioning on.
 
-## D55 obenhub reader: a role per cluster, one password, no network policy
+## D55 obenhub reader: a role per cluster, one password, no network policy (network policy changed by D69)
 
 Decided 2026-12-06 in phase 17, by the architect's delegate for obenhub,
 under the owner's authorisation of 2026-11-30 (D46 names the three parts).
@@ -1943,3 +1943,38 @@ Evidence: tested (2026-12-26 on cluster `drill`, CloudNativePG 1.31.0,
 PostgreSQL 19.0). Read: the source of release 1.31 for the detection of
 diverged replicas (`pkg/postgres/wal.go`, `diverged_replicas.go`). The limits
 of 60 s, one second and 15 minutes are judgment on top of the measurements.
+
+## D69 Pods are denied the private network of the host and the tailnet; everything else stays open
+
+Decided 2026-12-27, in phase 22. Replaces "No network policy" of D55.
+
+- **One deny policy, no default deny.** `deny-host-egress`, a
+  `CiliumClusterwideNetworkPolicy` in `cilium-config`, denies every pod
+  `10.0.0.0/24` (the host and its other guests), `10.0.6.1` (the same host as
+  gateway of the nodes) and `100.64.0.0/10` (the tailnet). Before it, a pod in
+  `default` opened connections to Proxmox and SSH on the host and to SSH on the
+  agent box.
+- **obenhub keeps one port.** Pods in namespace `obenhub` reach TCP 64318 on
+  `10.0.0.11` (D55). A deny wins over an allow, so the exception is a second
+  rule for that namespace, which denies the other TCP ports and all UDP ports
+  of that address. ICMP to it stays open.
+- **Open on purpose.** Host-network pods (Cilium, node-exporter, the control
+  plane) are not selected; closing them needs the host firewall of Cilium,
+  which can lock the nodes out. The policy denies nothing between namespaces, so a
+  pod still reaches the port of every database; the password is the limit there.
+- **Private addresses only.** The policy does not close any other address of
+  the host. That is the job of a firewall on the host, which is the owner's;
+  the repository does not record one.
+- **Phase 14 needs an exception.** Its exporter on `10.0.6.1` would be scraped
+  by vmagent, a pod that this policy denies.
+- **Over.** Default deny for every namespace: each new application would need
+  its own list, and the gain in a cluster with one operator is small.
+
+Evidence: tested (TCP probes from a pod in `default` and one in `obenhub`,
+2026-12-27: all targets open before; with the same rules bound to these two
+pods alone, the ranges closed, TCP 64318 open for `obenhub`, and DNS, the
+internet, the API and `10.0.6.20` open). Not probed:
+the tailnet range, UDP and the ports above 64318. Read:
+Cilium 1.20 documentation and source on deny rules and `enableDefaultDeny`;
+the connection tables of the three nodes. The probes with the policy itself are
+gates 1 and 2 of phase 22.
