@@ -10,4 +10,5 @@ spec:
     operation: copy
   ref:
     tag: 0.0.6
+    digest: sha256:c7f735c3146908ad09ecfe12560d7c5e9fd6af84aa733fa0b541e91f612f058d
   url: oci://ghcr.io/cloudnative-pg/grafana-dashboards/cluster
