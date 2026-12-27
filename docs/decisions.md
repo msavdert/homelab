@@ -2005,12 +2005,14 @@ Decided 2026-12-27, in phase 22.
   the new content by itself either (D33).
 - **What it does not cover.** The container images inside a chart keep the
   tags or digests the chart gives them.
-- **The Keycloak Operator is not pinned by commit.** The phase planned
+- **The Keycloak Operator stays on its tag.** The phase planned
   `ref.commit`, and it cannot work: the commits of its releases (26.7.0 to
   26.8.4 were checked) are on no branch of the upstream repository, only on
   their tags, and source-controller looks for a commit on the branches. The
-  source would fail, and a rebuild would not get the operator. It stays on its
-  tag until the owner decides (phase 22, gate 3).
+  source would fail, and a rebuild would not get the operator. The owner
+  accepted the risk of a moved tag on 2026-12-27. The other way, a copy of its
+  manifests in this repository, would add manual work to every update of
+  Keycloak.
 - **Over.** Signature checks with cosign for every source: more to configure and
   to keep current per publisher, and a digest that a person merged closes the
   same gap.
@@ -2044,3 +2046,33 @@ Evidence, 2026-12-27. Read: `kubectl explain`, the External Secrets
 documentation and the source of 3.0.0 (a refused ExternalSecret reports an error
 and its Secret stays). Tested: a server-side dry run. The refusal itself is
 gate 5 of phase 22.
+
+## D72 Ten wrong passwords lock a Keycloak user for a minute
+
+Decided 2026-12-27 by the owner, in phase 22.
+
+- **Realms `lab` and `master`.** Brute force detection is on, with a temporary
+  lockout: `failureFactor` 10, `waitIncrementSeconds` 60,
+  `maxFailureWaitSeconds` 900, `maxDeltaTimeSeconds` 43200. Before, Keycloak
+  accepted any number of wrong passwords.
+- **Why these values.** Ten attempts forgive typing errors, and the longest wait
+  is 15 minutes, so nobody has to be unlocked by hand. Guessing gets slow: after
+  the first ten, about one attempt a minute, and fewer later. Two wrong
+  passwords within one second also lock the user for a minute; that is a
+  default of Keycloak, and it stays.
+- **The price.** Whoever knows a user name can lock that user out, the
+  administrator too. The tailnet, the guests on `vnet0` and every pod in the
+  cluster reach the login page. Someone who is already logged in is not asked for the password.
+- **Two places.** `KeycloakRealmImport` does not change an existing realm (D41),
+  so the values were set with `kcadm.sh`. For `lab` they are also in
+  `realmimport.yaml`, for a realm that is created new. No file describes
+  `master`: a rebuild without the backup of `keycloak-db` has to set it again.
+- **Over.** A permanent lockout: one person could shut the only administrator
+  out until someone repairs the database.
+
+Evidence, 2026-12-27. Tested with a temporary user in `lab`: not locked after
+nine wrong passwords, locked after ten, the right password refused while
+locked and accepted 75 s later. Read: the settings of both realms before and
+after, and in the source of 26.8.4 the lock after two quick failures. Not
+tested: that lock, a lockout in `master`, and how the wait grows after more
+failures.

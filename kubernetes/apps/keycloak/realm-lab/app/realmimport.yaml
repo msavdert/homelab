@@ -33,6 +33,15 @@ spec:
   realm:
     realm: lab
     enabled: true
+    # Ten wrong passwords lock the user for a minute, more of them for up to
+    # 15 minutes (D72). Set on 2026-12-27 with kcadm.sh, also in realm master,
+    # which no file describes.
+    bruteForceProtected: true
+    permanentLockout: false
+    failureFactor: 10
+    waitIncrementSeconds: 60
+    maxFailureWaitSeconds: 900
+    maxDeltaTimeSeconds: 43200
     clients:
       - clientId: homepage
         name: Homepage
