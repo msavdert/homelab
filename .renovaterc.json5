@@ -135,6 +135,13 @@
       allowedVersions: "/^18\\./",
     },
     {
+      description: "A new digest for the same chart version means that a tag was moved: find out why before merging (D70)",
+      matchManagers: ["flux"],
+      matchUpdateTypes: ["digest"],
+      groupName: null,
+      labels: ["dependencies", "moved-tag"],
+    },
+    {
       description: "The runner image is pinned on purpose; it moves deliberately, not by Renovate",
       matchDatasources: ["github-runners"],
       enabled: false,

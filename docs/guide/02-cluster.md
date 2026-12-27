@@ -261,7 +261,7 @@ STATUS: deployed
 REVISION: 1
 ```
 
-The task reads the URL and the tag from `ocirepository.yaml` and runs
+The task reads the URL and the digest from `ocirepository.yaml` and runs
 `helm upgrade --install` with `--wait`, so it is also how Cilium is changed
 until Flux exists.
 
@@ -405,7 +405,8 @@ are how `talosctl` reports the end of a step, not errors.
   to run the version of the disk image (v1.14.6) until `talos:upgrade`; a
   rebuild with two different versions is untested
   ([Rebuild](11-rebuild.md)).
-- **Change Cilium**: edit `values.yaml` or the tag, then
+- **Change Cilium**: edit `values.yaml`, or the tag and the digest together
+  (D70), then
   `mise run bootstrap:cilium`. From phase 3 on, Flux does this after a
   merge, and `bootstrap:cilium` is only for a cluster without Flux.
 - **Lost `talosconfig` or `kubeconfig`**: `mise run talos:config`, then

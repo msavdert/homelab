@@ -10,4 +10,5 @@ spec:
     operation: copy
   ref:
     tag: 0.0.39
+    digest: sha256:e60afaea935d8b9dfa11f2a30b3ccacf5479afe56de8c342493186392d442295
   url: oci://ghcr.io/rancher/local-path-provisioner/charts/local-path-provisioner
