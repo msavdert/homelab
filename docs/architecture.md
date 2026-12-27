@@ -77,7 +77,7 @@ Talos nodes answer in maintenance mode".
 |---|---|---|
 | Node OS | Talos Linux | machine config from patch files in `talos/` |
 | API endpoint | `https://10.0.6.10:6443` | Talos layer-2 virtual IP |
-| CNI | Cilium | replaces kube-proxy; installed at bootstrap |
+| CNI | Cilium | replaces kube-proxy; installed at bootstrap; denies pods the Proxmox host, its guests and the tailnet (D69) |
 | GitOps | Flux Operator and one FluxInstance | pulls this public repository |
 | Secrets | External Secrets Operator | 1Password SDK provider, vault `homelab-cluster`, read-only |
 | Certificates | cert-manager | Let's Encrypt, DNS-01 through Cloudflare |
