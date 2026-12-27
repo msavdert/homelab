@@ -1944,7 +1944,7 @@ PostgreSQL 19.0). Read: the source of release 1.31 for the detection of
 diverged replicas (`pkg/postgres/wal.go`, `diverged_replicas.go`). The limits
 of 60 s, one second and 15 minutes are judgment on top of the measurements.
 
-## D69 Pods are denied the private network of the host and the tailnet; everything else stays open
+## D69 Pods are denied the private network of the host, the tailnet and four ports everywhere; the rest stays open
 
 Decided 2026-12-27, in phase 22. Replaces "No network policy" of D55.
 
@@ -1962,19 +1962,26 @@ Decided 2026-12-27, in phase 22. Replaces "No network policy" of D55.
   plane) are not selected; closing them needs the host firewall of Cilium,
   which can lock the nodes out. The policy denies nothing between namespaces, so a
   pod still reaches the port of every database; the password is the limit there.
-- **Private addresses only.** The policy does not close any other address of
-  the host. That is the job of a firewall on the host, which is the owner's;
-  the repository does not record one.
+- **Four ports on every address.** The host also has an address outside these
+  ranges, which the rules above do not cover. So pods are denied TCP 22, 111,
+  3128 and 8006 and UDP 111 (SSH, rpcbind, SPICE and the web interface of
+  Proxmox) to every address outside the cluster. A rule by port keeps the
+  address out of a public repository. The price: a pod cannot use SSH to the
+  internet (Git over SSH, for example); none does today. Other ports of the
+  host stay open on that address.
 - **Phase 14 needs an exception.** Its exporter on `10.0.6.1` would be scraped
   by vmagent, a pod that this policy denies.
 - **Over.** Default deny for every namespace: each new application would need
   its own list, and the gain in a cluster with one operator is small.
 
-Evidence: tested (TCP probes from a pod in `default` and one in `obenhub`,
-2026-12-27: all targets open before; with the same rules bound to these two
-pods alone, the ranges closed, TCP 64318 open for `obenhub`, and DNS, the
-internet, the API and `10.0.6.20` open). Not probed:
-the tailnet range, UDP and the ports above 64318. Read:
-Cilium 1.20 documentation and source on deny rules and `enableDefaultDeny`;
-the connection tables of the three nodes. The probes with the policy itself are
-gates 1 and 2 of phase 22.
+Evidence, all of 2026-12-27. Tested with TCP probes from a pod in `default`
+and one in `obenhub`: every target open before; with the two rules for the
+ranges live, the ranges closed, TCP 64318 open for `obenhub`, and DNS, the
+internet, the API and `10.0.6.20` open. The rule for the four ports was tested
+in a separate namespaced policy bound to these two pods: the ports answered on
+the other address of the host before it, UDP 111 included, and not with it.
+Its probe as part of the policy is gate 1 of phase 22. Read, not probed: the
+policy map of a collector, which leaves TCP 64318 as the only TCP or UDP port
+to `10.0.0.11`. Neither probed nor read: the tailnet range on a real address.
+Also read: Cilium 1.20 documentation and source on deny rules and
+`enableDefaultDeny`; the connection tables of the three nodes.

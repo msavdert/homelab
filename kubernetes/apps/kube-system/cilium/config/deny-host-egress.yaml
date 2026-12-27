@@ -1,7 +1,8 @@
 ---
 # Pods do not open connections to the other guests and the host
 # (10.0.0.0/24), the gateway of the node network (the same Proxmox host) or
-# the tailnet. A deny wins over every allow in Cilium, so the exception of
+# the tailnet, nor to four ports of a Proxmox host on any address outside the
+# cluster (D69), which also ends SSH from pods. A deny wins over every allow in Cilium, so the exception of
 # obenhub is in the selectors, not in an allow rule.
 # enableDefaultDeny: without it a policy that only denies would close
 # everything else too. Host-network pods are not selected.
@@ -51,3 +52,23 @@ specs:
               - port: "1"
                 endPort: 65535
                 protocol: UDP
+  - description: The ports of a Proxmox host (SSH, rpcbind, SPICE, web) on any address outside the cluster
+    endpointSelector: {}
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egressDeny:
+      - toCIDR:
+          - 0.0.0.0/0
+        toPorts:
+          - ports:
+              - port: "22"
+                protocol: TCP
+              - port: "111"
+                protocol: TCP
+              - port: "111"
+                protocol: UDP
+              - port: "3128"
+                protocol: TCP
+              - port: "8006"
+                protocol: TCP

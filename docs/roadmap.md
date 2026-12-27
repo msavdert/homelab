@@ -1677,7 +1677,9 @@ deny between namespaces is not part of it.
 **Build**
 - One `CiliumClusterwideNetworkPolicy`, applied by `cilium-config`. It denies
   pods the ranges `10.0.0.0/24`, `10.0.6.1/32` and `100.64.0.0/10`. Pods in
-  namespace `obenhub` keep TCP 64318 on `10.0.0.11` and nothing else there.
+  namespace `obenhub` keep TCP 64318 on `10.0.0.11` and no other TCP or UDP
+  port there. Pods are also denied the ports 22, 111, 3128 and 8006 on every
+  address outside the cluster (D69).
 - `ref.commit` next to the tag of the Keycloak Operator, `ref.digest` next to
   the tag of every `OCIRepository`, and the Renovate rules that keep each
   pair together.
@@ -1706,7 +1708,9 @@ deny between namespaces is not part of it.
 **Gate**
 1. Before and after the policy, from a temporary pod in `default`: TCP to
    the Proxmox host (`10.0.0.1:8006` and `:22`), `10.0.0.11:22` and
-   `10.0.6.1:22`. Open before, no connection after. A port that was closed before proves nothing and is replaced.
+   `10.0.6.1:22`, and to 22, 111, 3128 and 8006 on the other address of the
+   host, which is read at run time and not written down. Open before, no
+   connection after. A port that was closed before proves nothing and is replaced.
 2. After the policy: the same pod resolves and reaches a public HTTPS address
    and the Kubernetes API. From a pod with the labels of namespace `obenhub`,
    `10.0.0.11:64318` answers and `10.0.0.11:22` does not. The collectors log
