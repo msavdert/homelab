@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.27.0](https://github.com/msavdert/homelab/compare/v0.26.0...v0.27.0) (2026-12-28)
+
+
+### Features
+
+* drill a network cut, synchronous replication and a dead node ([#171](https://github.com/msavdert/homelab/issues/171)) ([ab04cd8](https://github.com/msavdert/homelab/commit/ab04cd8386f4363123e38a2cdd293255b0fcea9e))
+* make postgres replicate synchronously ([#180](https://github.com/msavdert/homelab/issues/180)) ([5c0dff3](https://github.com/msavdert/homelab/commit/5c0dff3ea719113631d9fddfd83464cec16838e7))
+* run the CloudNativePG operator and its backup plugin twice ([#179](https://github.com/msavdert/homelab/issues/179)) ([0b00bc1](https://github.com/msavdert/homelab/commit/0b00bc1a5ecba0806e81b15b54d1531e31645fb6))
+
+
+### Documentation
+
+* add the task page for replacing a node ([#172](https://github.com/msavdert/homelab/issues/172)) ([e141d25](https://github.com/msavdert/homelab/commit/e141d25b0094f978673cd4e626025bb54e58b8c6))
+* close phase 23 with the guide on losing a node ([#181](https://github.com/msavdert/homelab/issues/181)) ([57fe0dd](https://github.com/msavdert/homelab/commit/57fe0dd7180bcb7f1cb57df2035b331b8f87e10d))
+* open phase 23, losing a node ([#169](https://github.com/msavdert/homelab/issues/169)) ([3dadd1a](https://github.com/msavdert/homelab/commit/3dadd1a931c005b45462557be01bb211e9a74c7b))
+
 ## [0.26.0](https://github.com/msavdert/homelab/compare/v0.25.0...v0.26.0) (2026-12-27)
 
 
