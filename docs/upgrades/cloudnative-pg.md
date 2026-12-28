@@ -14,8 +14,9 @@ timeline.
 
 ## How it works
 
-The operator is one pod in namespace `cnpg-system` that watches `Cluster`
-objects and creates the database pods. Replacing that pod alone would not
+The operator watches `Cluster` objects and creates the database pods. It has
+two pods in namespace `cnpg-system`, of which one works and the other waits
+(D73). Replacing them alone would not
 interrupt a database: PostgreSQL runs on without it.
 
 The databases are restarted for another reason. Every database pod contains
@@ -36,6 +37,8 @@ Two differences from a PostgreSQL update:
 
 ## Before you start
 
+- All three nodes are Ready. With a node down, an upgrade of the plugin can stay
+  without a running plugin, and then nothing fails over (D73).
 - The tools and `kubeconfig` from [Cluster](../guide/02-cluster.md). Run the
   commands in the clone, so that mise provides the tools.
 - About ten minutes for the rollout. Telegram reports missing instances

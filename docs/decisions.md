@@ -2076,3 +2076,36 @@ locked and accepted 75 s later. Read: the settings of both realms before and
 after, and in the source of 26.8.4 the lock after two quick failures. Not
 tested: that lock, a lockout in `master`, and how the wait grows after more
 failures.
+
+## D73 The operator of CloudNativePG and its backup plugin run twice
+
+Decided 2026-12-28, in phase 23, from its measurements.
+
+- **Two replicas of each, never two of the same on one node.** Only the operator
+  promotes a replica. It ran once, and so did the Barman Cloud plugin. When their
+  node died together with the primary, nothing was promoted until Kubernetes
+  had moved the pods.
+- **Why the plugin too.** The operator loads the plugins of a cluster before
+  it looks at the instances, and stops there when one does not answer. A second
+  operator alone would wait for the plugin of the dead node.
+- **The price.** Two more pods. An upgrade of the plugin still stops both
+  replicas at once, because its chart allows only `Recreate`. It should not be
+  upgraded while a node is down: Kubernetes would wait for the pod of the dead
+  node before it starts new ones, and without the plugin nothing fails over.
+  The operator can be upgraded then, because its rollout removes a pod before
+  it adds one.
+- **Over.** A shorter eviction time for the two pods: still one copy, and a
+  short network fault would move it.
+
+| Three runs each, primary on the stopped node | Seconds without a write |
+|---|---|
+| operator and plugin on another node | 106, 84, 88 |
+| operator and plugin on the stopped node | 460, 408, 400 |
+
+Evidence. Tested 2026-12-27: the runs above, with both pods always on the same
+node, so the share of each was not measured. Read: the source of CloudNativePG
+1.31.0 (`internal/controller/cluster_controller.go`), its issue 11655 (open, the
+same effect with the plugin alone), and the release notes of plugin 0.16.0,
+which allow several replicas. Not tested: the loss of a node with two replicas
+of each, and an upgrade while a node is down (read in the source
+of the Deployment controller of Kubernetes 1.36).

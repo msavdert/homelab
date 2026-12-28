@@ -1,5 +1,5 @@
 ---
-# Chart defaults: the operator, its webhooks and the CRDs (templated by the
+# The operator, its webhooks and the CRDs (templated by the
 # chart with resource-policy keep, so not under crds/). The plugin
 # (plugin-barman-cloud) needs operator 1.30 or newer; upgrade them together.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -11,3 +11,19 @@ spec:
   chartRef:
     kind: OCIRepository
     name: cloudnative-pg
+  values:
+    # Two on different nodes, so that one survives a dead node (D73).
+    replicaCount: 2
+    # Remove before adding: with a node down there is no place for a third pod.
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: cloudnative-pg
