@@ -50,7 +50,7 @@ Each phase lists:
 | 20 Agent limits | done 2026-12-26, see [Agent limits](guide/20-agent-limits.md) |
 | 21 Losing a primary and losing data | done 2026-12-26, one run of gate 3 ended with a replica rebuilt by hand, see [Database drills](guide/21-database-drills.md) |
 | 22 Limits inside the cluster | done 2026-12-27, see [Cluster limits](guide/22-cluster-limits.md) |
-| 23 Losing a node, a network split, synchronous replication | open since 2026-12-27 |
+| 23 Losing a node, a network split, synchronous replication | done 2026-12-28, see [Losing a node](guide/23-node-loss.md) |
 
 ## Phase 0: repository foundation
 

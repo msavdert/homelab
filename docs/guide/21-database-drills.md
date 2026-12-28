@@ -83,9 +83,10 @@ What the measurements decided is in D68 in [Decisions](../decisions.md).
    the primary has to be on the same node each time; `kubectl cnpg promote`
    moves it.
 
-7. Clean up, the clusters first (on 2026-12-26 the namespace went first, see
-   "When it goes wrong"; this order was not run from start to finish). This deletes the volumes; the folder in the
-   bucket stays:
+7. Clean up, the clusters first and the namespace when their pods are gone (on
+   2026-12-26 the namespace went first, see "When it goes wrong"; this order
+   worked on 2026-12-28). This deletes the volumes; the folder in the bucket
+   stays, and is deleted only with the owner's approval:
 
     ```sh
     mise exec -- kubectl delete cluster.postgresql.cnpg.io --all -n drill
