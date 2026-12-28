@@ -35,6 +35,13 @@ spec:
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
   postgresql:
+    # A commit waits for one of the two replicas. With both away writes stop
+    # (D74).
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: required
+      failoverQuorum: true
     parameters:
       # Makes the operator load pg_stat_statements and create the extension
       # (D68).

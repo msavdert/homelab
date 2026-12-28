@@ -22,7 +22,9 @@ when `imageName` names a higher major version:
    depends on the size of the data.
 3. The primary starts on the new version.
 4. The volumes of the replicas are deleted and the replicas are cloned from
-   the primary, one after the other.
+   the primary, one after the other. Since D74 writes to `postgres` should wait
+   until the first of them streams, the `analyze` afterwards included (inferred
+   from the setting; the upgrade of 2026-12-25 ran before it).
 
 Three things are different from a minor upgrade:
 

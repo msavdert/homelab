@@ -16,7 +16,7 @@ a node, and remove old backups.
 
 ```
 Cluster postgres (3 instances, one per node, local-path volumes of 10Gi)
-  primary  --streaming replication-->  2 replicas
+  primary  --streaming replication-->  2 replicas (one must confirm, D74)
   every instance pod: postgres + plugin-barman-cloud sidecar
     sidecar on the primary: WAL archive (each segment), base backups,
                             retention run every 30 minutes

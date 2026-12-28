@@ -1907,7 +1907,7 @@ against a cluster: in a smart shutdown of 12 s the open session was interrupted
 for 3.2 s and new connections for 15.3 s. PostgreSQL 19 documentation,
 `pgbench`. That Flux would repair a drill is judgment.
 
-## D68 What the first failure drills decided for the databases
+## D68 What the first failure drills decided for the databases (service level extended by D74)
 
 Decided 2026-12-26, at the end of phase 21. The measurements are in
 [Database drills](guide/21-database-drills.md).
@@ -2101,11 +2101,56 @@ Decided 2026-12-28, in phase 23, from its measurements.
 |---|---|
 | operator and plugin on another node | 106, 84, 88 |
 | operator and plugin on the stopped node | 460, 408, 400 |
+| the same with two replicas of each, 2026-12-28 | 90, 83, 90 |
 
-Evidence. Tested 2026-12-27: the runs above, with both pods always on the same
-node, so the share of each was not measured. Read: the source of CloudNativePG
+Evidence. Tested 2026-12-27 and 2026-12-28: the runs above. In the first two rows
+both pods were always on the same node, so the share of each was not measured. Read: the source of CloudNativePG
 1.31.0 (`internal/controller/cluster_controller.go`), its issue 11655 (open, the
 same effect with the plugin alone), and the release notes of plugin 0.16.0,
-which allow several replicas. Not tested: the loss of a node with two replicas
-of each, and an upgrade while a node is down (read in the source
-of the Deployment controller of Kubernetes 1.36).
+which allow several replicas. Not tested: an upgrade while a node is down (read
+in the source of the Deployment controller of Kubernetes 1.36).
+
+## D74 `postgres` replicates synchronously, `keycloak-db` does not; service level for a lost node
+
+Decided 2026-12-28, in phase 23. D68 left both open.
+
+- **`postgres`: `method: any`, `number: 1`, `dataDurability: required`, with
+  `failoverQuorum`.** A commit is acknowledged when one of the two replicas has
+  it, and a replica is only promoted if no such commit can be missing on it.
+- **What it saves.** A primary that the network had cut off went on
+  acknowledging writes for about 11 s, and 508 to 742 of these commits were lost,
+  in four of four runs. With `required` none was, in eleven runs of five kinds.
+- **What it costs.** `pgbench` was about 30 percent slower (126 transactions per
+  second instead of 179), far above what `postgres` needs. With both
+  replicas away writes stop. With one replica away, as in a node upgrade
+  or while a replica is rebuilt, writes go on but nothing is promoted by itself
+  if the primary fails too: the operator cannot know that the last replica
+  has every commit. Repairing a missing replica is therefore urgent, and node
+  work is done one node at a time.
+- **Why not `preferred`.** It was still 20 percent slower than none,
+  and gives the promise up when it is needed. It did not keep the writes going
+  either when the network to the replicas was cut.
+- **`keycloak-db` stays asynchronous.** It has two instances, so `required` would
+  stop logins whenever its one replica restarts.
+- **Service level for `postgres` when its node is lost:** no write for at most
+  120 s, and no acknowledged commit lost, as long as both replicas were healthy
+  before. Measured: 83 to 90 s with two operators and
+  asynchronous replication, 100 to 105 s with `required` and one operator on
+  another node. `required` with two operators was not measured. For a lost pod or
+  process D68 stays, but the second of lost commits that it allows is now none
+  (measured for a pod deleted by force, inferred for the others).
+- **Known limits, open upstream on 2026-12-28.** A replica that is still being
+  cloned can confirm commits (12309): if the primary and the other replica fail in that
+  time, they can be lost. After the loss of the primary and a replica together
+  the operator may also fail to create the missing replica again (11729). A switchover does not check that enough
+  replicas are healthy (11967). A former primary may not rejoin while clients
+  hold every connection (12322).
+
+Evidence. Tested 2026-12-27 and 2026-12-28 on cluster `drill`
+(guide 23): the failures, `pgbench`, turning the
+setting on and off without a restart of PostgreSQL, and a new cluster with
+`required` from an archive, ready with three instances after 202 s. That one had
+no WAL archive of its own and no managed role, which `postgres` has. Read: the
+documentation and source of CloudNativePG 1.31. Judgment: the 120 s. Not tested:
+the setting on `postgres` itself under a failure, and a failover with
+`failoverQuorum` after two instances are lost.
