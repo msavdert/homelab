@@ -178,7 +178,8 @@ of the pull request.
   date: before a merge, check by hand that the release is three days old
   (D57);
 - GitHub Actions updates come as one pull request (`ci`), mise tools as
-  another (`dev tools`);
+  another (`dev tools`), and the two pins of the checks in `[env]` of
+  `mise.toml` as a third (`check pins`);
 - minor and major updates of `talosctl`, `kubectl`, `flux2` and
   `cilium-cli` come alone, labelled `upgrade-drill`: they move together with
   the cluster component they control, as a drill the owner schedules;
