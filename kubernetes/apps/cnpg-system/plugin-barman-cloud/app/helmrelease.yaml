@@ -8,3 +8,13 @@ spec:
   chartRef:
     kind: OCIRepository
     name: plugin-barman-cloud
+  values:
+    # Two on different nodes, so that one survives a dead node (D73).
+    replicaCount: 2
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: plugin-barman-cloud

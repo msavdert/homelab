@@ -394,8 +394,9 @@ def node_of(pod, namespace=NAMESPACE):
 
 
 def operator_node():
-    return kubectl("get", "pod", "-n", "cnpg-system", "-l", "app.kubernetes.io/name=cloudnative-pg",
-                   "-o", "jsonpath={.items[*].spec.nodeName}")
+    """The node of the operator pod that works; the other one waits."""
+    holder = kubectl("get", "lease", "db9c8771.cnpg.io", "-n", "cnpg-system", "-o", "jsonpath={.spec.holderIdentity}")
+    return node_of(holder.split("_")[0], "cnpg-system")
 
 
 def may_stop_node(old):

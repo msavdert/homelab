@@ -46,7 +46,8 @@ backups go. Why this design and these versions: D15, D24, D27 and D36 in
 ### 1. Operator and plugin
 
 `kubernetes/apps/cnpg-system/` installs two charts from
-`oci://ghcr.io/cloudnative-pg/charts/` with their default values:
+`oci://ghcr.io/cloudnative-pg/charts/`, both with two pods on different nodes
+(D73) and otherwise their default values:
 `cloudnative-pg` (the operator, its webhooks and CRDs) and
 `plugin-barman-cloud`. The plugin must run in the operator's namespace and
 needs operator 1.30 or newer, so the two are upgraded together. Its Flux
