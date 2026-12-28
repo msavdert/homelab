@@ -1742,8 +1742,8 @@ reliability phases from the review of 2026-12-25.
 
 The databases that are broken are again those of the temporary cluster `drill`
 (D67). The node is a real one, `k8s-1`: of the live data it holds only a
-replica of `postgres`. The settings of `postgres` and `keycloak-db` do not
-change in this phase.
+replica of `postgres`. The drills do not change the settings of
+`postgres` and `keycloak-db`; what they decide does, in pull requests of its own.
 
 **Needs from the owner**
 - Permission to stop VM 201 (`k8s-1`) hard, nine times: given 2026-12-27.

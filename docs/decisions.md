@@ -2112,7 +2112,7 @@ in the source of the Deployment controller of Kubernetes 1.36).
 
 ## D74 `postgres` replicates synchronously, `keycloak-db` does not; service level for a lost node
 
-Decided 2026-12-28, at the end of phase 23. D68 left both open.
+Decided 2026-12-28, in phase 23. D68 left both open.
 
 - **`postgres`: `method: any`, `number: 1`, `dataDurability: required`, with
   `failoverQuorum`.** A commit is acknowledged when one of the two replicas has
@@ -2122,27 +2122,35 @@ Decided 2026-12-28, at the end of phase 23. D68 left both open.
   in four of four runs. With `required` none was, in eleven runs of five kinds.
 - **What it costs.** `pgbench` was about 30 percent slower (126 transactions per
   second instead of 179), far above what `postgres` needs. With both
-  replicas away writes stop.
-- **Why not `preferred`.** It cost 20 percent, within the noise of the other,
+  replicas away writes stop. With one replica away, as in a node upgrade
+  or while a replica is rebuilt, writes go on but nothing is promoted by itself
+  if the primary fails too: the operator cannot know that the last replica
+  has every commit. Repairing a missing replica is therefore urgent, and node
+  work is done one node at a time.
+- **Why not `preferred`.** It was still 20 percent slower than none,
   and gives the promise up when it is needed. It did not keep the writes going
   either when the network to the replicas was cut.
 - **`keycloak-db` stays asynchronous.** It has two instances, so `required` would
   stop logins whenever its one replica restarts.
 - **Service level for `postgres` when its node is lost:** no write for at most
-  120 s (measured with two operators: 83 to 90 s), and no acknowledged commit
-  lost. For a lost pod or process D68 stays, but the second of lost commits
-  that it allows is now none.
+  120 s, and no acknowledged commit lost, as long as both replicas were healthy
+  before. Measured: 83 to 90 s with two operators and
+  asynchronous replication, 100 to 105 s with `required` and one operator on
+  another node. `required` with two operators was not measured. For a lost pod or
+  process D68 stays, but the second of lost commits that it allows is now none
+  (measured for a pod deleted by force, inferred for the others).
 - **Known limits, open upstream on 2026-12-28.** A replica that is still being
   cloned can confirm commits (12309): if the primary and the other replica fail in that
-  time, they can be lost. After the loss of the primary and a replica together the cluster
-  may need help by hand (11729). A switchover does not check that enough
+  time, they can be lost. After the loss of the primary and a replica together
+  the operator may also fail to create the missing replica again (11729). A switchover does not check that enough
   replicas are healthy (11967). A former primary may not rejoin while clients
   hold every connection (12322).
 
 Evidence. Tested 2026-12-27 and 2026-12-28 on cluster `drill`
 (guide 23): the failures, `pgbench`, turning the
 setting on and off without a restart of PostgreSQL, and a new cluster with
-`required` from an archive, ready with three instances after 202 s. Read: the
+`required` from an archive, ready with three instances after 202 s. That one had
+no WAL archive of its own and no managed role, which `postgres` has. Read: the
 documentation and source of CloudNativePG 1.31. Judgment: the 120 s. Not tested:
 the setting on `postgres` itself under a failure, and a failover with
 `failoverQuorum` after two instances are lost.

@@ -154,9 +154,7 @@ kubectl get pods -n <namespace> -l cnpg.io/cluster=<cluster> -L cnpg.io/instance
 - **The name ends in `-restore`:** a temporary copy that is still starting, not
   an outage.
 - **`postgres` has its primary but no replica: writes hang on purpose** (D74).
-  They go on by themselves when one replica is back, so repair a replica first.
-  If the primary and a replica are gone together, nothing is promoted by itself.
-  `kubectl cnpg promote` forces it, and can lose commits: ask the owner.
+  They go on by themselves when one replica is back, so look at the replicas now.
 - **No pod is ready, or none has the role `primary`: the database is down. Act
   now.** Look at `kubectl describe pod` and the log (`-c postgres`) of each
   instance, and at the nodes. Do not delete an instance, a volume or the
@@ -164,7 +162,15 @@ kubectl get pods -n <namespace> -l cnpg.io/cluster=<cluster> -L cnpg.io/instance
   ([Restore a database](restore-database.md)), then ask the owner. [Replace a
   lost database cluster](replace-database.md) is only for a `Cluster` object
   that no longer exists.
-- The primary is ready: the database works, and this can wait.
+- **One replica of `postgres` is ready, and the primary and the other replica are
+  gone:** nothing is promoted by itself, because the last commits could be
+  missing on that replica (D74). Bring one of the two back, usually by bringing
+  back its node. If neither can come back, ask the owner: a promotion by force can lose
+  commits, was not tried here, and writes would still wait for a second instance.
+- **The primary and one replica of `postgres` are ready:** the database works, but
+  if the primary fails now, nothing is promoted by itself (D74). Repair the
+  other replica the same day, and touch no other node before.
+- The primary of `keycloak-db` is ready: the database works, and this can wait.
 - During an upgrade or a node restart it is expected (2026-12-21 and
   2026-12-25).
 - After a temporary cluster was deleted it stays for a few minutes.
@@ -174,7 +180,8 @@ kubectl get pods -n <namespace> -l cnpg.io/cluster=<cluster> -L cnpg.io/instance
 ### CNPGReplicasNotStreaming
 
 A replica does not follow the primary. If `CNPGInstancesNotReady` fires too,
-solve that first. Alone, the replica runs but is not connected: its log
+solve that first. If neither replica of `postgres` streams, its writes hang even
+with all pods ready (D74): look at once. Alone, the replica runs but is not connected: its log
 (`-c postgres`) says why. Do not delete an instance or its volume without
 asking the owner.
 

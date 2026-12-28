@@ -1,5 +1,5 @@
 ---
-# Image, instance count, resources and shutdown settings as in
+# Image, instance count, resources, shutdown and replication settings as in
 # kubernetes/apps/database/postgres/app/cluster.yaml. Without its priority
 # class: a drill must not push anything off a node.
 apiVersion: postgresql.cnpg.io/v1
@@ -24,6 +24,11 @@ spec:
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
   postgresql:
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: required
+      failoverQuorum: true
     parameters:
       # Any pg_stat_statements parameter makes the operator load the library
       # and create the extension.
