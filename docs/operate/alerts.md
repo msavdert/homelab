@@ -153,6 +153,10 @@ kubectl get pods -n <namespace> -l cnpg.io/cluster=<cluster> -L cnpg.io/instance
 
 - **The name ends in `-restore`:** a temporary copy that is still starting, not
   an outage.
+- **`postgres` has its primary but no replica: writes hang on purpose** (D74).
+  They go on by themselves when one replica is back, so repair a replica first.
+  If the primary and a replica are gone together, nothing is promoted by itself.
+  `kubectl cnpg promote` forces it, and can lose commits: ask the owner.
 - **No pod is ready, or none has the role `primary`: the database is down. Act
   now.** Look at `kubectl describe pod` and the log (`-c postgres`) of each
   instance, and at the nodes. Do not delete an instance, a volume or the
