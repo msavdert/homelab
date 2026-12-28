@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-27.
+Last updated: 2026-12-28.
 
 ## How to start a session
 
@@ -39,16 +39,12 @@ Last updated: 2026-12-27.
   cluster), closed on 2026-12-27
   ([Cluster limits](../docs/guide/22-cluster-limits.md), D69 to D72). Task pages go in `docs/operate/` (Standards, "Task
   pages").
-- Phase 23 (losing a node, a network split, synchronous replication) is open since
-  2026-12-27. Gates 1, 3, 4 and 5 have their runs: the nine hard stops
-  are used up, and `k8s-1` was replaced on 2026-12-27 with the owner's word
-  ([Replace a node](../docs/operate/replace-node.md)). Left: `pgbench` of gate
-  2, which waits for a quiet hour on the box; then gate 6 (delete the cluster
-  `drill` before its namespace, and show the owner the listing of
-  `cnpg/drill-1/` before removing it), the decisions and guide 23. Results are
-  in `research/_work/phase-23/`, outside Git. For the guide: cordoning `k8s-2`
-  and `k8s-3` made CloudNativePG switch the live `postgres`; only `k8s-1` may
-  be cordoned in this drill.
+- Phase 23 (losing a node, a network split, synchronous replication) closed on
+  2026-12-28 ([Losing a node](../docs/guide/23-node-loss.md), D73, D74). The nine
+  hard stops and the replacement of `k8s-1` that the owner allowed are used up;
+  another one needs a new permission. The raw results are on the box only, in
+  `research/_work/phase-23/`. The folder `cnpg/drill-1/` was deleted, so the
+  next cluster `drill` may use that name again.
 
 ## Left open
 
@@ -72,6 +68,9 @@ Last updated: 2026-12-27.
 
 ## Not verified
 
+- Phase 23: a failure of `postgres` itself with synchronous replication; a node
+  stop with `required` and two operators; an upgrade of the backup plugin while a
+  node is down (D73, D74).
 - Phase 22: a rebuild with the network policy and with charts installed by
   digest; the range of the tailnet from a pod; the label `moved-tag` on a real
   pull request; a Keycloak lockout in `master`.
