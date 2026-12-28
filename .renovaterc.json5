@@ -85,9 +85,9 @@
       groupName: "dev tools",
     },
     {
-      description: "What the checks use from [env] in mise.toml moves with the dev tools",
+      description: "What the checks use from [env] in mise.toml. Not in the dev tools group: Renovate hands every name of that group to `mise lock`, which refuses one that is not a tool (#173)",
       matchPackageNames: ["renovate", "https://github.com/datreeio/CRDs-catalog"],
-      groupName: "dev tools",
+      groupName: "check pins",
     },
     {
       description: "Clients of the cluster's components move with an upgrade drill (D23), not with the dev tools group",
