@@ -87,7 +87,8 @@ Last updated: 2026-12-28.
 - The labels of D64 on a pull request of the hosted Renovate app: Talos and
   kubelet patches as `upgrade-drill`, `vmalert-tool` outside the dev tools.
 - That the hosted Renovate app updates `mise.lock` together with `mise.toml`
-  (D63); its first tool pull request shows it.
+  (D63). It did not in #173, because of `zensical`, which now comes alone
+  (#182); the next pull request of the dev tools shows whether the rest works.
 - Failover of the load-balancer address on a hard stop of its holder (lease
   expiry, 15 s by default); only a clean reboot was tested.
 - A rebuild with a newer installer image than the disk image (V18). The

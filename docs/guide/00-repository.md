@@ -180,6 +180,9 @@ of the pull request.
 - GitHub Actions updates come as one pull request (`ci`), mise tools as
   another (`dev tools`), and the two pins of the checks in `[env]` of
   `mise.toml` as a third (`check pins`);
+- `zensical` comes alone, without `mise.lock`: locking it needs an installed
+  `uv`, which the hosted Renovate does not have. Its checks stay red until
+  the update is made by hand, with the command under "Add a tool" (#182);
 - minor and major updates of `talosctl`, `kubectl`, `flux2` and
   `cilium-cli` come alone, labelled `upgrade-drill`: they move together with
   the cluster component they control, as a drill the owner schedules;
