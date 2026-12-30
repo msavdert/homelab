@@ -85,6 +85,12 @@
       groupName: "dev tools",
     },
     {
+      description: "Not in the dev tools group: `mise lock` needs an installed uv for a pipx tool, which the hosted Renovate does not have, and the failure left the whole group without mise.lock (#173). Its pull request needs `mise lock` by hand",
+      matchManagers: ["mise"],
+      matchDepNames: ["pipx:zensical"],
+      groupName: null,
+    },
+    {
       description: "What the checks use from [env] in mise.toml. Not in the dev tools group: Renovate hands every name of that group to `mise lock`, which refuses one that is not a tool (#173)",
       matchPackageNames: ["renovate", "https://github.com/datreeio/CRDs-catalog"],
       groupName: "check pins",
