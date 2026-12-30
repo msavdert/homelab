@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-30.
 
 ## How to start a session
 
@@ -57,8 +57,13 @@ Last updated: 2026-12-28.
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
   application" stops there. An application without a login needs a record (D41).
-- mise-action (#120): Renovate moves it to 5.7.1, which may be merged from
-  2026-12-29 15:59 UTC (D57).
+- mise-action: Renovate has not opened its pull request yet (rate limit). The
+  current release is 5.8.0, which may be merged from 2026-12-31 20:30 UTC (D57).
+- OpenTofu 1.13.14 is a security fix (GHSA-9jm2-7fph-28cr, medium), three days
+  old on 2026-12-31 17:59 UTC.
+- The chart victoria-metrics-k8s-stack 0.102.0 is a minor with new versions of
+  the Grafana, kube-state-metrics and node-exporter charts. Compare its notes
+  with the values of the lab first (D64).
 - Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
   no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
   2026-12-25 to wait for 1.15.1.
@@ -96,8 +101,6 @@ Last updated: 2026-12-28.
   node is expected to stay on 1.14.6 until `talos:upgrade` ([Cluster](../docs/guide/02-cluster.md),
   "Day-two tasks").
 - `talosctl rollback`.
-- A scheduled Renovate run since D57; the first is on Monday 2026-12-28.
-  The pull requests of 2026-12-22 came from boxes ticked by hand.
 - A Renovate pull request for Flux, flux-operator or the `GitRepository`
   tag of the Keycloak Operator has not arrived yet; the dashboard lists
   all three.
