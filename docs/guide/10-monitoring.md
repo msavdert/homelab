@@ -71,7 +71,7 @@ changed while Keycloak is down, D62):
 
 - `ocirepository.yaml`: the chart from
   `oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack`,
-  0.101.0.
+  0.102.0.
 - `helmrelease.yaml`: every value that differs from the chart has a
   comment. The ones that matter:
   - `releaseName: vm`. Without it the release is named after the
@@ -93,9 +93,10 @@ changed while Keycloak is down, D62):
     Grafana's ini parser strips bare single quotes; written as `'Admin'`,
     JMESPath would look up a field `Admin`, find none, and
     `role_attribute_strict` would refuse every login.
-  - Grafana reads Secrets in this namespace only (`rbac.namespaced`) and
-    kube-state-metrics none (`collectorsExclude`, D62). A dashboard
-    ConfigMap has to be in namespace `observability`.
+  - Grafana's service account reads ConfigMaps in this namespace only
+    (`rbac.namespaced`) and, since chart 0.102.0, no Secrets;
+    kube-state-metrics reads no Secrets either (`collectorsExclude`, D62).
+    A dashboard ConfigMap has to be in namespace `observability`.
 - `externalsecret.yaml`: Secret `grafana` from item `grafana`.
 - `httproute.yaml`: `grafana.lab.savdert.com`, with the
   `gethomepage.dev/*` annotations that put Grafana on the start page.
@@ -348,7 +349,7 @@ the metrics.
 
 ## Sources
 
-- victoria-metrics-k8s-stack 0.98.1 (0.101.0 since 2026-12-22): `Chart.yaml`, `values.yaml`,
+- victoria-metrics-k8s-stack 0.98.1 (0.101.0 since 2026-12-22, 0.102.0 since 2026-12-31): `Chart.yaml`, `values.yaml`,
   `_helpers.tpl` (the vmalert notifier guard), the operator subchart's
   `templates/crd.yaml` and `crds` subchart.
   https://github.com/VictoriaMetrics/helm-charts/tree/victoria-metrics-k8s-stack-0.98.1/charts/victoria-metrics-k8s-stack

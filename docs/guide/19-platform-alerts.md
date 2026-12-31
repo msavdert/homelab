@@ -47,7 +47,7 @@ free local ports:
 
 ```sh
 docker run --rm --network host --user "$(id -u)" -v <dir>:/c:ro \
-  registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0 \
+  registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0 \
   --kubeconfig=/c/kubeconfig --custom-resource-state-only=true \
   --custom-resource-state-config-file=/c/crs.yaml \
   --host=127.0.0.1 --port=39181 --telemetry-host=127.0.0.1 --telemetry-port=39182
