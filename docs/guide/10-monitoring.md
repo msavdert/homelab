@@ -71,7 +71,7 @@ changed while Keycloak is down, D62):
 
 - `ocirepository.yaml`: the chart from
   `oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack`,
-  0.101.0.
+  0.102.0.
 - `helmrelease.yaml`: every value that differs from the chart has a
   comment. The ones that matter:
   - `releaseName: vm`. Without it the release is named after the
