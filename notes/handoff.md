@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-30.
+Last updated: 2026-12-31.
 
 ## How to start a session
 
@@ -57,13 +57,9 @@ Last updated: 2026-12-30.
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
   application" stops there. An application without a login needs a record (D41).
-- mise-action: Renovate has not opened its pull request yet (rate limit). The
-  current release is 5.8.0, which may be merged from 2026-12-31 20:30 UTC (D57).
-- OpenTofu 1.13.14 is a security fix (GHSA-9jm2-7fph-28cr, medium), three days
-  old on 2026-12-31 17:59 UTC.
-- The chart victoria-metrics-k8s-stack 0.102.0 is a minor with new versions of
-  the Grafana, kube-state-metrics and node-exporter charts. Compare its notes
-  with the values of the lab first (D64).
+- mise-action 5.9.0 (released 2026-12-31 12:59:59 UTC) fixes a bypass of secret
+  masking that needs write access to the cache. It may be merged from
+  2027-01-03 13:00 UTC (D57). 5.8.0 is in since 2026-12-31.
 - Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
   no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
   2026-12-25 to wait for 1.15.1.
@@ -112,6 +108,13 @@ Last updated: 2026-12-30.
   seven hours were measured (Monitoring guide, "Day-two tasks").
 - A full seven-day cycle of the logs: retention and the disk ceiling
   were decided from one day (D52); no day has been dropped yet.
+- A reload of the datasources by the sidecar's new script (chart 0.102.0). At the
+  upgrade its only try came before Grafana listened and failed; Grafana read
+  the file at its start, so all three datasources are there. The same script
+  returned 200 for the dashboards. After a change of a datasource, look for
+  `sidecar-reload: POST ... 200` in the log of `grafana-sc-datasources`, or
+  restart Grafana. That sidecar also logs `Address in use` for port 8080 at its
+  start; it keeps working.
 - Grafana starting while grafana.com is unreachable (it downloads the
   VictoriaLogs plugin at every start, D51).
 
