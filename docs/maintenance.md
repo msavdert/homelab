@@ -66,6 +66,9 @@ q 'histogram_quantile(0.99, sum by (le, instance) (rate(etcd_disk_wal_fsync_dura
 Every alert that fired gets one of three answers in the report: explained,
 fixed, or its rule changed. `Watchdog` always fires.
 
+Every three months, and before a new application, also measure
+[Capacity](operate/capacity.md) again and update its tables.
+
 ## 2. Updates
 
 1. Read the Dependency Dashboard (issue #6) and the open Renovate pull

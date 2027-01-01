@@ -15,11 +15,14 @@ nav:
       - Replace a lost database cluster: operate/replace-database.md
       - Replace a node: operate/replace-node.md
       - Rebuild the cluster: operate/rebuild.md
+      - Capacity: operate/capacity.md
       - Monthly maintenance: maintenance.md
   - Architecture: architecture.md
   - Decisions: decisions.md
   - Roadmap: roadmap.md
+  - Inventory: inventory.md
   - Host: host.md
+  - Glossary: glossary.md
   - Standards: standards.md
   - Guide:
       - 00 Repository: guide/00-repository.md

@@ -18,6 +18,8 @@ Pages:
 | `decisions.md` | choices, alternatives, evidence | a decision is made |
 | `roadmap.md` | the state of every phase, and the plan of each one that is not closed; what waits for a release | a phase opens or closes, or such a release arrives |
 | `host.md` | what exists on the Proxmox host | the host objects change |
+| `inventory.md` | what runs where, schedules, outside services | a component, a volume or a service is added or removed |
+| `glossary.md` | terms as they are meant here | a page needs a term that is not explained |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
 | `operate/name.md` | one task on the running lab, from start to finish | the task or what it touches changes |
 | `upgrades/name.md` | how a running part is upgraded and why it works that way, written from a real upgrade | that part is upgraded again |
