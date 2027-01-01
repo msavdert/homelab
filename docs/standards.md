@@ -16,7 +16,7 @@ Pages:
 | `index.md` | what the lab is, and where each task is described | a task or page is added |
 | `architecture.md` | the parts and how they connect | the design changes |
 | `decisions.md` | choices, alternatives, evidence | a decision is made |
-| `roadmap.md` | the state of every phase, and the plan of each one that is not closed | a phase opens or closes |
+| `roadmap.md` | the state of every phase, and the plan of each one that is not closed; what waits for a release | a phase opens or closes, or such a release arrives |
 | `host.md` | what exists on the Proxmox host | the host objects change |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
 | `operate/name.md` | one task on the running lab, from start to finish | the task or what it touches changes |

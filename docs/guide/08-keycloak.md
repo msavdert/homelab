@@ -210,7 +210,7 @@ $ aws s3 ls --recursive --endpoint-url "$EP" s3://homelab/cnpg/keycloak-db/
 ```
 
 **2. Over the tailnet.** The issuer shows that Keycloak builds its URLs
-from the public name behind Envoy (the roadmap's "Prove here"):
+from the public name behind Envoy ("Prove here" in the plan of phase 8):
 
 ```
 $ curl -s https://keycloak.lab.savdert.com/realms/master/.well-known/openid-configuration | jq -r .issuer

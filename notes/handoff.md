@@ -60,12 +60,8 @@ Last updated: 2026-12-31.
 - mise-action 5.9.0 (released 2026-12-31 12:59:59 UTC) fixes a bypass of secret
   masking that needs write access to the cache. It may be merged from
   2027-01-03 13:00 UTC (D57). 5.8.0 is in since 2026-12-31.
-- Talos 1.15 is an upgrade drill. 1.15.0 moves the kernel from 6.18 to 7.3, and
-  no statement was found that Cilium 1.20.6 runs on it. The owner agreed on
-  2026-12-25 to wait for 1.15.1.
-- PostgreSQL 19 for `keycloak-db` waits until Keycloak supports it; a Renovate
-  rule holds it on 18 (D59).
-- Kubernetes 1.37 waits for a stable Cilium release that lists it (D29).
+- Upgrades that wait for a release (Talos 1.15, Kubernetes 1.37, PostgreSQL 19
+  for `keycloak-db`): [Roadmap](../docs/roadmap.md), "What comes next".
 
 ## Not verified
 

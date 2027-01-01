@@ -62,9 +62,9 @@ No phase is open. These wait for something outside the lab:
 
 | Work | Waits for |
 |---|---|
-| Talos 1.15 (upgrade drill) | release 1.15.1, and a statement that Cilium runs on kernel 7.3 |
+| Talos 1.15 (upgrade drill) | release 1.15.1 (agreed with the owner on 2026-12-25). 1.15.0 moves the kernel from 6.18 to 7.3, and no statement was found that Cilium 1.20.6 runs on it: look again before the drill |
 | Kubernetes 1.37 (upgrade drill) | a stable Cilium release that lists it (D29) |
-| PostgreSQL 19 for `keycloak-db` | support in Keycloak (D59) |
+| PostgreSQL 19 for `keycloak-db` | support in Keycloak; a Renovate rule holds it on 18 (D59) |
 | Phase 14, below | the owner, who deferred it |
 
 ## Phase 14: Proxmox host and ZFS
@@ -148,6 +148,7 @@ the disks' own error and wear counters.
    resolves after the restart.
 5. The host dashboard shows CPU, memory and disk I/O, and pool capacity
    if its series exists.
-6. The memory command of phase 10, gate 5, prints less than 2560 (D51).
+6. The memory command of phase 10, gate 5 ([Monitoring](guide/10-monitoring.md),
+   "Check"), prints less than 2560 (D51).
 
 **Guide**: `docs/guide/14-host.md`.
