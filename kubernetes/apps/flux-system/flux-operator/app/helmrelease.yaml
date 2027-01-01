@@ -14,3 +14,8 @@ spec:
   chartRef:
     kind: OCIRepository
     name: flux-operator
+  values:
+    # The web interface is not used. By default it is on, without a login, and
+    # reads the cluster as cluster-admin for every pod that asks (D76).
+    web:
+      enabled: false
