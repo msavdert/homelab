@@ -13,6 +13,88 @@ New decisions are appended with the next number. A decision is changed only
 by a new record that names the one it replaces; the heading of the older
 record then says so.
 
+## Index by topic
+
+"Changed later" repeats the note in the heading of the record. A new record
+gets a line here in the same pull request.
+
+| Topic | Record | Choice | Changed later |
+|---|---|---|---|
+| Nodes and Talos | [D01](#d01-node-os-talos-linux-three-nodes-each-control-plane-and-worker) | Node OS: Talos Linux, three nodes, each control plane and worker |  |
+|  | [D02](#d02-vm-provisioning-opentofu-with-bpgproxmox-not-terraform) | VM provisioning: OpenTofu with bpg/proxmox, not Terraform |  |
+|  | [D03](#d03-proxmox-access-a-token-confined-to-pool-homelab) | Proxmox access: a token confined to pool `homelab` |  |
+|  | [D05](#d05-node-image-image-factory-nocloud-qcow2-addresses-from-cloud-init) | Node image: Image Factory `nocloud` qcow2, addresses from cloud-init |  |
+|  | [D06](#d06-machine-configuration-talosctl-patches-secrets-from-1password-shape-of-the-secrets-changed-by-d30) | Machine configuration: talosctl patches, secrets from 1Password | shape of the secrets changed by D30 |
+|  | [D07](#d07-api-endpoint-talos-layer-2-virtual-ip-100610) | API endpoint: Talos layer-2 virtual IP 10.0.6.10 |  |
+|  | [D20](#d20-node-size-2-vcpu-8-gib-20-gib-system-disk-100-gib-data-disk) | Node size: 2 vCPU, 8 GiB, 20 GiB system disk, 100 GiB data disk |  |
+|  | [D28](#d28-node-vms-carry-no-proxmox-tags) | Node VMs carry no Proxmox tags |  |
+|  | [D29](#d29-kubernetes-version-136-the-newest-minor-both-talos-and-cilium-list) | Kubernetes version: 1.36, the newest minor both Talos and Cilium list |  |
+|  | [D30](#d30-talos-and-kubernetes-credentials-are-regenerated-not-stored) | Talos and Kubernetes credentials are regenerated, not stored |  |
+|  | [D31](#d31-installer-image-the-nocloud-installer-of-the-node-schematic) | Installer image: the `nocloud` installer of the node schematic |  |
+|  | [D58](#d58-kubelet-delete-unused-images-from-70-percent-disk-use) | Kubelet: delete unused images from 70 percent disk use |  |
+|  | [D60](#d60-cpu-weight-300-for-the-lab-nodes-and-no-reboots-by-the-provider) | CPU weight 300 for the lab nodes, and no reboots by the provider |  |
+| Network and ingress | [D04](#d04-network-a-dedicated-sdn-vnet-k8s-1006024) | Network: a dedicated SDN VNet `k8s`, 10.0.6.0/24 |  |
+|  | [D08](#d08-cni-cilium-replacing-kube-proxy-installed-during-bootstrap) | CNI: Cilium replacing kube-proxy, installed during bootstrap |  |
+|  | [D12](#d12-ingress-envoy-gateway-behind-the-tailscale-operator-replaced-by-d21) | Ingress: Envoy Gateway behind the Tailscale operator | replaced by D21 |
+|  | [D13](#d13-tls-and-names-cert-manager-wildcard-for-labsavdertcom-record-target-changed-by-d21) | TLS and names: cert-manager wildcard for `*.lab.savdert.com` | record target changed by D21 |
+|  | [D21](#d21-ingress-envoy-gateway-on-a-cilium-announced-address-reached-through-the-existing-tailscale-subnet-router) | Ingress: Envoy Gateway on a Cilium-announced address, reached through the existing Tailscale subnet router |  |
+|  | [D26](#d26-cilium-settings-fixed-from-the-first-install) | Cilium settings fixed from the first install |  |
+|  | [D34](#d34-gateway-api-crds-from-the-envoy-gateway-chart-upgraded-with-it-certificates-are-explicit) | Gateway API CRDs: from the Envoy Gateway chart, upgraded with it; certificates are explicit |  |
+|  | [D69](#d69-pods-are-denied-the-private-network-of-the-host-the-tailnet-and-four-ports-everywhere-the-rest-stays-open) | Pods are denied the private network of the host, the tailnet and four ports everywhere; the rest stays open |  |
+| Flux and charts | [D09](#d09-bootstrap-cilium-then-flux-operator-then-a-fluxinstance) | Bootstrap: Cilium, then Flux Operator, then a FluxInstance |  |
+|  | [D10](#d10-gitops-flux-from-the-public-repository-polling) | GitOps: Flux from the public repository, polling |  |
+|  | [D32](#d32-flux-layout-a-plain-fluxinstance-at-an-exact-version-values-kept-in-a-values-file-where-values-live-changed-by-d44) | Flux layout: a plain FluxInstance at an exact version, values kept in a values file | where values live changed by D44 |
+|  | [D33](#d33-chart-versions-helm-controller-does-not-append-the-artifact-digest) | Chart versions: helm-controller does not append the artifact digest |  |
+|  | [D62](#d62-guard-rails-volumes-are-not-pruned-failed-releases-retry-fewer-readers-of-secrets) | Guard rails: volumes are not pruned, failed releases retry, fewer readers of Secrets |  |
+|  | [D70](#d70-charts-are-pinned-by-digest-next-to-the-tag) | Charts are pinned by digest, next to the tag |  |
+| Secrets and access | [D11](#d11-secrets-external-secrets-operator-1password-sdk-provider-vault-changed-by-d25) | Secrets: External Secrets Operator, 1Password SDK provider | vault changed by D25 |
+|  | [D25](#d25-vaults-the-cluster-reads-its-own-vault-with-a-read-only-account) | Vaults: the cluster reads its own vault with a read-only account |  |
+|  | [D49](#d49-externalsecrets-refresh-once-a-day-the-1password-request-budget) | ExternalSecrets refresh once a day: the 1Password request budget |  |
+|  | [D66](#d66-agents-read-with-their-own-credentials-the-owner-keeps-the-administrator-files) | Agents read with their own credentials; the owner keeps the administrator files |  |
+|  | [D71](#d71-the-secret-store-serves-a-list-of-namespaces) | The secret store serves a list of namespaces |  |
+| Storage and state | [D14](#d14-storage-local-path-provisioner-on-a-second-virtual-disk) | Storage: local-path-provisioner on a second virtual disk |  |
+|  | [D24](#d24-object-storage-one-bucket-homelab-a-prefix-per-use-its-last-sentence-replaced-by-d54) | Object storage: one bucket `homelab`, a prefix per use | its last sentence replaced by D54 |
+|  | [D35](#d35-storage-details-the-upstream-oci-chart-the-whole-data-disk-delete-on-release) | Storage details: the upstream OCI chart, the whole data disk, Delete on release |  |
+|  | [D54](#d54-opentofu-state-a-key-of-its-own-for-bucket-homelab-and-object-versions-for-30-days) | OpenTofu state: a key of its own for bucket `homelab`, and object versions for 30 days |  |
+|  | [D56](#d56-priority-for-pods-with-a-local-volume) | Priority for pods with a local volume |  |
+| Databases | [D27](#d27-first-database-fixed-parameters-archive-name-changed-by-d45-backup-target-set-by-d48) | First database: fixed parameters | archive name changed by D45, backup target set by D48 |
+|  | [D36](#d36-database-details-oci-charts-the-minimal-image-the-endpoint-from-a-secret) | Database details: OCI charts, the minimal image, the endpoint from a Secret |  |
+|  | [D39](#d39-application-databases-one-cloudnativepg-cluster-per-application-availability-added-by-d44-archive-name-changed-by-d45) | Application databases: one CloudNativePG cluster per application | availability added by D44, archive name changed by D45 |
+|  | [D59](#d59-postgresql-19-in-place-with-a-new-archive-generation) | PostgreSQL 19 in place, with a new archive generation |  |
+|  | [D67](#d67-failure-drills-run-in-a-temporary-cluster-outside-flux) | Failure drills run in a temporary cluster outside Flux |  |
+|  | [D68](#d68-what-the-first-failure-drills-decided-for-the-databases-service-level-extended-by-d74) | What the first failure drills decided for the databases | service level extended by D74 |
+|  | [D73](#d73-the-operator-of-cloudnativepg-and-its-backup-plugin-run-twice) | The operator of CloudNativePG and its backup plugin run twice |  |
+|  | [D74](#d74-postgres-replicates-synchronously-keycloak-db-does-not-service-level-for-a-lost-node) | `postgres` replicates synchronously, `keycloak-db` does not; service level for a lost node |  |
+| Backups and rebuild | [D15](#d15-database-backup-cloudnativepg-barman-cloud-plugin-to-object-storage) | Database backup: CloudNativePG Barman Cloud Plugin to object storage |  |
+|  | [D16](#d16-no-other-backups) | No other backups |  |
+|  | [D37](#d37-gate-step-6-of-phase-7-is-split-the-retention-delete-closes-the-gate-the-plugins-own-run-is-a-follow-up) | Gate step 6 of phase 7 is split: the retention delete closes the gate, the plugin's own run is a follow-up |  |
+|  | [D45](#d45-a-rebuilt-cluster-recovers-its-databases-and-archives-under-a-new-server-name-source-kept-current-since-2026-12-25) | A rebuilt cluster recovers its databases and archives under a new server name | source kept current since 2026-12-25 |
+|  | [D48](#d48-backups-run-on-the-primary) | Backups run on the primary |  |
+| Login and applications | [D38](#d38-identity-provider-keycloak-installed-by-its-own-operator) | Identity provider: Keycloak, installed by its own operator |  |
+|  | [D40](#d40-keycloak-memory-1-gib-requested-2-gib-limit) | Keycloak memory: 1 GiB requested, 2 GiB limit |  |
+|  | [D41](#d41-start-page-homepage-with-its-own-oidc-login-against-keycloak-realm-lab) | Start page: Homepage with its own OIDC login against Keycloak realm `lab` |  |
+|  | [D43](#d43-grafana-login-grafanas-own-oidc-against-keycloak-realm-lab) | Grafana login: Grafana's own OIDC against Keycloak realm `lab` |  |
+|  | [D72](#d72-ten-wrong-passwords-lock-a-keycloak-user-for-a-minute) | Ten wrong passwords lock a Keycloak user for a minute |  |
+| Monitoring, alerts, logs | [D42](#d42-monitoring-victoria-metrics-k8s-stack-prometheus-format-scraping-otlp-later-one-sentence-of-its-reason-replaced-by-d46-the-etcd-scheduler-and-controller-manager-part-by-d53) | Monitoring: victoria-metrics-k8s-stack, Prometheus-format scraping, OTLP later | one sentence of its reason replaced by D46; the etcd, scheduler and controller manager part by D53 |
+|  | [D46](#d46-monitoring-is-the-labs-own-obenhub-is-a-later-reader-not-a-dependency) | Monitoring is the lab's own; obenhub is a later reader, not a dependency |  |
+|  | [D47](#d47-alert-delivery-alertmanager-from-the-chart-a-dead-mans-check-outside-default-rules-stay-unpinned) | Alert delivery: Alertmanager from the chart, a dead man's check outside, default rules stay unpinned |  |
+|  | [D50](#d50-backup-and-database-alerts-series-labels-and-thresholds-its-gap-on-volume-fill-corrected-by-d64) | Backup and database alerts: series, labels and thresholds | its gap on volume fill corrected by D64 |
+|  | [D51](#d51-logs-budget-512-mib-for-the-logs-pods-2560-mib-for-observability) | Logs budget: 512 MiB for the logs pods, 2560 MiB for observability |  |
+|  | [D52](#d52-logs-retention-7-days-at-most-8-gib-on-the-10-gib-volume) | Logs retention: 7 days, at most 8 GiB, on the 10 GiB volume |  |
+|  | [D53](#d53-control-plane-metrics-etcd-on-an-open-plain-http-port-scheduler-and-controller-manager-on-all-addresses) | Control plane metrics: etcd on an open plain-HTTP port, scheduler and controller manager on all addresses |  |
+|  | [D55](#d55-obenhub-reader-a-role-per-cluster-one-password-no-network-policy-network-policy-changed-by-d69) | obenhub reader: a role per cluster, one password, no network policy | network policy changed by D69 |
+|  | [D61](#d61-platform-alerts-from-kube-state-metrics-and-a-short-telegram-message) | Platform alerts from kube-state-metrics, and a short Telegram message |  |
+| Updates, CI and ways of working | [D17](#d17-upgrades-by-hand-with-talosctl-version-bumps-proposed-by-renovate) | Upgrades: by hand with talosctl, version bumps proposed by Renovate |  |
+|  | [D18](#d18-documentation-site-markdown-in-docs-built-with-zensical) | Documentation site: Markdown in `docs/`, built with Zensical |  |
+|  | [D19](#d19-agents-opus-architect-sonnet-implementers-haiku-for-mechanical-work-architect-pinned-by-d65) | Agents: Opus architect, Sonnet implementers, Haiku for mechanical work | architect pinned by D65 |
+|  | [D22](#d22-change-flow-short-branches-squash-merged-pull-requests-releases-by-release-please-what-a-release-marks-changed-by-d64) | Change flow: short branches, squash-merged pull requests, releases by release-please | what a release marks changed by D64 |
+|  | [D23](#d23-dependency-updates-renovate-proposes-the-architect-triages-schedule-and-release-age-changed-by-d57-who-merges-what-d64) | Dependency updates: Renovate proposes, the architect triages | schedule and release age changed by D57; who merges what: D64 |
+|  | [D44](#d44-review-follow-ups-of-2026-11-17-additions-to-d23-d32-and-d39-its-part-on-d23-is-in-the-table-of-d64) | Review follow-ups of 2026-11-17: additions to D23, D32 and D39 | its part on D23 is in the table of D64 |
+|  | [D57](#d57-renovate-no-release-age-for-ghcr-quay-and-talos-all-of-monday-who-merges-what-d64) | Renovate: no release age for GHCR, Quay and Talos, all of Monday | who merges what: D64 |
+|  | [D63](#d63-what-a-green-check-proves-schemas-talos-config-secrets-tool-checksums) | What a green `check` proves: schemas, Talos config, secrets, tool checksums |  |
+|  | [D64](#d64-rules-brought-in-line-with-practice-who-merges-what-releases-one-correction) | Rules brought in line with practice: who merges what, releases, one correction |  |
+|  | [D65](#d65-agent-limits-a-hook-against-plain-mistakes-and-a-pinned-architect) | Agent limits: a hook against plain mistakes, and a pinned architect |  |
+
 ## D01 Node OS: Talos Linux, three nodes, each control plane and worker
 
 Over: a kubeadm or k3s cluster on a general-purpose distribution.
