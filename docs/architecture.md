@@ -101,6 +101,14 @@ victoria-metrics-k8s-stack (phase 10, D42, D43).
 
 This is how it works since phase 5.
 
+```mermaid
+flowchart LR
+  device["Device on the tailnet"] -- "1. name lookup" --> dns["Public DNS<br>*.lab.savdert.com"]
+  device -- "2. 10.0.6.20 over Tailscale" --> host["Proxmox host<br>subnet router"]
+  host -- "3. VNet k8s" --> envoy["Envoy Gateway<br>10.0.6.20, TLS ends here"]
+  envoy -- "4. HTTPRoute" --> app["Service and pods"]
+```
+
 1. A device on the tailnet resolves `app.lab.savdert.com`. The public
    wildcard record `*.lab.savdert.com` returns 10.0.6.20, a private
    address.
@@ -113,6 +121,40 @@ This is how it works since phase 5.
 
 A device that is not on the tailnet resolves the name but has no route to
 the address. There is no Tailscale component inside the cluster.
+
+## How data is backed up
+
+```mermaid
+flowchart LR
+  subgraph cluster["Kubernetes cluster"]
+    primary["Primary of a<br>CloudNativePG cluster"] -- "streaming replication" --> replica["Replicas"]
+    primary -- "base backup once a day,<br>WAL as it is written" --> plugin["Barman Cloud plugin"]
+  end
+  plugin --> bucket["Bucket homelab, prefix cnpg/<br>outside the host"]
+  bucket -- "recovery into a new cluster" --> restored["Restored cluster"]
+```
+
+Backups run on the primary (D48) and are kept for seven days. Only databases
+are backed up (D16): the configuration comes back from Git and 1Password,
+metrics and logs do not come back. The
+steps are in [Restore a database](operate/restore-database.md) and
+[Rebuild the cluster](operate/rebuild.md).
+
+## How an alert reaches the owner
+
+```mermaid
+flowchart LR
+  targets["Nodes, pods, databases,<br>Flux and secret objects"] -- "scraped by vmagent" --> store["VMSingle"]
+  store --> rules["vmalert<br>evaluates the rules"]
+  rules --> am["Alertmanager"]
+  am -- "alerts" --> telegram["Telegram"]
+  am -- "Watchdog, every one to two minutes" --> hc["healthchecks.io"]
+  hc -- "no ping for ten minutes" --> mail["Email and Bark"]
+```
+
+The second path is for the case in which the lab itself is down: silence is
+the alarm, and it is raised outside the host (D47). What to do is in
+[When an alert arrives](operate/alerts.md).
 
 ## Secrets
 
