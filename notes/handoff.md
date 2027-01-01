@@ -49,8 +49,9 @@ Last updated: 2027-01-01.
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
   application" stops there. An application without a login needs a record (D41).
-- flux-operator 0.66.0 is an upgrade drill for the owner's go, from 2027-01-02
-  12:46 UTC (released 2026-12-30 12:38 UTC, chart 12:45). It fixes
+- flux-operator 0.66.0 (#197) is an upgrade drill; the owner gave the go on
+  2027-01-01. Not before 2027-01-02 12:49 UTC (released 2026-12-30 12:38 UTC,
+  chart 12:48). It fixes
   GHSA-f4ch-4696-rx5x, which the lab closed on 2027-01-01 by turning the web
   interface off (D76). The same drill removes port 9080, left in the Service and
   the Deployment ([Flux](../docs/guide/03-flux.md#when-it-goes-wrong)).
