@@ -125,7 +125,9 @@ What the drills decide reaches the live databases in pull requests of their own.
 - A `Pooler` for `drill`.
 - A query for dead rows, and alert rules for a long transaction, connections
   nearly used up and the size of WAL. They watch the live databases too, so they
-  come in a pull request of their own, with unit tests.
+  come in a pull request of their own, with unit tests, merged before gates 1, 3
+  and 5. The limit for WAL comes from its measured normal size. If that is not
+  clearly below the 1 GiB of gate 5, the rule is dropped.
 - A `kind` cluster on the box with CloudNativePG in the version of the lab, an
   object store inside it, and a volume of fixed size (a file mounted as a
   filesystem). It gets no credential of the lab. Its `KUBECONFIG` is under
@@ -150,7 +152,8 @@ What the drills decide reaches the live databases in pull requests of their own.
 - Limits for `postgres`: `idle_in_transaction_session_timeout`, logging of slow
   statements, and `max_slot_wal_keep_size`, which is tried in `kind` first.
 - Where the monthly job runs and with which rights: `delete` on clusters only in
-  a namespace of its own, never where a live cluster is. It needs the bucket key,
+  a namespace of its own, never where a live cluster is. In the live namespaces
+  it only reads objects and metrics: no `exec`, no Secrets. It needs the bucket key,
   which reaches the live archives and the state of OpenTofu (D54). If that cannot
   be limited, the owner decides whether the job is worth it.
 - How a restored copy of the Keycloak database is protected while it exists, how
@@ -160,7 +163,8 @@ What the drills decide reaches the live databases in pull requests of their own.
 **Prove here**
 - That the fixed-size volume really stops at its size: inside the database pod
   `df` on the data directory shows that size, and a test file ends in "no space"
-  while the disk of the box does not move. If not, the drill is not run.
+  while the file, allocated in full beforehand, does not grow. If not, the drill is
+  not run.
 - That the script stops in time on `drill`, whose volume has no limit: tried
   first with a bound of 100 MiB above the size at the start.
 - That the operator still manages `drill` when clients hold every connection,
@@ -192,11 +196,12 @@ What the drills decide reaches the live databases in pull requests of their own.
      `drill`; the key, the bucket and 1Password are not touched. The script stops
      the load and repairs the archive when `pg_wal` of any instance reaches 1 GiB,
      after 20 minutes, or when it is interrupted. `CNPGWALArchivingFailing` and
-     the alert on the size of WAL arrive and resolve.
+     the alert on the size of WAL, if it was kept, arrive and resolve.
 6. The monthly job, started by hand: both databases are restored, the time of
    the last restored WAL is shown, the check is green and nothing is left behind.
    Then twice with a fault, a wrong archive name and a backup that is too old:
-   the check turns red and the owner gets the message. The schedule and the grace
+   the check turns red and the owner gets the message. "Too old" is made by lowering
+   the age limit for that run; no live backup, schedule or archive is touched. The schedule and the grace
    time of the check are shown.
 7. `drill`, its volumes and archive folder, and the `kind` cluster are gone.
    Every Flux Kustomization is Ready, both live databases are healthy and
