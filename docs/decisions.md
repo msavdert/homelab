@@ -41,6 +41,7 @@ gets a line here in the same pull request.
 |  | [D26](#d26-cilium-settings-fixed-from-the-first-install) | Cilium settings fixed from the first install |  |
 |  | [D34](#d34-gateway-api-crds-from-the-envoy-gateway-chart-upgraded-with-it-certificates-are-explicit) | Gateway API CRDs: from the Envoy Gateway chart, upgraded with it; certificates are explicit |  |
 |  | [D69](#d69-pods-are-denied-the-private-network-of-the-host-the-tailnet-and-four-ports-everywhere-the-rest-stays-open) | Pods are denied the private network of the host, the tailnet and four ports everywhere; the rest stays open |  |
+|  | [D75](#d75-if-one-service-ever-has-to-be-public-a-plan-nothing-is-built) | If one service ever has to be public: a plan, nothing is built |  |
 | Flux and charts | [D09](#d09-bootstrap-cilium-then-flux-operator-then-a-fluxinstance) | Bootstrap: Cilium, then Flux Operator, then a FluxInstance |  |
 |  | [D10](#d10-gitops-flux-from-the-public-repository-polling) | GitOps: Flux from the public repository, polling |  |
 |  | [D32](#d32-flux-layout-a-plain-fluxinstance-at-an-exact-version-values-kept-in-a-values-file-where-values-live-changed-by-d44) | Flux layout: a plain FluxInstance at an exact version, values kept in a values file | where values live changed by D44 |
@@ -2236,3 +2237,56 @@ no WAL archive of its own and no managed role, which `postgres` has. Read: the
 documentation and source of CloudNativePG 1.31. Judgment: the 120 s. Not tested:
 the setting on `postgres` itself under a failure, and a failover with
 `failoverQuorum` after two instances are lost.
+
+## D75 If one service ever has to be public: a plan, nothing is built
+
+Written 2027-01-01. The owner uses the lab alone, over the tailnet, and sees a
+small chance that one service will have to be reachable for others. This record
+is the plan for that day, so that it is not improvised. Building it is a phase
+with its own gate, and the facts below are read again first.
+
+- **First question: who needs it?** For a few known people, no public service:
+  they are invited into the tailnet. Before the first invitation the tailnet
+  policy is narrowed, because today it opens both subnets to every member. A
+  grant for invited users names one address and port, `10.0.6.20/32` and
+  `tcp:443`. Sharing a single machine does not work here: a shared machine does
+  not pass on the subnets behind it. Behind that address are all names of the
+  gateway, so each application's login still counts.
+- **If it must be public: Cloudflare Tunnel.** `cloudflared` runs in the
+  cluster and only opens connections outward (port 7844), so the host needs no
+  open port and its address stays out of DNS. The price: Cloudflare ends the TLS
+  connection and can read the traffic, a request body is limited to 100 MB on
+  the free plan, and serving video or other large files is not allowed there.
+- **A second Gateway, not the existing one.** The listener of Gateway `lab`
+  accepts routes from every namespace; a tunnel to it would publish Grafana and
+  Keycloak with the application. The public Gateway has a Service of type
+  `ClusterIP`, accepts routes only from namespaces with one label, and is the
+  only thing the tunnel points at.
+- **A name of one level,** `app.savdert.com`. The free certificate of Cloudflare
+  does not cover `app.lab.savdert.com`.
+- **Keycloak stays private.** A public login would need a public host name, and
+  with it a new issuer: every client would have to change, everyone would log
+  in again, and passkeys might have to be registered again. So the public
+  application uses a login of its own, or Cloudflare Access in front of it
+  (one-time PIN by email; free for up to 50 users).
+- **Before it opens:** a network policy that lets the application reach its own
+  database and nothing else in the cluster (D69 denies nothing between
+  namespaces); a rate limit in Envoy Gateway, which needs no Redis but counts
+  for each proxy separately; a way to apply a security fix on the day it comes
+  out, not on Monday (D57); and a new answer to "the data is disposable" (D16),
+  which does not hold for the data of other people.
+- **Over.** Tailscale Funnel: beta, and only under a `ts.net` name; good enough
+  to show something for an hour. Pangolin on a rented server: one more public
+  product to patch. A forwarded port on the Proxmox host, or a proxy of our own
+  on a rented server: the last resort, because the host also runs guests that
+  are not part of the lab.
+
+Evidence: read on 2026-12-31 (Cloudflare documentation on tunnels and firewalls,
+Universal SSL, Workers limits for the size of a request, one-time PIN, plans,
+service-specific terms; Tailscale documentation on Funnel, sharing and grants;
+Envoy Gateway on `EnvoyProxy` and local rate limits; Gateway API on
+`allowedRoutes`; Keycloak on the hostname, OpenID Connect Core on the issuer);
+read in this repository (`gateway.yaml`, D69); owner's statement of 2026-12-25 on
+who uses the lab. Assumptions: that the grant for invited users works as
+written, no example of it was found; which client address Envoy sees behind the
+tunnel, on which the rate limit depends.
