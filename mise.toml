@@ -344,8 +344,10 @@ run = '''
 set -euo pipefail
 url="$(awk '$1 == "url:" {print $2}' flux-operator/app/ocirepository.yaml)"
 digest="$(awk '$1 == "digest:" {print $2}' flux-operator/app/ocirepository.yaml)"
-helm upgrade --install flux-operator "$url@${digest:?}" \
-  --namespace flux-system --create-namespace --wait --timeout 10m
+# Read first, not in a pipe: Helm must not start with the defaults if this fails.
+values="$(yq -e .spec.values flux-operator/app/helmrelease.yaml)"
+helm upgrade --install flux-operator "$url@${digest:?}" --values - \
+  --namespace flux-system --create-namespace --wait --timeout 10m <<<"$values"
 kubectl apply --server-side -f flux-instance/app/fluxinstance.yaml
 kubectl -n flux-system wait fluxinstance/flux --for=condition=Ready --timeout=10m
 kubectl -n flux-system wait kustomization/flux-system --for=condition=Ready --timeout=10m

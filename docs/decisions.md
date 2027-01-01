@@ -53,6 +53,7 @@ gets a line here in the same pull request.
 |  | [D49](#d49-externalsecrets-refresh-once-a-day-the-1password-request-budget) | ExternalSecrets refresh once a day: the 1Password request budget |  |
 |  | [D66](#d66-agents-read-with-their-own-credentials-the-owner-keeps-the-administrator-files) | Agents read with their own credentials; the owner keeps the administrator files |  |
 |  | [D71](#d71-the-secret-store-serves-a-list-of-namespaces) | The secret store serves a list of namespaces |  |
+|  | [D76](#d76-the-web-interface-of-the-flux-operator-is-off) | The web interface of the Flux Operator is off |  |
 | Storage and state | [D14](#d14-storage-local-path-provisioner-on-a-second-virtual-disk) | Storage: local-path-provisioner on a second virtual disk |  |
 |  | [D24](#d24-object-storage-one-bucket-homelab-a-prefix-per-use-its-last-sentence-replaced-by-d54) | Object storage: one bucket `homelab`, a prefix per use | its last sentence replaced by D54 |
 |  | [D35](#d35-storage-details-the-upstream-oci-chart-the-whole-data-disk-delete-on-release) | Storage details: the upstream OCI chart, the whole data disk, Delete on release |  |
@@ -2290,3 +2291,27 @@ read in this repository (`gateway.yaml`, D69); owner's statement of 2026-12-25 o
 who uses the lab. Assumptions: that the grant for invited users works as
 written, no example of it was found; which client address Envoy sees behind the
 tunnel, on which the rate limit depends.
+
+## D76 The web interface of the Flux Operator is off
+
+Decided 2027-01-01. The chart turns it on by default, without a login, and it
+reads objects with the operator's service account, which is bound to
+`cluster-admin`. The chart's network policy lets every namespace reach it.
+Until version 0.66.0 a request for the kind `secret` in lowercase returned the
+values of a Secret unmasked (GHSA-f4ch-4696-rx5x, moderate), to anyone in the
+cluster who knew its name and namespace. The lab ran 0.65.0.
+
+- **Choice.** `web.enabled: false` in the HelmRelease, and the same values in
+  `bootstrap:flux`, so that a rebuild never starts with it on. This also removes
+  the chart's network policy for port 9080 and two roles that can read
+  everything.
+- **Why not only the upgrade.** 0.66.0 fixes this one way to read a Secret. An
+  interface without a login and with these rights stays a risk, and nobody uses
+  it: the `flux` command shows the same, and alerts report what is not Ready.
+- **Over.** A login for the interface through Keycloak: one more client and one
+  more thing to keep up to date, for something that is not needed.
+
+Evidence: read (the advisory, the chart); rendered (0.65.0 with and without the
+value); seen on the cluster on 2027-01-01 (port 9080 on the Service, the network
+policy, the binding to `cluster-admin`). Not tested: reading a Secret through
+it. Whether it was ever used that way is not known.
