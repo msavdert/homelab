@@ -55,10 +55,12 @@ what was built is in the guide of each phase.
 | 21 Losing a primary and losing data | done 2026-12-26, one run of gate 3 ended with a replica rebuilt by hand, see [Database drills](guide/21-database-drills.md) |
 | 22 Limits inside the cluster | done 2026-12-27, see [Cluster limits](guide/22-cluster-limits.md) |
 | 23 Losing a node, a network split, synchronous replication | done 2026-12-28, see [Losing a node](guide/23-node-loss.md) |
+| 24 Incidents on a running database | planned 2027-01-01, opens with the owner's go |
 
 ## What comes next
 
-No phase is open. These wait for something outside the lab:
+No phase is open. Phase 24, below, is next. These wait for something outside
+the lab:
 
 | Work | Waits for |
 |---|---|
@@ -66,6 +68,149 @@ No phase is open. These wait for something outside the lab:
 | Kubernetes 1.37 (upgrade drill) | a stable Cilium release that lists it (D29) |
 | PostgreSQL 19 for `keycloak-db` | support in Keycloak; a Renovate rule holds it on 18 (D59) |
 | Phase 14, below | the owner, who deferred it |
+
+## Phase 24: incidents on a running database
+
+Phases 21 and 23 broke the machines under a database. This phase breaks the
+database from the inside, as applications and people do: too many
+connections, a slow query, a lock queue, a table that bloats, a schema change
+under load, a full disk. At the end the restore that so far was tested by hand
+runs every month by itself. It is the third of the reliability phases from the
+review of 2026-12-25 (drills 7 to 12).
+
+`postgres` and `keycloak-db` are not broken. The drills run on the temporary
+cluster `drill` (D67), the full disk in a temporary `kind` cluster on the box.
+What the drills decide reaches the live databases in pull requests of their own.
+
+**Needs from the owner**
+- The go for this plan.
+- Nothing during the drills. They may send alerts for namespace `drill` to
+  Telegram; the architect says when they start and end.
+- Before gate 6: approval of a second check on healthchecks.io,
+  `homelab-restore`, and of what the monthly job may do in the cluster, shown
+  as a diff.
+- Before gate 7: approval to delete the archive folder of `drill`.
+
+**Read first** (done 2027-01-01, from documentation and source; nothing was run)
+- CloudNativePG 1.31, [connection pooling](https://cloudnative-pg.io/docs/1.31/connection_pooling/):
+  a `Pooler` is PgBouncer, one instance in session mode by default. It can be
+  paused and resumed by hand around a switchover. Nothing is said about a
+  failover.
+- CloudNativePG [issue 12322](https://github.com/cloudnative-pg/cloudnative-pg/issues/12322),
+  open: with synchronous replication `required`, clients that hold every
+  connection can keep a former primary from rejoining. `postgres` has this
+  setting (D74). Reported on 1.30, not on 1.31.
+- The default metrics of CloudNativePG have connections by state, the longest
+  transaction, waiting backends, deadlocks, the age of transaction IDs, slots
+  and the size of WAL. They have no dead tuples and no query statistics: those
+  need a query of our own.
+- PostgreSQL 19: `log_lock_waits` is on by default. `REPACK (CONCURRENTLY)` is
+  in the release; it needs a primary key, a free replication slot and room for
+  a second copy of the table ([REPACK](https://www.postgresql.org/docs/19/sql-repack.html)).
+- CloudNativePG checks for free WAL space before it starts PostgreSQL, reports
+  `Not enough disk space` and does not fail over meanwhile. The documented way
+  out is a larger volume
+  ([troubleshooting](https://cloudnative-pg.io/docs/1.31/troubleshooting/)).
+- local-path-provisioner does not enforce the size of a claim
+  ([README](https://github.com/rancher/local-path-provisioner/blob/master/README.md)):
+  a volume that is filled on a node fills the disk of the live databases.
+- Restoring without `.spec.plugins` archives nothing, so a restore test cannot
+  write into a live archive
+  ([plugin](https://cloudnative-pg.io/plugin-barman-cloud/docs/usage/)).
+
+**Build**
+- `drills/run.py` gets the commands for the connection storm, the incidents,
+  the open transaction, the schema change and the failing archive. Each one ends
+  by itself and cleans up.
+- A `Pooler` for `drill`.
+- A query for dead rows, and alert rules for a long transaction, connections
+  nearly used up and the size of WAL. They watch the live databases too, so they
+  come in a pull request of their own, with unit tests, merged before gates 1, 3
+  and 5. The limit for WAL comes from its measured normal size. If that is not
+  clearly below the 1 GiB of gate 5, the rule is dropped.
+- A `kind` cluster on the box with CloudNativePG in the version of the lab, an
+  object store inside it, and a volume of fixed size (a file mounted as a
+  filesystem). It gets no credential of the lab. Its `KUBECONFIG` is under
+  `/tmp`, it opens no fixed port on the box, every script refuses another context,
+  and only what it created is removed, by name: obenhub runs on the same Docker.
+- The monthly restore check: a job that restores the newest backup of each live
+  database into a temporary cluster, reads it, reports to healthchecks.io and
+  deletes the temporary cluster. It reads the archive name from the live
+  cluster, because a rebuild changes it (D45). It fails if the newest base
+  backup is older than 26 hours or the restore does not reach the WAL that was
+  archived last before it started.
+- A record that amends D67, which has no `kind` cluster and lets nothing run
+  between drills.
+
+**Decide here**, from the measurements
+- Whether the lab runs PgBouncer, or a connection limit on the role of each
+  application is enough. Criteria: errors seen by clients, and the 0.4 CPU that
+  are free ([Capacity](operate/capacity.md)).
+- Which of the new alerts stay, and their limits. Only those that a drill has
+  fired. The age of transaction IDs cannot be provoked in a drill: a unit test
+  only, or no alert.
+- Limits for `postgres`: `idle_in_transaction_session_timeout`, logging of slow
+  statements, and `max_slot_wal_keep_size`, which is tried in `kind` first.
+- Where the monthly job runs and with which rights: `delete` on clusters only in
+  a namespace of its own, never where a live cluster is. In the live namespaces
+  it only reads objects and metrics: no `exec`, no Secrets. It needs the bucket key,
+  which reaches the live archives and the state of OpenTofu (D54). If that cannot
+  be limited, the owner decides whether the job is worth it.
+- How a restored copy of the Keycloak database is protected while it exists, how
+  a run that stopped halfway is cleaned up, and how the temporary cluster stays
+  out of the alerts for missing backups.
+
+**Prove here**
+- That the fixed-size volume really stops at its size: inside the database pod
+  `df` on the data directory shows that size, and a test file ends in "no space"
+  while the file, allocated in full beforehand, does not grow. If not, the drill is
+  not run.
+- That the script stops in time on `drill`, whose volume has no limit: tried
+  first with a bound of 100 MiB above the size at the start.
+- That the operator still manages `drill` when clients hold every connection,
+  and whether issue 12322 happens on 1.31.
+- That `REPACK (CONCURRENTLY)` works under CloudNativePG while `pgbench` writes.
+
+**Gate**
+1. Connection storm on `drill`, three runs each without and with the pooler:
+   more clients than `max_connections`. The runs without it have to show refused
+   clients, those with it go through the address of the pooler. Refused clients,
+   longest pause of a client that was already connected, and whether probes,
+   replication and a switchover still work. The alert on connections arrives.
+2. Two incidents, a bad plan and a lock queue. A script picks one of at least
+   three variants of each at random and does not say which; nothing in its SQL
+   gives it away. The cause is named from metrics, logs and statistics views
+   only, and written down before the script reveals it. Time to the diagnosis,
+   and the queries that led to it.
+3. A transaction left open while `pgbench` updates: dead rows and table size
+   grow and the alert arrives. After it ends, `VACUUM` removes the rows and
+   `REPACK (CONCURRENTLY)` returns the space. Longest blocked write during both.
+4. The same schema change under load and beside a long transaction, three runs
+   each, done carelessly and with `lock_timeout` and retries. Longest blocked
+   write of each.
+5. A full disk, in two parts:
+   - In `kind`: the archive fails, WAL grows, the volume is full. The state of
+     the cluster, the steps that bring it back, the time they take, and no
+     acknowledged commit lost.
+   - On `drill`: archiving is broken only through an object in namespace
+     `drill`; the key, the bucket and 1Password are not touched. The script stops
+     the load and repairs the archive when `pg_wal` of any instance reaches 1 GiB,
+     after 20 minutes, or when it is interrupted. `CNPGWALArchivingFailing` and
+     the alert on the size of WAL, if it was kept, arrive and resolve.
+6. The monthly job, started by hand: both databases are restored, the time of
+   the last restored WAL is shown, the check is green and nothing is left behind.
+   Then twice with a fault, a wrong archive name and a backup that is too old:
+   the check turns red and the owner gets the message. "Too old" is made by lowering
+   the age limit for that run; no live backup, schedule or archive is touched. The schedule and the grace
+   time of the check are shown.
+7. `drill`, its volumes and archive folder, and the `kind` cluster are gone.
+   Every Flux Kustomization is Ready, both live databases are healthy and
+   archive a WAL file, and only `Watchdog` fires.
+
+Every run is shown, not only the mean.
+
+**Guide**: `docs/guide/24-database-incidents.md`, and a task page "A database is
+slow or stuck" in `docs/operate/`.
 
 ## Phase 14: Proxmox host and ZFS
 
