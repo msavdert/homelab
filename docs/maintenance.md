@@ -63,11 +63,11 @@ q '100 * avg by (instance) (rate(node_cpu_seconds_total{mode="steal"}[7d]))'
 q 'histogram_quantile(0.99, sum by (le, instance) (rate(etcd_disk_wal_fsync_duration_seconds_bucket[7d])))'
 ```
 
-Every three months, and before a new application, also measure
-[Capacity](operate/capacity.md) again and update its tables.
-
 Every alert that fired gets one of three answers in the report: explained,
 fixed, or its rule changed. `Watchdog` always fires.
+
+Every three months, and before a new application, also measure
+[Capacity](operate/capacity.md) again and update its tables.
 
 ## 2. Updates
 

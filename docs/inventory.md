@@ -6,8 +6,9 @@ outside services it depends on. Addresses and logins are in the
 [Architecture](architecture.md#secrets), the host in [Host](host.md), and
 dates that come due in [Monthly maintenance](maintenance.md#3-calendar).
 
-Read from the cluster on 2027-01-01. Versions are not listed: each is pinned
-in the directory of its component under `kubernetes/apps/`.
+Read from the cluster on 2027-01-01. Versions are not listed. Charts and images
+are pinned in the directory of their component under `kubernetes/apps/`, Talos in
+`talos/patches/cluster.yaml`, Kubernetes in `mise.toml`.
 
 ## In the cluster
 
@@ -23,8 +24,8 @@ in the directory of its component under `kubernetes/apps/`.
 | `database` | cluster `postgres`, three instances | the practice database | [Database](guide/07-database.md) |
 | `keycloak` | Keycloak, its operator, cluster `keycloak-db` with two instances | login | [Keycloak](guide/08-keycloak.md) |
 | `homepage` | Homepage | start page | [Homepage](guide/09-homepage.md) |
-| `observability` | VMSingle, vmagent, vmalert, Alertmanager, Grafana, kube-state-metrics, node-exporter, VictoriaLogs and its collectors | metrics, alerts, logs | [Monitoring](guide/10-monitoring.md), [Logs](guide/15-logs.md) |
-| `obenhub` | an OpenTelemetry Collector that belongs to the owner's project `obenhub` | reads both databases | [obenhub reader](guide/17-obenhub-reader.md) |
+| `observability` | the VictoriaMetrics operator, VMSingle, vmagent, vmalert, Alertmanager, Grafana, kube-state-metrics, node-exporter, VictoriaLogs and its collectors | metrics, alerts, logs | [Monitoring](guide/10-monitoring.md), [Logs](guide/15-logs.md) |
+| `obenhub` | two OpenTelemetry Collectors, one of them on every node. They are installed from the owner's project `obenhub`, not from here | read both databases, the kubelets, the state of the cluster and events | [obenhub reader](guide/17-obenhub-reader.md) |
 
 ## Data that lives on a node
 
@@ -59,13 +60,15 @@ How a lost node was replaced is in [Replace a node](operate/replace-node.md).
 | 1Password | every secret | running pods keep the secrets they have; a new or changed one does not arrive |
 | Cloudflare | DNS for `savdert.com`; proof of ownership for certificates | names do not resolve; a certificate is not renewed |
 | Let's Encrypt | the wildcard certificate | the current one works until it ends |
-| Oracle object storage, bucket `homelab` | database backups, OpenTofu state | no new backup, and WAL collects on the nodes |
+| Oracle object storage, bucket `homelab` | database backups, OpenTofu state | no new backup and no restore, WAL collects on the nodes, and `infra:plan` and `infra:apply` do not work, so no node can be recreated |
 | Tailscale | the way from the owner's devices to the lab | the lab runs, but cannot be reached from outside the host |
 | Telegram | alerts | alerts are only in Grafana and Alertmanager |
-| healthchecks.io | raises the alarm when the lab is silent | nobody notices when the whole lab is down |
+| healthchecks.io | raises the alarm by email and Bark when the lab is silent | nobody notices when the whole lab is down |
 | Renovate | proposes updates | updates have to be looked up by hand |
 | Container registries (ghcr.io, quay.io, docker.io, registry.k8s.io) | images and charts | running pods stay; a pod on a node without the image does not start |
+| factory.talos.dev | the Talos installer and the disk image of a new node | nodes keep running; no Talos upgrade |
 | grafana.com | the VictoriaLogs plugin, downloaded at every start of Grafana (D51) | not tested |
 
-The last column follows from how the parts work; only the loss of nodes has
-been tried.
+The last column follows from how the parts work. Of these, only a bucket that
+refuses its key was tried, on a throwaway cluster
+([Backup alerts](guide/13-backup-alerts.md#check)).
