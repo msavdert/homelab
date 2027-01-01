@@ -2299,7 +2299,7 @@ reads objects with the operator's service account, which is bound to
 `cluster-admin`. The chart's network policy lets every namespace reach it.
 Until version 0.66.0 a request for the kind `secret` in lowercase returned the
 values of a Secret unmasked (GHSA-f4ch-4696-rx5x, moderate), to anyone in the
-cluster who knew its name. The lab ran 0.65.0.
+cluster who knew its name and namespace. The lab ran 0.65.0.
 
 - **Choice.** `web.enabled: false` in the HelmRelease, and the same values in
   `bootstrap:flux`, so that a rebuild never starts with it on. This also removes
@@ -2307,7 +2307,7 @@ cluster who knew its name. The lab ran 0.65.0.
   everything.
 - **Why not only the upgrade.** 0.66.0 fixes this one way to read a Secret. An
   interface without a login and with these rights stays a risk, and nobody uses
-  it: the `flux` command and Grafana show the same.
+  it: the `flux` command shows the same, and alerts report what is not Ready.
 - **Over.** A login for the interface through Keycloak: one more client and one
   more thing to keep up to date, for something that is not needed.
 
