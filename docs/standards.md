@@ -16,7 +16,7 @@ Pages:
 | `index.md` | what the lab is, and where each task is described | a task or page is added |
 | `architecture.md` | the parts and how they connect | the design changes |
 | `decisions.md` | choices, alternatives, evidence | a decision is made |
-| `roadmap.md` | phases, gates, state | a phase opens or closes |
+| `roadmap.md` | the state of every phase, and the plan of each one that is not closed; what waits for a release | a phase opens or closes, or such a release arrives |
 | `host.md` | what exists on the Proxmox host | the host objects change |
 | `guide/NN-name.md` | how one layer was built, step by step | its phase closes |
 | `operate/name.md` | one task on the running lab, from start to finish | the task or what it touches changes |
@@ -25,8 +25,8 @@ Pages:
 | `standards.md` | working rules | the rules change |
 
 The state of the phases is kept in `roadmap.md` only; other pages link to it.
-`notes/` holds what an agent needs between sessions (`handoff.md`) and its
-history; it is not on the site.
+`notes/` holds what an agent needs between sessions (`handoff.md`), its
+history and the plans of closed phases (`phases.md`); it is not on the site.
 
 ### Guide pages
 
@@ -138,4 +138,5 @@ The flow is described in `AGENTS.md`, "Changes, releases and updates".
   into the pull request as the line `Audit:` (`AGENTS.md`, "Changes, releases
   and updates").
 - A phase is usually several pull requests. The last one updates the
-  roadmap state, adds the guide page and rewrites `notes/handoff.md`.
+  roadmap state, moves the plan of the phase to `notes/phases.md`, adds the
+  guide page and rewrites `notes/handoff.md`.

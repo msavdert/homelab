@@ -152,4 +152,4 @@ Kustomization. `postgres` has 3 of 3 instances, both replicas `quorum`;
   "Replication"; its source for the order of plugins and failover.
 - Cilium 1.20: "Policy enforcement modes".
 - What was read before the drills, with the open upstream issues: phase 23 in the
-  [Roadmap](../roadmap.md).
+  [Closed phases](https://github.com/msavdert/homelab/blob/main/notes/phases.md).
