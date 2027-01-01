@@ -236,6 +236,24 @@ because the dependency became Ready first.
   mise. For a test cluster, call the tools directly, not through mise. In an
   agent's session it is the read-only `kubeconfig.reader` (D66).
 
+- **A value was removed from a chart's output, and the object still has it.**
+  After the web interface of the Flux Operator was turned off on 2027-01-01
+  (D76), port 9080 stayed in its Service and Deployment, although the release
+  was `Ready` and the chart no longer rendered it. `bootstrap:flux` installs with
+  the Helm command, and Kubernetes remembers `helm` as an owner of every field
+  from then. Flux gives up its own share of a field, but the field stays as
+  long as another owner holds it. To see the owners:
+
+  ```sh
+  kubectl -n flux-system get svc flux-operator --show-managed-fields -o yaml
+  ```
+
+  Only the two releases installed at bootstrap can have this, `cilium` and
+  `flux-operator`. On 2027-01-01 this port was the only such field in the
+  workloads, Services, ConfigMaps, roles and CRDs of both; Secrets were not
+  checked. Nothing listens on the port, so it is harmless. A rebuild does not
+  have it, because the bootstrap now uses the values of the HelmRelease.
+
 ## Sources
 
 - Flux Operator documentation (fluxoperator.dev):

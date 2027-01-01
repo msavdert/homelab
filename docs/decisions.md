@@ -2313,5 +2313,7 @@ cluster who knew its name and namespace. The lab ran 0.65.0.
 
 Evidence: read (the advisory, the chart); rendered (0.65.0 with and without the
 value); seen on the cluster on 2027-01-01 (port 9080 on the Service, the network
-policy, the binding to `cluster-admin`). Not tested: reading a Secret through
+policy, the binding to `cluster-admin`), and after the change the same day
+(the operator starts no web server, the policy and both roles are gone; the port
+is still listed in the Service, see [Flux](guide/03-flux.md#when-it-goes-wrong)). Not tested: reading a Secret through
 it. Whether it was ever used that way is not known.
