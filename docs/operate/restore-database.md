@@ -45,9 +45,9 @@ kubectl get objectstore object-storage -n <namespace> \
 The time has to be after `firstRecoverabilityPoint` of that `serverName`.
 
 If it is earlier, look for an older folder in the same output. A folder
-written by an older major version needs an image of that version. On
-2026-12-25 there is one: `postgres-g2`, for `postgres` before 2026-12-25
-04:21 UTC, with image `18.7-minimal-trixie` (D59).
+written by an older major version needs an image of that version. Since
+2027-01-01 there is none: the folders before `postgres-g3` and `keycloak-db-g2`
+were deleted (D59).
 
 If the time is only minutes ago, close the current WAL segment, so that it is
 archived now and not at the next five-minute timeout:
