@@ -27,9 +27,9 @@ step-by-step guide that can be repeated from scratch.
 | Ingress | Envoy Gateway (Gateway API), reachable from the tailnet and from guests on the Proxmox host's `vnet0`, not from the internet |
 | Storage | local-path-provisioner on a dedicated data disk per node |
 | Databases | CloudNativePG, backups to S3-compatible object storage |
-| Identity | Keycloak (Keycloak Operator 26.8.4), realm `lab` |
-| Start page | Homepage 2.11.0, behind Keycloak login |
-| Monitoring | victoria-metrics-k8s-stack 0.102.0, with Grafana behind Keycloak realm `lab` |
+| Identity | Keycloak, run by the Keycloak Operator, realm `lab` |
+| Start page | Homepage, behind Keycloak login |
+| Monitoring | victoria-metrics-k8s-stack, with Grafana behind Keycloak realm `lab` |
 | Logs | VictoriaLogs and its collector vlagent, searched in Grafana |
 | Updates | Renovate and release-please |
 
@@ -60,6 +60,7 @@ infra/        OpenTofu for the node VMs; host preparation and DNS scripts
 talos/        Talos machine configuration patches and node definitions
 bootstrap/    one-time steps before Flux takes over
 kubernetes/   everything Flux deploys, one directory per namespace
+drills/       a temporary database cluster for failure drills
 docs/         the documentation site, including the guides
 notes/        handoff between sessions, not published
 ```
@@ -68,7 +69,9 @@ notes/        handoff between sessions, not published
 
 The full documentation is at <https://msavdert.github.io/homelab/>:
 
+- [Start page](docs/index.md): every task, and where it is described
 - [Architecture](docs/architecture.md): what the lab consists of
+- [Inventory](docs/inventory.md): what runs where, and what it depends on
 - [Decisions](docs/decisions.md): why it is built this way, with evidence
 - [Roadmap](docs/roadmap.md): what is built and what comes next
 - [Host](docs/host.md): what the lab owns on the Proxmox host

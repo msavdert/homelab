@@ -16,6 +16,7 @@ disposable; the procedures are what matter.
 | find an address, or an everyday command | [Quick reference](operate/reference.md) |
 | check that everything is healthy | [Monthly maintenance](maintenance.md#1-health) |
 | get a `kubeconfig` or `talosconfig` again | [Cluster](guide/02-cluster.md#day-two-tasks), "Lost `talosconfig` or `kubeconfig`" |
+| know whether there is room for one more application | [Capacity](operate/capacity.md) |
 | put an application of my own on the cluster | [Add an application](operate/add-application.md) |
 | expose a service under `lab.savdert.com` | [Ingress](guide/05-ingress.md#day-two-tasks), "Expose a service" |
 | put an application on the start page | [Homepage](guide/09-homepage.md#3-put-an-application-on-the-page) |
@@ -42,6 +43,8 @@ disposable; the procedures are what matter.
 | What does the lab consist of? | [Architecture](architecture.md) |
 | Why is it built this way? | [Decisions](decisions.md) |
 | What is built, and what comes next? | [Roadmap](roadmap.md) |
+| What runs where, and what does the lab depend on? | [Inventory](inventory.md) |
+| What does a term mean? | [Glossary](glossary.md) |
 | What does the lab own on the Proxmox host? | [Host](host.md) |
 | How was a layer built? | the guides in the navigation, one per finished phase |
 | What are the rules of this repository? | [Standards](standards.md) |
