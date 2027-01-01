@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.28.1](https://github.com/msavdert/homelab/compare/v0.28.0...v0.28.1) (2027-01-01)
+
+
+### Bug fixes
+
+* **flux:** turn off the web interface of the Flux Operator ([#195](https://github.com/msavdert/homelab/issues/195)) ([d3e5e85](https://github.com/msavdert/homelab/commit/d3e5e85446bc6e71a02649568726575b4e028fa7))
+
+
+### Documentation
+
+* add capacity, inventory and glossary pages ([#193](https://github.com/msavdert/homelab/issues/193)) ([8da73f6](https://github.com/msavdert/homelab/commit/8da73f6a7b7a1cf2367deb0e12db8e3848fa22c0))
+* draw three flows and index the decisions by topic ([#191](https://github.com/msavdert/homelab/issues/191)) ([22f4340](https://github.com/msavdert/homelab/commit/22f4340530d3c661edf49d631bc5016ec1e5f1c2))
+* explain the port that stayed, bring the handoff up to date ([#196](https://github.com/msavdert/homelab/issues/196)) ([65f632d](https://github.com/msavdert/homelab/commit/65f632d056bb8a5f4f33889a26f9708386e859c9))
+* move the plans of closed phases out of the roadmap ([#190](https://github.com/msavdert/homelab/issues/190)) ([bc003d6](https://github.com/msavdert/homelab/commit/bc003d6269ab56764c924bf12cf7e35c69084e4c))
+* record the plan for a public service (D75) ([#194](https://github.com/msavdert/homelab/issues/194)) ([d821632](https://github.com/msavdert/homelab/commit/d821632588b0696a5d16ae5e428c2c8205d54b92))
+
 ## [0.28.0](https://github.com/msavdert/homelab/compare/v0.27.0...v0.28.0) (2026-12-31)
 
 
