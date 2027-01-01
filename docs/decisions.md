@@ -1626,7 +1626,9 @@ first cleanup on k8s-3 took its disk from 75 to 48 percent).
   from rebuilds to major upgrades.
 - **Why a new generation.** WAL of 18 cannot be replayed by 19 or the
   reverse. One archive with both would hold restore points that need
-  different images. `postgres-g2` stays as the restore point of 18.
+  different images. `postgres-g2` stays as the restore point of 18. (Deleted on
+  2027-01-01 by the owner's decision, together with the two folders of
+  generation 1, after a week on 19.)
 - **`keycloak-db` stays on 18** until Keycloak supports 19; a Renovate rule
   holds it there.
 - **What is lost.** About five minutes in which the whole cluster is down,
