@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.0](https://github.com/msavdert/homelab/compare/v0.27.0...v0.28.0) (2026-12-31)
+
+
+### Features
+
+* **observability:** update victoria-metrics-k8s-stack to 0.102.0 ([#186](https://github.com/msavdert/homelab/issues/186)) ([ba93879](https://github.com/msavdert/homelab/commit/ba93879a864617f44d28e726d43c43d56062daf4))
+
+
+### Documentation
+
+* bring the handoff up to date after the updates of 2026-12-31 ([#188](https://github.com/msavdert/homelab/issues/188)) ([a09aa8d](https://github.com/msavdert/homelab/commit/a09aa8d6ecd2356c2541219437cb476a2adf23af))
+* bring the log versions and the handoff up to date ([#183](https://github.com/msavdert/homelab/issues/183)) ([2113f8a](https://github.com/msavdert/homelab/commit/2113f8a7f4fc83823829a03568357da8c69fa6fc))
+
 ## [0.27.0](https://github.com/msavdert/homelab/compare/v0.26.0...v0.27.0) (2026-12-28)
 
 
