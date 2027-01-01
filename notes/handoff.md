@@ -5,7 +5,7 @@ what is easy to get wrong. Rewritten, not extended, at the end of every phase
 or maintenance. What it no longer needs goes to [History](history.md) if it is
 recorded nowhere else. Neither page is on the documentation site.
 
-Last updated: 2026-12-31.
+Last updated: 2027-01-01.
 
 ## How to start a session
 
@@ -24,21 +24,13 @@ Last updated: 2026-12-31.
   of PostgreSQL 18; delete it only with the owner's approval (D59).
 - The review of 2026-12-25 sets the order of work. Its report is on the box only
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
-  January items, guard rails (D62), what `check` proves (D63) and the rules
-  (D64) are done. The documentation is in its new form: this page, the
-  start page and [Restore a database](../docs/operate/restore-database.md),
-  [Rebuild the cluster](../docs/operate/rebuild.md),
-  [When an alert arrives](../docs/operate/alerts.md),
-  [Add an application](../docs/operate/add-application.md) and
-  [Quick reference](../docs/operate/reference.md) are done, and with them item
-  15. Item 16, phase 20 (agent limits), closed on 2026-12-26
-  ([Agent limits](../docs/guide/20-agent-limits.md)). Item 18, phase 21
-  (losing a primary and losing data), closed the same day
-  ([Database drills](../docs/guide/21-database-drills.md), D68). Item 17 (Talos
-  1.15.1) waits for the release. Item 22, phase 22 (limits inside the
-  cluster), closed on 2026-12-27
-  ([Cluster limits](../docs/guide/22-cluster-limits.md), D69 to D72). Task pages go in `docs/operate/` (Standards, "Task
-  pages").
+  items up to March, 11 to 16, 18, 22 to 24 and 26 are done; 24 (documentation)
+  and 26 (a plan for a public service, D75) on 2027-01-01. Open are 17 (Talos
+  1.15.1), 20 (a page on upgrading Cilium, then Cilium 1.21) and 21 (Kubernetes
+  1.37), which wait for releases, and 19 and 25, which need the owner. After
+  that come the items of the second quarter, first phase 24 (database drills 7
+  to 12). Before adding an application, read [Capacity](../docs/operate/capacity.md):
+  0.4 CPU of requests are free if the lab is to fit on two nodes.
 - Phase 23 (losing a node, a network split, synchronous replication) closed on
   2026-12-28 ([Losing a node](../docs/guide/23-node-loss.md), D73, D74). The nine
   hard stops and the replacement of `k8s-1` that the owner allowed are used up;
@@ -57,6 +49,11 @@ Last updated: 2026-12-31.
   switched to `recovery` on a running cluster (D45), so it has no way back in a
   rebuild yet, and D39 asks for a shared component. The page "Add an
   application" stops there. An application without a login needs a record (D41).
+- flux-operator 0.66.0 is an upgrade drill for the owner's go, from 2027-01-02
+  12:46 UTC (released 2026-12-30 12:38 UTC, chart 12:45). It fixes
+  GHSA-f4ch-4696-rx5x, which the lab closed on 2027-01-01 by turning the web
+  interface off (D76). The same drill removes port 9080, left in the Service and
+  the Deployment ([Flux](../docs/guide/03-flux.md#when-it-goes-wrong)).
 - mise-action 5.9.0 (released 2026-12-31 12:59:59 UTC) fixes a bypass of secret
   masking that needs write access to the cache. It may be merged from
   2027-01-03 13:00 UTC (D57). 5.8.0 is in since 2026-12-31.
