@@ -207,6 +207,7 @@ Last updated: 2026-12-31.
   it goes wrong"); the OpenTofu state key and bucket versioning changed
   on 2026-12-04 (D54), and the owner's administrator key `obsidian` that
   tofu used before is still active, the owner's to revoke or keep.
-- When a phase closes: update the state table in the roadmap, write the
+- When a phase closes: update the state table in the roadmap, move the plan of
+  the phase to [Closed phases](phases.md), write the
   guide page, bring `docs/architecture.md` and the task table in
   `docs/index.md` up to date, rewrite this page.

@@ -37,8 +37,8 @@ Exact versions are pinned where they are used and kept current by Renovate.
 
 ## Status
 
-The [roadmap](docs/roadmap.md) lists every phase with its state, its gate and
-its guide. To do something with the running lab, start at the
+The [roadmap](docs/roadmap.md) lists every phase with its state and its
+guide, and what comes next. To do something with the running lab, start at the
 [task table](https://msavdert.github.io/homelab/).
 
 ## How it fits together
