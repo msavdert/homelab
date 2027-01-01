@@ -20,16 +20,19 @@ Last updated: 2027-01-01.
 
 - Archive generations: `postgres` writes to `postgres-g3`, `keycloak-db` to
   `keycloak-db-g2`. The next rebuild moves them to `-g4` and `-g3`
-  ([Rebuild the cluster](../docs/operate/rebuild.md)). `postgres-g2` is the restore point
-  of PostgreSQL 18; delete it only with the owner's approval (D59).
+  ([Rebuild the cluster](../docs/operate/rebuild.md)). The older folders `postgres`,
+  `keycloak-db` and `postgres-g2` were deleted on 2027-01-01 with the owner's
+  approval. The bucket keeps the deleted versions, for 30 days according to D54;
+  the S3 API shows no lifecycle rule, so check on Oracle's side that it exists.
 - The review of 2026-12-25 sets the order of work. Its report is on the box only
   (`research/_work/review-2026-12-25/REVIEW.md`, in Turkish, not in Git). Of the
   items up to March, 11 to 16, 18, 22 to 24 and 26 are done; 24 (documentation)
   and 26 (a plan for a public service, D75) on 2027-01-01. Open are 17 (Talos
   1.15.1), 20 (a page on upgrading Cilium, then Cilium 1.21) and 21 (Kubernetes
-  1.37), which wait for releases, and 19 and 25, which need the owner. After
-  that come the items of the second quarter, first phase 24 (database drills 7
-  to 12). Before adding an application, read [Capacity](../docs/operate/capacity.md):
+  1.37), which wait for releases, and 25 (offline recovery kit), which needs the
+  owner. Phase 24 (database drills 7 to 12) is parked by the owner since
+  2027-01-01; its plan waits in #198 and is not merged before the owner says
+  so. Before adding an application, read [Capacity](../docs/operate/capacity.md):
   0.4 CPU of requests are free if the lab is to fit on two nodes.
 - Phase 23 (losing a node, a network split, synchronous replication) closed on
   2026-12-28 ([Losing a node](../docs/guide/23-node-loss.md), D73, D74). The nine
@@ -51,7 +54,7 @@ Last updated: 2027-01-01.
   application" stops there. An application without a login needs a record (D41).
 - flux-operator 0.66.0 (#197) is an upgrade drill; the owner gave the go on
   2027-01-01. Not before 2027-01-02 12:49 UTC (released 2026-12-30 12:38 UTC,
-  chart 12:48). It fixes
+  chart 12:48). The procedure is in its description. It fixes
   GHSA-f4ch-4696-rx5x, which the lab closed on 2027-01-01 by turning the web
   interface off (D76). The same drill removes port 9080, left in the Service and
   the Deployment ([Flux](../docs/guide/03-flux.md#when-it-goes-wrong)).
@@ -200,7 +203,7 @@ Last updated: 2027-01-01.
   fires most days from CPU steal on the host (Control plane guide, "When
   it goes wrong"); the OpenTofu state key and bucket versioning changed
   on 2026-12-04 (D54), and the owner's administrator key `obsidian` that
-  tofu used before is still active, the owner's to revoke or keep.
+  tofu used before is still active: the owner decided on 2027-01-01 to keep it.
 - When a phase closes: update the state table in the roadmap, move the plan of
   the phase to [Closed phases](phases.md), write the
   guide page, bring `docs/architecture.md` and the task table in

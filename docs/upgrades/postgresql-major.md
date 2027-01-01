@@ -182,7 +182,8 @@ database, where cloning the replicas is the long part.
   2026-12-24, not in the lab.
 - **The upgrade succeeded but 19 is not wanted.** Restore `postgres-g2` into
   a cluster on 18.7. It ends at step 4. The files stay in the bucket; the
-  retention acts only on the name in use.
+  retention acts only on the name in use. For this upgrade that way is closed:
+  the owner had `postgres-g2` deleted on 2027-01-01, after a week on 19.
 
 ## When it goes wrong
 
